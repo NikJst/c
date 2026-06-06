@@ -1,0 +1,45 @@
+@using System.ComponentModel.DataAnnotations
+
+<EditForm 
+Model="@cardModel" OnValidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="mb-3">
+        <label class="form-label">Название карточки</label>
+        <InputText @bind-Value="cardModel.Title" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Описание</label>
+        <InputTextArea @bind-Value="cardModel.Description" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Создать</button>
+</EditForm>
+
+@code {
+    private CardModel cardModel = new();
+
+    // Параметр-событие, чтобы передать созданную карточку «наверх»
+    [Parameter] 
+    public EventCallback<CardModel> OnCardCreated { get; set; }
+
+    private async Task HandleValidSubmit()
+    {
+        // Вызываем событие и передаем заполненную модель родительской странице
+        await OnCardCreated.InvokeAsync(cardModel);
+        
+        // Очищаем форму для следующего раза
+        cardModel = new(); 
+    }
+
+    // Простая модель данных (можно вынести в отдельный класс)
+    public class CardModel
+    {
+        [Required(ErrorMessage = "Введите название")]
+        public string Title { get; set; } = string.Empty;
+        
+        public string Description { get; set; } = string.Empty;
+    }
+}

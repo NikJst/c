@@ -1,0 +1,37 @@
+@page "/create-card"
+@* Внедряем навигацию, чтобы уйти со страницы после создания *@
+@inject NavigationManager Navigation
+
+<h3>Создание новой карточки</h3>
+
+<div class="row">
+    <div class="col-md-6">
+        @* Подключаем наш компонент и подписываемся на его событие *@
+        <CardForm OnCardCreated="SaveCardToServer" />
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(statusMessage))
+{
+    <div class="alert alert-success mt-3">@statusMessage</div>
+}
+
+@code {
+    private string statusMessage = string.Empty;
+
+    // Этот метод сработает, когда пользователь нажмет "Создать" внутри компонента
+    private async Task SaveCardToServer(CardForm.CardModel newCard)
+    {
+        statusMessage = $"Сохранение карточки '{newCard.Title}'...";
+        
+        // Тот самый асинхронный HttpClient для отправки на сервер!
+        // await httpClient.PostAsJsonAsync("api/cards", newCard);
+        
+        await Task.Delay(1000); // Имитация работы сети
+        
+        statusMessage = "Карточка успешно создана!";
+        
+        // Например, перенаправляем пользователя на главную страницу
+        // Navigation.NavigateTo("/");
+    }
+}

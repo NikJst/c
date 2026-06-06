@@ -1,0 +1,76 @@
+/* Контейнер пагинации */
+.pagination-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+/* Список с номерами страниц */
+/* Находим сам тег списка */
+.pagination-list {
+  display: flex; /* Включает режим гибкого контейнера */
+  flex-direction: row; /* Выстраивает элементы в горизонтальную линию (это значение по умолчанию) */
+  list-style: none; /* Убирает стандартные черные точки списка */
+  padding: 0; /* Сбрасывает внутренние отступы браузера */
+  margin: 0; /* Сбрасывает внешние отступы браузера */
+  gap: 8px; /* Задает расстояние между кнопками */
+}
+
+/* Базовый стиль для всех кнопок */
+.page-btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #bcbcbc;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+/* Эффект при наведении */
+.page-btn:hover:not(:disabled):not(.active) {
+  border-color: #007bff;
+  color: #007bff;
+  background-color: #f8f9fa;
+}
+
+/* Активная страница */
+.page-btn.active {
+  background-color: #007bff;
+  border-color: #007bff;
+  color: #ffffff;
+  cursor: default;
+}
+
+/* Отключенные кнопки (например, "Назад" на первой странице) */
+.page-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background-color: #f5f5f5;
+}
+
+/* Стрелочки внутри кнопок */
+.page-btn img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
+/* Троеточие */
+.pagination-dots {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 40px;
+  color: #6c757d;
+}

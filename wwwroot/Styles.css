@@ -1,0 +1,1125 @@
+/* Контейнер для кнопок действий */
+.action-buttons-container {
+  position: fixed;
+  bottom: 10px; /* Над контейнером пагинации (60px + 10px отступ) */
+  left: 50%;
+  transform: translateX(-50%); /* центрирование по горизонтали */
+  display: flex;
+  flex-direction: row; /* изменено на row для горизонтального расположения */
+  justify-content: center; /* центрирование кнопок по горизонтали */
+  gap: 10px; /* расстояние между кнопками */
+  z-index: 100;
+
+  /* Стили как у кнопок */
+  background-color: #ccc; /* светло-серый фон */
+  border: none; /* без рамки */
+  /* padding: 8px 16px; */
+  border-radius: 32px; /* скругленные углы */
+  /* Для плавности */
+  transition: background-color 0.3s; /* плавное изменение фона */
+}
+
+.action-buttons-container:hover {
+  color: #ffffff; /* белый текст при наведении */
+}
+
+.add-post-btn {
+  /* кнопка добавления поста */
+  background-color: #ccc; /* светло-серый фон */
+  color: #000000; /* черный текст */
+  border: none; /* без рамки */
+  padding: 12px 24px; /* увеличено на 20% (было 10px 20px) */
+  border-radius: 32px; /* изменено на 32px */
+  cursor: pointer; /* курсор указатель */
+  font-size: 19.2px; /* увеличено на 20% (было 16px) */
+}
+
+.add-post-btn:hover {
+  background-color: #000000; /* чуть темнее при наведении */
+  color: #ffffff; /* белый текст при наведении */
+  transition: background-color 0.3s; /* плавное изменение фона */
+}
+
+.profile-btn {
+  /* кнопка профиля - такой же стиль как у add-post-btn */
+  background-color: #ccc; /* светло-серый фон */
+  color: #000000; /* черный текст */
+  border: none; /* без рамки */
+  padding: 12px 24px; /* как у add-post-btn */
+  border-radius: 32px; /* как у add-post-btn */
+  cursor: pointer; /* курсор указатель */
+  font-size: 19.2px; /* как у add-post-btn */
+}
+
+.profile-btn:hover {
+  background-color: #000000; /* как у add-post-btn при наведении */
+  color: #ffffff; /* белый текст при наведении */
+  transition: background-color 0.3s; /* плавное изменение фона */
+}
+
+.index-btn {
+  /* кнопка "На главную" - такой же стиль как у add-post-btn */
+  background-color: #ccc; /* светло-серый фон */
+  color: #000000; /* черный текст */
+  border: none; /* без рамки */
+  padding: 12px 24px; /* как у add-post-btn */
+  border-radius: 32px; /* как у add-post-btn */
+  cursor: pointer; /* курсор указатель */
+  font-size: 19.2px; /* как у add-post-btn */
+}
+
+.index-btn:hover {
+  background-color: #000000; /* как у add-post-btn при наведении */
+  color: #ffffff; /* белый текст при наведении */
+  transition: background-color 0.3s; /* плавное изменение фона */
+}
+
+body {
+  font-family: "Roboto", Arial, sans-serif;
+  background-color: #fefefe;
+  display: flex;
+  flex-direction: column;
+  height: 100vh; /* высота экрана */
+  max-width: 100%; /* как у контейнера карточек */
+  margin: 0 auto; /* центрирование как у контейнера */
+}
+
+header {
+  position: relative; /* чтобы потом позиционировать кнопку внутри */
+  background-color: #ffffff;
+  color: white;
+  padding: 2rem;
+  text-align: center;
+}
+.settings-btn {
+  position: absolute; /* фиксируем внутри header */
+  right: 1rem; /* отступ от правого края */
+  background: #ffffff;
+  border: none;
+  font-size: 1.4rem;
+  color: white;
+  cursor: pointer;
+}
+
+/* Основной блок с прокруткой */
+.cards-container {
+  flex: 1; /*здесь занимает всё доступное пространство между header и footer */
+  /* overflow-y: auto; */
+  padding: 1rem;
+  padding-bottom: 200px; /* отступ снизу 200px */
+  /* background-color: #fafafa; */
+  display: flex;
+  flex-direction: column;
+  align-items: center; /* центрируем карточки по горизонтали */
+  /* padding: 2rem 0rem; /* сверху/снизу 2rem, слева/справа 1rem */
+  max-width: 100%; /* контейнер занимает 90% ширины */
+  margin: 0 auto; /* центрирование контейнера */
+  gap: 24px; /* Расстояние между самими карточками */
+}
+/* Карточки */
+.card {
+  background-color: white;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  border-radius: 30px;
+  width: 85%; /* карточка занимает 100% ширины контейнера */
+  max-width: 400px; /* ограничение для больших экранов */
+  /*padding-top: 3rem;  внутренний отступ сверху текста внутри карточки */
+  margin-top: 2rem; /* внешний отступ сверху. 	margin-top — пространство снаружи блока, то есть отступ от соседних элементов карточки или других карточек.*/
+  position: relative; /* чтобы кнопка закрыть позиционировалась внутри */
+  box-shadow: 0 0 84px rgba(233, 233, 233, 1);
+  transition: transform 0.3s ease; /* плавные переходы */
+}
+
+/* Hover эффекты для карточек */
+.card-hover:hover {
+  transform: translateY(-2px); /* легкое поднятие карточки при наведении */
+}
+
+button {
+  padding: 0; /* убираем внутренние отступы */
+  border: none; /* убираем рамку кнопки */
+  background: none; /* убираем фон */
+  cursor: pointer; /* курсор при наведении */
+}
+
+button img {
+  /* ИКОНКИ КАРТОЧЕК  */
+  width: 34px;
+  height: 34px;
+  display: block;
+}
+
+.text-block {
+  margin-top: 0.2rem; /* расстояние между текстом и кнопкой */
+  font-size: 18px; /* размер шрифта */
+  font-family: "Roboto"; /* шрифт Roboto */
+  font-weight: 500; /* средне-жирный шрифт */
+  word-wrap: break-word; /* перенос длинных слов */
+  overflow-wrap: break-word; /* перенос слов */
+}
+
+.text-block h2 {
+  font-size: 26px; /* размер шрифта заголовка */
+  margin: 0 0 0.1rem 0; /* уменьшенные отступы */
+  font-family: "Roboto"; /* шрифт Roboto */
+}
+
+.text-block p {
+  margin: 0.2; /* убираем отступы параграфа */
+  font-weight: 500; /* средне-жирный шрифт */
+  word-wrap: break-word; /* перенос длинных слов */
+  overflow-wrap: break-word; /* перенос слов */
+}
+
+.close-btn {
+  position: absolute; /* позиция относительно .card */
+  top: 0.5rem;
+  right: 0.5rem;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+
+  font-size: 1.2rem;
+  cursor: pointer;
+  color: #909090;
+}
+.close-btn img {
+  width: 34px;
+  height: 34px;
+  opacity: 0.2; /* прозрачность иконки, 0 = полностью прозрачная, 1 = полностью видимая */
+  display: block;
+}
+
+.close-btn:hover {
+  color: #ff0000; /* при наведении меняем цвет ===> ЕЩЕ НЕ СДЕЛАНО */
+}
+
+.buttons-bottom {
+  display: flex;
+  justify-content: space-between; /* равномерно распределяем кнопки */
+  margin-top: 1rem; /* отступ сверху от текста */
+}
+
+.buttons-bottom button {
+  flex: 1; /* растягиваем кнопки одинаково */
+  margin: 0 0.1rem; /* уменьшенные отступы между кнопками */
+  padding: 0.8rem;
+  border: none;
+  border: 0.5px solid #ffffff;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: rgb(136, 136, 136);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.buttons-bottom button:hover {
+  color: rgb(255, 255, 255);
+}
+
+footer {
+  background-color: #f0f0f0;
+  text-align: center;
+  padding: 0.5rem;
+  font-size: 0.8rem;
+}
+.settings-menu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgb(255, 255, 255);
+  padding: 2rem;
+  display: none;
+  z-index: 1000;
+  overflow-y: auto;
+}
+
+.settings-menu.active {
+  display: block;
+}
+
+.settings-menu .close-menu {
+  position: absolute; /* позиция внутри меню */
+  top: 1rem; /* отступ сверху */
+  right: 1rem; /* отступ справа */
+  background: transparent;
+  border: none;
+  font-size: 2rem;
+  cursor: pointer;
+}
+/* Контейнер с пунктами меню */
+.settings-content {
+  font-size: 2rem;
+
+  margin-top: 5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  border-radius: 30px;
+  border: 1px solid #ffffff;
+  background-color: #ffffff;
+}
+
+.settings-content button {
+  display: flex; /* делаем кнопку флекс-контейнером */
+  align-items: center; /* вертикальное центрирование */
+  gap: 10px; /* расстояние между иконкой и текстом */
+  width: 100%;
+  padding: 0.8rem 0 0.8rem 1.5rem; /* текст слева с отступом */
+  font-size: 2rem;
+  border-radius: 30px;
+  border: 1px solid #ffffff;
+  background-color: #ffffff;
+  color: rgb(6, 6, 6);
+  cursor: pointer;
+  text-align: left;
+}
+.settings-content button::before {
+  content: ""; /* пустой контент, будет картинка */
+  opacity: 0.2;
+  position: absolute;
+  right: 3rem; /* позиция слева */
+  width: 34px;
+  height: 34px;
+  background-image: url("image/menu.png");
+  background-size: contain; /* чтобы не растягивалась */
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.settings-content button:hover {
+  color: #ffffff;
+  background-color: #b3b3b3;
+}
+
+.like-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.like-btn .like-icon {
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* чтобы картинка не растягивалась */
+  display: block;
+}
+
+/* Стили для счетчика лайков */
+.like-count {
+  font-size: 14px;
+  color: #666;
+  margin-left: 4px;
+  font-weight: 500;
+  min-width: 20px;
+  text-align: center;
+}
+
+/* Стили для модального окна формы */
+.post-form-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.post-form {
+  background-color: white;
+  padding: 2rem;
+  border-radius: 30px;
+  width: 90%;
+  max-width: 500px;
+  position: relative;
+}
+
+.post-form h3 {
+  margin-bottom: 1.5rem;
+  text-align: center;
+  font-size: 1.8rem;
+  color: #333;
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 1.2rem;
+  color: #555;
+  font-weight: bold;
+}
+
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  padding: 0.8rem;
+  border: 2px solid #ffffff;
+  border-radius: 32px;
+  font-size: 2rem; /* размер шрифта */
+  font-family: "Roboto", Arial, sans-serif;
+  transition: border-color 0.3s;
+  box-sizing: border-box;
+}
+
+#post-title {
+  font-size: 2rem; /* такой же размер как h2 в карточках */
+  font-weight: bold; /* жирный начертание как у заголовка */
+  margin: 0; /* убираем отступы как у h2 */
+  padding: 0; /* убираем внутренние отступы */
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: #ffffff; /* синий цвет при фокусе */
+}
+
+.form-group textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.form-buttons {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin-top: 2rem;
+}
+
+.submit-btn,
+.cancel-btn {
+  padding: 12px 24px; /* как у add-post-btn */
+  border: none;
+  border-radius: 32px; /* как у add-post-btn */
+  font-size: 19.2px; /* как у add-post-btn */
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.submit-btn {
+  background-color: #007bff;
+  color: white;
+}
+
+.submit-btn:hover {
+  background-color: #0056b3;
+}
+
+.cancel-btn {
+  background-color: #6c757d;
+  color: white;
+}
+
+.cancel-btn:hover {
+  background-color: #545b62;
+}
+
+.draft-btn {
+  background-color: #dc3545;
+  color: white;
+  border-radius: 32px;
+}
+
+.draft-btn:hover {
+  background-color: #c82333;
+}
+
+/* Стили для пагинации */
+.pagination-info {
+  font-size: 14px;
+  color: #666666;
+  font-family: "Roboto", Arial, sans-serif;
+  padding: 0 1rem;
+  font-weight: 500;
+}
+
+/* Контейнер для пагинации - всегда внизу экрана справа */
+.pagination-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: white;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  z-index: 100; /* Чтобы был поверх других элементов */
+  border-radius: 50px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Внутренний контейнер для кнопок пагинации */
+.pagination-controls-inner {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Стили для кнопок пагинации */
+.pagination-btn {
+  background-color: #ccc;
+  color: #000000;
+  border: none;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 19.2px;
+  transition: background-color 0.3s;
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pagination-btn:hover {
+  background-color: #000000;
+  color: #ffffff;
+}
+
+.pagination-btn:disabled {
+  background-color: #e0e0e0;
+  color: #a0a0a0;
+  cursor: not-allowed;
+}
+
+/* Стили для информации об авторе и дате */
+.author-info {
+  font-size: 12px;
+  color: #666;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.author-info a {
+  color: #666;
+  text-decoration: none;
+}
+
+.author-info a:hover {
+  text-decoration: underline;
+}
+
+/* Онлайн индикатор */
+.online-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.online-indicator.online {
+  background-color: #4caf50;
+}
+
+.online-indicator.offline {
+  background-color: #9e9e9e;
+}
+
+/* Дата создания */
+.post-date {
+  color: #999;
+  font-size: 11px;
+  margin-left: 5px;
+}
+
+/* Стили для модуля поиска */
+.search-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1001;
+  background: white;
+}
+
+.search-header {
+  display: flex;
+  align-items: center;
+  padding: 1rem;
+  background: white;
+}
+
+.search-toggle-btn {
+  background: none;
+  border: none;
+  padding: 8px;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: background-color 0.3s;
+}
+
+.search-toggle-btn:hover {
+  background-color: #f0f0f0;
+}
+
+.search-toggle-btn img {
+  width: 24px;
+  height: 24px;
+  opacity: 0.7;
+}
+
+.search-box {
+  display: none;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  margin: 0 1rem;
+}
+
+.search-box input {
+  flex: 1;
+  padding: 12px 16px;
+  border: 2px solid #e0e0e0;
+  border-radius: 32px;
+  font-size: 16px;
+  font-family: "Roboto", Arial, sans-serif;
+  outline: none;
+  transition: border-color 0.3s;
+}
+
+.search-box input:focus {
+  border-color: #007bff;
+}
+
+.search-close-btn {
+  background: none;
+  border: none;
+  padding: 8px;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: background-color 0.3s;
+}
+
+.search-close-btn:hover {
+  background-color: #f0f0f0;
+}
+
+.search-close-btn img {
+  width: 20px;
+  height: 20px;
+  opacity: 0.7;
+}
+
+.search-container.search-active .search-results {
+  display: block;
+}
+
+.search-results {
+  display: none;
+  max-height: 400px;
+  overflow-y: auto;
+  background: white;
+  border-top: 1px solid #e0e0e0;
+}
+
+.search-results-header {
+  padding: 12px 16px;
+  font-size: 14px;
+  color: #666;
+  background: #f8f9fa;
+  border-bottom: 1px solid #e0e0e0;
+  font-weight: 500;
+}
+
+.search-results-list {
+  padding: 8px;
+}
+
+.search-result-card {
+  background: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  margin-bottom: 8px;
+  padding: 16px;
+  transition: border-color 0.3s;
+}
+
+.search-result-card:hover {
+  border-color: #007bff;
+}
+
+.search-result-content {
+  margin-bottom: 12px;
+}
+
+.search-result-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: #666;
+}
+
+.search-result-username {
+  font-weight: 600;
+  color: #333;
+}
+
+.search-result-date {
+  color: #999;
+}
+
+.search-result-text {
+  font-size: 14px;
+  line-height: 1.4;
+  color: #333;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.search-result-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.search-result-actions .like-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid #e0e0e0;
+  border-radius: 20px;
+  background: white;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-size: 12px;
+  color: #666;
+}
+
+.search-result-actions .like-button:hover {
+  background: #f0f0f0;
+  border-color: #007bff;
+}
+
+.search-result-actions .like-button.liked {
+  background: #007bff;
+  color: white;
+  border-color: #007bff;
+}
+
+.search-result-actions .like-button img {
+  width: 16px;
+  height: 16px;
+}
+
+.likes-count {
+  font-weight: 500;
+}
+
+.search-loading,
+.search-error,
+.search-no-results {
+  padding: 20px;
+  text-align: center;
+  color: #666;
+  font-size: 14px;
+}
+
+.search-error {
+  color: #dc3545;
+}
+
+.search-no-results {
+  color: #999;
+}
+
+/* Стили для индикатора загрузки */
+.loading-indicator {
+  text-align: center;
+  padding: 40px 20px;
+  color: #666;
+  font-size: 16px;
+  font-family: "Roboto", Arial, sans-serif;
+}
+
+.loading-indicator::before {
+  content: "";
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #f3f3f3;
+  border-top: 2px solid #007bff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-right: 10px;
+  vertical-align: middle;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* Стили для сообщения об отсутствии постов */
+.no-posts-message {
+  text-align: center;
+  padding: 60px 20px;
+  color: #999;
+  font-size: 18px;
+  font-family: "Roboto", Arial, sans-serif;
+  font-weight: 500;
+}
+
+.no-posts-message::before {
+  content: "📝";
+  display: block;
+  font-size: 48px;
+  margin-bottom: 16px;
+  opacity: 0.5;
+}
+
+/* Адаптивные стили для мобильных устройств */
+@media (max-width: 768px) {
+  .search-header {
+    padding: 0.8rem;
+  }
+
+  .search-box {
+    margin: 0 0.5rem;
+  }
+
+  .search-box input {
+    font-size: 14px;
+    padding: 10px 14px;
+  }
+
+  .search-results {
+    max-height: 300px;
+  }
+
+  .search-result-card {
+    padding: 12px;
+  }
+
+  .search-result-text {
+    font-size: 13px;
+  }
+
+  .chat-avatar {
+    width: 45px;
+    height: 45px;
+  }
+
+  .chat-name {
+    font-size: 15px;
+  }
+
+  .chat-last-message {
+    font-size: 13px;
+  }
+}
+
+/* Стили для списка чатов */
+.chat-item {
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+}
+
+.chat-avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  background-color: #f0f0f0;
+}
+
+.chat-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.chat-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.chat-name {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 4px 0;
+  color: #333;
+  font-family: "Roboto", Arial, sans-serif;
+}
+
+.chat-last-message {
+  font-size: 14px;
+  color: #666;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: "Roboto", Arial, sans-serif;
+}
+
+.chat-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.chat-time {
+  font-size: 12px;
+  color: #999;
+}
+
+.unread-badge {
+  background-color: #007bff;
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 12px;
+  min-width: 20px;
+  text-align: center;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
+    sans-serif;
+}
+
+body {
+  background-color: #f0f2f5;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.messenger-container {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background-color: #fff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Левая панель */
+.sidebar {
+  width: 360px;
+  border-right: 1px solid #e5e5e5;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-header {
+  padding: 20px 16px 12px 16px;
+}
+
+.sidebar-header h2 {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.chats-list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.chat-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  cursor: pointer;
+  border-radius: 8px;
+  margin: 0 8px;
+  transition: background 0.2s;
+}
+
+.chat-item:hover {
+  background-color: #f5f5f5;
+}
+
+.chat-item.active {
+  background-color: #e7f3ff;
+}
+
+/* Аватарки */
+.avatar {
+  width: 48px;
+  height: 48px;
+  background-color: #0084ff;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: bold;
+  font-size: 18px;
+  margin-right: 12px;
+}
+
+.chat-info {
+  flex: 1;
+}
+
+.chat-name {
+  font-weight: 600;
+  font-size: 15px;
+  color: #050505;
+}
+
+.chat-preview {
+  font-size: 13px;
+  color: #65676b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+/* Правая панель чата */
+.chat-window {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background-color: #fff;
+}
+
+.chat-header {
+  height: 70px;
+  border-bottom: 1px solid #e5e5e5;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.chat-header .avatar {
+  width: 40px;
+  height: 40px;
+  font-size: 16px;
+}
+
+.chat-header-name {
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.chat-header-status {
+  font-size: 12px;
+  color: #65676b;
+}
+
+/* Окно сообщений */
+.messages-container {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: none;
+}
+
+.message {
+  max-width: 65%;
+  display: flex;
+}
+
+.message-text {
+  padding: 10px 16px;
+  border-radius: 18px;
+  font-size: 15px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+/* Стили входящих сообщений (серые, слева) */
+.message.incoming {
+  align-self: flex-start;
+}
+
+.message.incoming .message-text {
+  background-color: #e4e6eb;
+  color: #050505;
+}
+
+/* Стили исходящих сообщений (синие, справа, как в Meta) */
+.message.outgoing {
+  align-self: flex-end;
+}
+
+.message.outgoing .message-text {
+  background-color: #0084ff;
+  color: #fff;
+}
+
+/* Поле ввода */
+.input-area {
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background-color: #fff;
+}
+
+.input-area input {
+  flex: 1;
+  height: 40px;
+  background-color: #f0f2f5;
+  border: none;
+  border-radius: 20px;
+  padding: 0 20px;
+  font-size: 15px;
+  outline: none;
+}
+
+.input-area input:focus {
+  background-color: #e4e6eb;
+}
+
+.input-area button {
+  background: none;
+  border: none;
+  color: #0084ff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.1s;
+}
+
+.input-area button:active {
+  transform: scale(0.9);
+}

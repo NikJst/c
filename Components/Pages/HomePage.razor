@@ -1,0 +1,100 @@
+@page "/"
+@rendermode InteractiveServer
+<PageTitle>Posts</PageTitle>
+@inject ILogger<HomePage> Logger
+
+@inject IPostService postService
+@if (_posts == null)
+{
+    <p>Загрузка постов...</p>
+}
+else
+{
+       @foreach (var post in _posts.Items)
+      {
+      <div class="card">
+        <!-- <button class="close-btn"><img src="image/close.png" alt="" /></button> -->
+        <div class="text-block">
+          <h2>@post.Title</h2>
+          <p>
+            @post.Text
+          </p>
+        </div>
+        <div class="buttons-bottom">
+          <button><img src="image/repostold.png" alt="" /></button>
+          <button><img src="image/star.png" alt="" /></button>
+          <button><img src="image/message.png" alt="" /></button>
+          <button><img src="image/newlike.png" alt="" /></button>
+          @* <button><img src="image/.png" alt="" /></button> *@
+        </div>
+      </div>
+      <!-- Блок пагинации -->
+      <nav class="pagination-container" aria-label="Навигация по страницам">
+        <button class="page-btn" 
+                disabled="@(_posts.Meta.PageNumber == 1)" 
+                @onclick="GoToPreviousPage">
+            Назад
+        </button>
+       @* Кнопка ВПЕРЕД — активна, если текущая страница от сервера меньше общего числа *@
+
+        <button class="page-btn" @onclick="GoToNextPage">
+            Вперед
+        </button>
+      
+      <ul class="pagination-list">
+            @for (int i = 1; i <= TotalCount; i++)
+            {
+                var pageNumber = i;
+                <li>
+                    @* Подсвечиваем кнопку, если её номер совпадает с PageNumber от сервера *@
+                    <button class="page-btn @(_currentPage == pageNumber ? "active" : "")" 
+                            @onclick="() => GoToPage(pageNumber)">
+                        @pageNumber
+                    </button>
+                </li>
+            }
+        </ul>
+        </nav>
+    }
+}
+@code {
+    public int PageNumber = 2;
+    private PagedResponse<ViewPostDto>? _posts;
+    private int _currentPage = 1;
+    private const int PageSize = 5; // Фиксированный размер страницы (take)
+    public int TotalCount = 10;
+
+    protected override async Task OnInitializedAsync()//этот метод держит контекст dbcontext
+    {
+        _posts = null;
+        Logger.LogWarning("log worked");
+        // Загружаем посты из базы данных при открытии страницы
+        _posts = await postService.GetAllPosts( PageNumber, PageSize); 
+
+         // Расчет общего количества страниц для отрисовки кнопок
+        //StateHasChanged вызывается самотсоятелно
+    } 
+
+     // Обработчики кликов по кнопкам
+    private async Task GoToPage(int pageNumber)
+    {
+        PageNumber = pageNumber;
+        _currentPage = pageNumber;
+        await OnInitializedAsync();
+    }
+private async Task GoToNextPage()
+        {
+            Logger.LogInformation("обращение к бд за next страницей");
+            PageNumber += 1;
+            _currentPage += 1;
+            await OnInitializedAsync();
+        }
+        private async Task GoToPreviousPage()
+        {
+            Logger.LogInformation("обращение к бд за next страницей");
+            PageNumber -= 1;
+            _currentPage -= 1;
+            await OnInitializedAsync();
+        }
+    }   
+}

@@ -1,0 +1,20 @@
+﻿ @inherits LayoutComponentBase
+
+<header> -- Это тоже вложенный компонент меню! --
+        @* <NavMenu /> <!-- Это тоже вложенный компонент меню! --> *@
+    </header>
+
+<main> 
+ @Body
+    <div class="cards-container"></div>
+</main>
+<!-- Нижние кнопки навигации, которые будут везде -->
+    <nav class="site-bottom-navigation">
+        <button>Лента</button>
+        <button>Профиль</button>
+        <button>Настройки</button>
+    </nav>
+
+<!-- контейнер для пагинации -->
+@* <div class="pagination-container"></div> *@
+<!-- контейнер для кнопок действий -->
