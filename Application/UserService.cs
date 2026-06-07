@@ -20,6 +20,7 @@ public class UserService : IUserService
     {
         // Проверяем, на наличие записи в cookie
         var cookie = httpcontext.Request.Cookies["GuestId"];
+
         if (cookie != null && Guid.TryParse(cookie, out var userId))
         {
             var findUser = await dbcontext.Users
@@ -44,7 +45,7 @@ public class UserService : IUserService
         await dbcontext.SaveChangesAsync();
         httpcontext.Response.Cookies.Append("GuestId", user.Id.ToString());
         logger.LogInformation("Создаем нового и отдаем cookie клиенту");
-
+System.Console.WriteLine("отдали user!");
         return user; //целый обьект для использования в других методах
 
 

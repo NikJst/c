@@ -12,8 +12,31 @@
 
 <body>
     <!-- Маршрутизатор вызывается ТОЛЬКО ОДИН РАЗ -->
-    <Routes  />@* @rendermode="InteractiveServer" *@
+        <Routes @rendermode="InteractiveServer" /> 
     <script src="_framework/blazor.web.js"></script>
 </body>
 
 </html>
+@code
+{
+@inject IUserService userService
+@inject ApplicationDbContext dbContext
+@inject IHttpContextAccessor HttpContextAccessor
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Получаем HttpContext на этапе первоначального HTTP-запроса
+        var httpContext = HttpContextAccessor.HttpContext;
+
+        if (httpContext is not null)
+        {
+            // Извлекаем access_token, сохраненный при авторизации (например, через Cookie или OpenID Connect)
+            @* var token = await httpContext.GetTokenAsync("access_token"); *@
+            
+            // Записываем токен в наш Scoped-сервис
+            var user = await userService.GetOrCreateUser(httpContext);
+            Console.WriteLine(user.Id);
+        }
+    }
+}
+

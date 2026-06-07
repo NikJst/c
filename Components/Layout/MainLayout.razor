@@ -1,20 +1,29 @@
-﻿ @inherits LayoutComponentBase
+﻿@using MyBlazorServerApp.Components.Pages
+@inherits LayoutComponentBase
+@inject ILogger<MainLayout> logger
 
 <header> -- Это тоже вложенный компонент меню! --
         @* <NavMenu /> <!-- Это тоже вложенный компонент меню! --> *@
     </header>
-
 <main> 
  @Body
+ <PostForm @bind-IsVisible="isModalOpen" />
+         <!-- Вставляем компонент формы и привязываем ссылку на него -->
     <div class="cards-container"></div>
 </main>
 <!-- Нижние кнопки навигации, которые будут везде -->
     <nav class="site-bottom-navigation">
-        <button>Лента</button>
-        <button>Профиль</button>
-        <button>Настройки</button>
+ <NavMenu/> 
     </nav>
+    <button @onclick="OpenForm">Открыть форму</button>
 
-<!-- контейнер для пагинации -->
-@* <div class="pagination-container"></div> *@
-<!-- контейнер для кнопок действий -->
+@code
+{
+ private bool isModalOpen = false; //отдаем состояние дочернему чеерз @bind
+ private void OpenForm()
+    {
+        logger.LogWarning("кнопка открыть форму нажата");
+        isModalOpen = true; // Blazor сам поймет изменения и перерисует экран
+    }  
+    }
+}

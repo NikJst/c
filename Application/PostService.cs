@@ -58,7 +58,7 @@ public class PostService : IPostService
                 .Skip((PageNumber - 1) * PageSize)
                 .Take(PageSize)
                 .ToListAsync();
-                System.Console.WriteLine(post.AsQueryable().ToString());
+                // System.Console.WriteLine(post.AsQueryable().ToString());
                 System.Console.WriteLine(post.Count);
  return new PagedResponse<ViewPostDto>
         {
