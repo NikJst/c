@@ -1,0 +1,13 @@
+
+@if (isVisible)
+{
+    @* <SendForm OnCardCreated="SendNewCard" /> *@
+   <SendForm/>
+}
+
+@code {
+     // 1. Принимаем текущее состояние формы
+    [Parameter] public bool isVisible { get; set; } //    [Parameter] нужен для того, чтобы ваш компонент мог принимать данные от родительского компонента.
+    [Parameter] public EventCallback<bool> IsVisibleChanged { get; set; } //@bind под капотом создает еще ивент на обратную связь но с суффиксом Changed
+    public void ShowForm() => isVisible = !isVisible;
+}

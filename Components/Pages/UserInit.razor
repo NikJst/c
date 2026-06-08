@@ -1,0 +1,30 @@
+@using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
+@inject ProtectedSessionStorage ProtectedSessionStore
+@code
+{
+@inject IUserService userService
+@inject IHttpContextAccessor HttpContextAccessor
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Получаем HttpContext на этапе первоначального HTTP-запроса
+        var httpContext = HttpContextAccessor.HttpContext;
+
+        if (httpContext is not null)
+        {
+            // Извлекаем access_token, сохраненный при авторизации (например, через Cookie или OpenID Connect)
+            @* var token = await httpContext.GetTokenAsync("access_token"); *@
+            
+            // Записываем токен в наш Scoped-сервис
+            var user = await userService.GetOrCreateUser(httpContext);
+            Console.WriteLine(user.Id);
+        }
+    }
+    // 1. Метод, где вы Изначально ПОЛУЧИЛИ токен (например, после RPC-логина):
+private async Task OnLoginSuccess(Guid tokenFromServer)
+{
+    // Сохраняем токен в зашифрованном виде в сессию браузера
+    await ProtectedSessionStore.SetAsync("authToken", tokenFromServer);
+}
+}
+

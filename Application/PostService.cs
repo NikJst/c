@@ -1,6 +1,6 @@
 public interface IPostService
 {
-    Task<ViewPostDto> CreatePostAsync(string text, Guid userId, string Username, bool IsPublished); // дописать dto на проверку гостя для черновика
+    Task<ViewPostDto> CreatePostAsync(string text, Guid userId); // дописать dto на проверку гостя для черновика
     Task<PagedResponse<ViewPostDto>> GetAllPosts(int PageNumber, int PageSize, Guid? userId = null);
     // Task<ViewPostDto> EditPostAsync(Guid postId, string text, Guid userId);
     public void DeletePost(Guid postId, Guid userId);
@@ -16,9 +16,10 @@ public class PostService : IPostService
         this.dbcontext = dbcontext;
         _logger = logger;
     }
-    public async Task<ViewPostDto> CreatePostAsync(string text, Guid userId, string Username, bool IsPublished)
+    public async Task<ViewPostDto> CreatePostAsync(string text, Guid userId)
     {
-        var post = new Post(text, userId, IsPublished);
+_logger.LogWarning("Зашли в метода создания поста");
+        var post = new Post(text, userId, true);
         await dbcontext.Posts.AddAsync(post);
         await dbcontext.SaveChangesAsync();
         var responseDto = new ViewPostDto
@@ -27,13 +28,14 @@ public class PostService : IPostService
             Title = post.Title,
             Text = post.Text,
             UserId = post.UserId,
-            Username = Username,
+            // Username = Username,
             LikesCount = 0,
             CreatedAt = post.CreatedAt,
             IsMyPost = true,
-            IsPublished = IsPublished,
+            IsPublished = true,
             MyLike = false,
         };
+        _logger.LogWarning($"теперь создаем пост в бд с текстом: {post.Text}");
         return responseDto;
     }
 

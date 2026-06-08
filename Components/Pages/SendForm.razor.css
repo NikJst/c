@@ -1,0 +1,58 @@
+/* Стили для модального окна формы */
+.post-form-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+
+  /* ИСПРАВЛЕНИЕ: display: flex вместо none, чтобы работало центрирование */
+  display: flex;
+  /* justify-content: center; */
+  align-items: center;
+  z-index: 1000;
+}
+
+.post-form {
+  background-color: white;
+  padding: 2rem;
+  border-radius: 30px;
+  width: 90%;
+  max-width: 500px;
+  position: relative;
+
+  /* ДОБАВЛЕНО: защита от вылезания элементов и внутренних отступов */
+  box-sizing: border-box;
+}
+
+.post-form h3 {
+  margin-bottom: 1.5rem;
+  text-align: center;
+  font-size: 1.8rem;
+  color: #333;
+}
+
+/* ДОБАВЛЕНО: Безопасность для полей внутри формы */
+.post-form input,
+.post-form textarea,
+.post-form select {
+  width: 100%; /* Поля не будут шире самой формы */
+  box-sizing: border-box; /* Паддинги не увеличивают ширину инпутов */
+  padding: 10px 15px; /* Красивые внутренние отступы для текста */
+  margin-bottom: 1rem; /* Расстояние между полями */
+  border: 1px solid #ccc; /* Аккуратная рамка */
+  border-radius: 8px; /* Легкое скругление инпутов */
+}
+
+/* ДОБАВЛЕНО: Стили для кнопки, чтобы она тоже была в границах */
+.post-form button[type="submit"] {
+  width: 100%;
+  padding: 12px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 25px;
+  font-size: 1rem;
+  cursor: pointer;
+}

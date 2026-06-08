@@ -1,4 +1,6 @@
 using MyBlazorServerApp;
+using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
+
 var builder = WebApplication.CreateBuilder(args);
 
 
@@ -25,6 +27,8 @@ builder.Services.AddScoped<IPostService, PostService>();
 // builder.Services.AddScoped<ISearchService, SearchService>();
 // // builder.Services.AddTransient<IActionService, ActionService>();
  builder.Services.AddHttpContextAccessor(); 
+ builder.Services.AddScoped<ProtectedSessionStorage>();
+
     
 var app = builder.Build();
 // Configure the HTTP request pipeline.

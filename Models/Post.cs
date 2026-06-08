@@ -19,10 +19,11 @@ public class Post
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public Guid Id { get; set; } = Guid.NewGuid();
     public Guid UserId { get; private set; }
+    // [Required]
     public string Text { get; set; } = string.Empty;
     public string? Title { get; set; } = null;
     public DateTime CreatedAt { get; private set; }
-    [Required]
+    // [Required]
     public bool IsPublished { get; set; } // true = видимо всем, false = черновик
 
     public List<Like> Likes { get; private set; } = [];

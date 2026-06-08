@@ -1,9 +1,12 @@
 
-public class ViewPostDto //для отображения всех постов
+using System.ComponentModel.DataAnnotations;
+
+public class ViewPostDto
 {
     public Guid PostId { get; set; }
     public Guid UserId { get; set; }
-    public required string Text { get; set; }
+    [Required]
+    public string? Text { get; set; } = null;
     public string? Title { get; set; }
     public string? Username { get; set; }
     // public bool IsOnline { get; set; } = false;

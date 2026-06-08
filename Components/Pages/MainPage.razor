@@ -2,6 +2,8 @@
 @rendermode InteractiveServer
 <PageTitle>Posts</PageTitle>
 @inject ILogger<MainPage> Logger
+@using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
+@inject ProtectedSessionStorage ProtectedSessionStore
 
 @inject IPostService postService
 @if (_posts == null)
@@ -42,7 +44,7 @@ else
         </button>
       
       <ul class="pagination-list">
-            @for (int i = 1; i <= TotalCount; i++)
+            @for (int i = 1; i <= PagesCount; i++)
             {
                 var pageNumber = i;
                 <li>
@@ -57,12 +59,13 @@ else
         </nav>
     }
 
-@code {
+    @code {
     public int PageNumber = 2;
     private PagedResponse<ViewPostDto>? _posts;
     private int _currentPage = 1;
     private const int PageSize = 5; // Фиксированный размер страницы (take)
-    public int TotalCount = 10;
+    public int PagesCount = 10;
+    Guid userToken;
 
     protected override async Task OnInitializedAsync()//этот метод держит контекст dbcontext
     {
@@ -71,30 +74,60 @@ else
         // Загружаем посты из базы данных при открытии страницы
         _posts = await postService.GetAllPosts( PageNumber, PageSize); 
 
-         // Расчет общего количества страниц для отрисовки кнопок
+        // Расчет общего количества страниц для отрисовки кнопок
         //StateHasChanged вызывается самотсоятелно
     } 
 
-     // Обработчики кликов по кнопкам
+
     private async Task GoToPage(int pageNumber)
     {
         PageNumber = pageNumber;
         _currentPage = pageNumber;
         await OnInitializedAsync();
     }
-private async Task GoToNextPage()
-        {
-            Logger.LogInformation("обращение к бд за next страницей");
-            PageNumber += 1;
-            _currentPage += 1;
-            await OnInitializedAsync();
-        }
-        private async Task GoToPreviousPage()
-        {
-            Logger.LogInformation("обращение к бд за next страницей");
-            PageNumber -= 1;
-            _currentPage -= 1;
-            await OnInitializedAsync();
-        }
-    }   
+    private async Task GoToNextPage()
+    {
+        Logger.LogInformation("обращение к бд за next страницей");
+        PageNumber += 1;
+        _currentPage += 1;
+        await OnInitializedAsync();
+    }
+    private async Task GoToPreviousPage()
+    {
+        Logger.LogInformation("обращение к бд за next страницей");
+        PageNumber -= 1;
+        _currentPage -= 1;
+        await OnInitializedAsync();
+    }
+    // Сюда прилетают данные из формы
+    private async Task SendNewCard(ViewPostDto newCard)
+    {
+        Logger.LogWarning(newCard.Text);
+        Logger.LogWarning(userToken.ToString());
+        @* _posts.Items.Add(newCard); // Добавляем в список *@
+        // Blazor сам видит изменение _posts и автоматически 
+        // перерисовывает (рендерит) HTML-код для пользователя!
+
+        await postService.CreatePostAsync(newCard.Text, userToken);
+
+         await OnInitializedAsync();
+    }
+    // 2. Метод, где вы СОЗДАЕТЕ ПОСТ (из вашего вопроса):
+    private async Task HandleCreatePost()
+    {
+    // Достаем сохраненный токен
+    var result = await ProtectedSessionStore.GetAsync<Guid>("authToken");
+        Logger.LogWarning($"достали токен из хранилища браузера: {result.Value}");
+    
+    if (!result.Success) //дополнить проверку
+    {
+        // Токен не найден — пользователь не авторизован
+        return;
+    }
+    userToken = result.Value;
+
+    // Передаем токен дальше по вашей схеме
+    @* var userId = await MockAuthService.VerifyTokenAsync(userToken); *@
+    }
+}
 }

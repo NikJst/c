@@ -6,16 +6,17 @@
         @* <NavMenu /> <!-- Это тоже вложенный компонент меню! --> *@
     </header>
 <main> 
+ <button @onclick="OpenForm">показать форму</button>
+
+ <!-- 1. Подключаем форму и подписываемся на ее событие -->
+ <ShowCardForm @bind-IsVisible="isModalOpen"  />
  @Body
- <PostForm @bind-IsVisible="isModalOpen" />
-         <!-- Вставляем компонент формы и привязываем ссылку на него -->
-    <div class="cards-container"></div>
 </main>
 <!-- Нижние кнопки навигации, которые будут везде -->
     <nav class="site-bottom-navigation">
- <NavMenu/> 
+ <NavMOnValidSubmitenu/> 
     </nav>
-    <button @onclick="OpenForm">Открыть форму</button>
+    
 
 @code
 {
@@ -23,7 +24,7 @@
  private void OpenForm()
     {
         logger.LogWarning("кнопка открыть форму нажата");
-        isModalOpen = true; // Blazor сам поймет изменения и перерисует экран
-    }  
+        isModalOpen = !isModalOpen; // Blazor сам поймет изменения и перерисует экран
     }
+
 }
