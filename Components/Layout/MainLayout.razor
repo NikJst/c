@@ -1,25 +1,47 @@
 ﻿@using MyBlazorServerApp.Components.Pages
 @inherits LayoutComponentBase
+@inject IPostService postService
 @inject ILogger<MainLayout> logger
+    @inject IHttpContextAccessor HttpContextAccessor
 
 <header> -- Это тоже вложенный компонент меню! --
         @* <NavMenu /> <!-- Это тоже вложенный компонент меню! --> *@
     </header>
 <main> 
- <button @onclick="OpenForm">показать форму</button>
+
+ <button @onclick="OpenForm" class="btn btn-primary">создать карточку!</button>
 
  <!-- 1. Подключаем форму и подписываемся на ее событие -->
  <ShowCardForm @bind-IsVisible="isModalOpen"  />
+ <SendForm OnCardCreated="HandleDataFromForm"/>
  @Body
+ @* <p>Данные от формы: @viewPostDto</p> *@
 </main>
+<ShowCardForm @ref="Mymodal"/>
 <!-- Нижние кнопки навигации, которые будут везде -->
     <nav class="site-bottom-navigation">
- <NavMOnValidSubmitenu/> 
+ @* <NavMOnValidSubmitenu/>  *@
     </nav>
     
 
 @code
 {
+    @* ShowCardForm showCardForm;//тут пустая ссылка! *@
+    ShowCardForm Mymodal;
+     private void aaaa( )
+    {
+        Mymodal?.ShowForm();
+        }
+
+    Guid guid = new Guid("3e3d7302-8e6b-4f53-a947-a45bd62b032a");
+    @* HttpContextAccessor.HttpContext.User *@
+    ViewPostDto viewPostDto;
+    private void HandleDataFromForm(ViewPostDto send)
+    {
+        postService.CreatePostAsync(send.Text, guid);
+        
+
+    }
  private bool isModalOpen = false; //отдаем состояние дочернему чеерз @bind
  private void OpenForm()
     {

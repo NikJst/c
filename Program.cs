@@ -13,10 +13,12 @@ builder.Services.AddHttpLogging(logging =>
     // Здесь можно настроить, что именно логировать (опционально)
     logging.LoggingFields = Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.All;
 });
+builder.Services.AddDbContextFactory<ApplicationDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"),
-    npgsqlOptions => npgsqlOptions.EnableRetryOnFailure()), ServiceLifetime.Transient);
+// builder.Services.AddDbContext<ApplicationDbContext>(options =>
+//     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"),
+//     npgsqlOptions => npgsqlOptions.EnableRetryOnFailure()), ServiceLifetime.Transient);
 
 builder.Services.AddScoped<IUserService, UserService>();
 // builder.Services.AddScoped<ILikeService, LikeService>();

@@ -30,6 +30,7 @@ else
           @* <button><img src="image/.png" alt="" /></button> *@
         </div>
       </div>
+      }
       <!-- Блок пагинации -->
       <nav class="pagination-container" aria-label="Навигация по страницам">
         <button class="page-btn" 
@@ -57,25 +58,23 @@ else
             }
         </ul>
         </nav>
-    }
-
+    
+}
     @code {
-    public int PageNumber = 2;
-    private PagedResponse<ViewPostDto>? _posts;
+    public int PageNumber = 1;
     private int _currentPage = 1;
-    private const int PageSize = 5; // Фиксированный размер страницы (take)
-    public int PagesCount = 10;
+    private PagedResponse<ViewPostDto>? _posts;
+    public int PagesCount = 5;
     Guid userToken;
 
+private async Task FetchDataAsync()
+{
+    _posts = null;
+ _posts = await postService.GetAllPosts( PageNumber, 5); 
+}
     protected override async Task OnInitializedAsync()//этот метод держит контекст dbcontext
     {
-        _posts = null;
-        Logger.LogWarning("log worked");
-        // Загружаем посты из базы данных при открытии страницы
-        _posts = await postService.GetAllPosts( PageNumber, PageSize); 
-
-        // Расчет общего количества страниц для отрисовки кнопок
-        //StateHasChanged вызывается самотсоятелно
+        await FetchDataAsync(); 
     } 
 
 
@@ -83,22 +82,23 @@ else
     {
         PageNumber = pageNumber;
         _currentPage = pageNumber;
-        await OnInitializedAsync();
+        await FetchDataAsync();
     }
     private async Task GoToNextPage()
     {
         Logger.LogInformation("обращение к бд за next страницей");
         PageNumber += 1;
         _currentPage += 1;
-        await OnInitializedAsync();
+        await FetchDataAsync();
     }
     private async Task GoToPreviousPage()
     {
         Logger.LogInformation("обращение к бд за next страницей");
         PageNumber -= 1;
         _currentPage -= 1;
-        await OnInitializedAsync();
+        await FetchDataAsync();
     }
+
     // Сюда прилетают данные из формы
     private async Task SendNewCard(ViewPostDto newCard)
     {
@@ -129,5 +129,4 @@ else
     // Передаем токен дальше по вашей схеме
     @* var userId = await MockAuthService.VerifyTokenAsync(userToken); *@
     }
-}
 }

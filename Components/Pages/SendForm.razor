@@ -26,7 +26,7 @@ Model="@sendcard" class="post-form" OnValidSubmit="HandleValidSubmit">
 
     private async Task HandleValidSubmit()
     {
-        Logger.LogWarning(sendcard.Text);
+        @* Logger.LogWarning(sendcard.Text); *@
         // Вызываем событие и передаем заполненную модель родительской странице
         await OnCardCreated.InvokeAsync(sendcard);
         

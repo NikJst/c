@@ -1,47 +1,35 @@
 public interface IPostService
 {
-    Task<ViewPostDto> CreatePostAsync(string text, Guid userId); // дописать dto на проверку гостя для черновика
+    Task CreatePostAsync(string text, Guid userId); // дописать dto на проверку гостя для черновика
     Task<PagedResponse<ViewPostDto>> GetAllPosts(int PageNumber, int PageSize, Guid? userId = null);
     // Task<ViewPostDto> EditPostAsync(Guid postId, string text, Guid userId);
-    public void DeletePost(Guid postId, Guid userId);
+    public Task DeletePost(Guid postId, Guid userId);
     public Task<ViewPostDto> EditPost(Guid postId, Guid userId, ViewPostDto editPost);
 }
 public class PostService : IPostService
 {
     private readonly ILogger<PostService> _logger;
-    private readonly ApplicationDbContext dbcontext;
+    private readonly IDbContextFactory<ApplicationDbContext> dbContextFactory;
 
-    public PostService(ApplicationDbContext dbcontext, ILogger<PostService> logger)
+    public PostService(IDbContextFactory<ApplicationDbContext> dbContextFactory, ILogger<PostService> logger)
     {
-        this.dbcontext = dbcontext;
+        this.dbContextFactory = dbContextFactory;
         _logger = logger;
     }
-    public async Task<ViewPostDto> CreatePostAsync(string text, Guid userId)
+    public async Task CreatePostAsync(string text, Guid userId)
     {
 _logger.LogWarning("Зашли в метода создания поста");
         var post = new Post(text, userId, true);
+        using var dbcontext = await dbContextFactory.CreateDbContextAsync();
         await dbcontext.Posts.AddAsync(post);
+        System.Console.WriteLine(userId);
+        _logger.LogWarning($"теперь создаем пост в бд: {post.Text}");
         await dbcontext.SaveChangesAsync();
-        var responseDto = new ViewPostDto
-        {
-            PostId = post.Id,
-            Title = post.Title,
-            Text = post.Text,
-            UserId = post.UserId,
-            // Username = Username,
-            LikesCount = 0,
-            CreatedAt = post.CreatedAt,
-            IsMyPost = true,
-            IsPublished = true,
-            MyLike = false,
-        };
-        _logger.LogWarning($"теперь создаем пост в бд с текстом: {post.Text}");
-        return responseDto;
     }
 
     public async Task<PagedResponse<ViewPostDto>> GetAllPosts(int PageNumber, int PageSize, Guid? userId = null)
     {
-        System.Console.WriteLine("зашли в getallposts");
+        using var dbcontext = await dbContextFactory.CreateDbContextAsync();
         var post = await dbcontext.Posts
                 .Where(p => p.IsPublished == true) //исключать черновики
                 .OrderByDescending(p => p.CreatedAt)
@@ -60,8 +48,6 @@ _logger.LogWarning("Зашли в метода создания поста");
                 .Skip((PageNumber - 1) * PageSize)
                 .Take(PageSize)
                 .ToListAsync();
-                // System.Console.WriteLine(post.AsQueryable().ToString());
-                System.Console.WriteLine(post.Count);
  return new PagedResponse<ViewPostDto>
         {
             Items = post,
@@ -75,8 +61,9 @@ _logger.LogWarning("Зашли в метода создания поста");
 
 
     }
-    public void DeletePost(Guid postId, Guid meId)
+    public async Task DeletePost(Guid postId, Guid meId)
     {
+        using var dbcontext = await dbContextFactory.CreateDbContextAsync();
         var post = dbcontext.Posts.FirstOrDefault(p => p.Id == postId && p.UserId == meId);
         if (post == null)
         {
@@ -88,6 +75,7 @@ _logger.LogWarning("Зашли в метода создания поста");
 
     public async Task<ViewPostDto> EditPost(Guid postId, Guid userId, ViewPostDto editPost)
     {
+        using var dbcontext = await dbContextFactory.CreateDbContextAsync();
         var post = await dbcontext.Posts
         .FirstOrDefaultAsync(p => p.Id == postId && p.UserId == userId);
 
