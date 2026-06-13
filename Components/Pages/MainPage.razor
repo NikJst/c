@@ -1,12 +1,12 @@
 @page "/"
 @rendermode InteractiveServer
 <PageTitle>Posts</PageTitle>
-@inject ILogger<MainPage> Logger
+
 @using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
 @inject ProtectedSessionStorage ProtectedSessionStore
 
 @inject IPostService postService
-@if (_posts == null)
+@if (_posts == null || _posts?.Items == null)
 {
     <p>Загрузка постов...</p>
 }
@@ -14,22 +14,7 @@ else
 {
        @foreach (var post in _posts.Items)
       {
-      <div class="card">
-        <!-- <button class="close-btn"><img src="image/close.png" alt="" /></button> -->
-        <div class="text-block">
-          <h2>@post.Title</h2>
-          <p>
-            @post.Text
-          </p>
-        </div>
-        <div class="buttons-bottom">
-          <button><img src="image/repostold.png" alt="" /></button>
-          <button><img src="image/star.png" alt="" /></button>
-          <button><img src="image/message.png" alt="" /></button>
-          <button><img src="image/newlike.png" alt="" /></button>
-          @* <button><img src="image/.png" alt="" /></button> *@
-        </div>
-      </div>
+      <Card postDto="post"/>
       }
       <!-- Блок пагинации -->
       <nav class="pagination-container" aria-label="Навигация по страницам">
@@ -63,21 +48,20 @@ else
     @code {
     public int PageNumber = 1;
     private int _currentPage = 1;
-    private PagedResponse<ViewPostDto>? _posts;
+    public PagedResponse<ViewPostDto>? _posts;
     public int PagesCount = 5;
     Guid userToken;
 
-private async Task FetchDataAsync()
-{
-    _posts = null;
- _posts = await postService.GetAllPosts( PageNumber, 5); 
-}
+    private async Task FetchDataAsync()
+    {
+                _posts = null;
+        _posts = await postService.GetAllPosts( PageNumber, 5); 
+        Logger.LogWarning(_posts.Items.Count().ToString());
+    }
     protected override async Task OnInitializedAsync()//этот метод держит контекст dbcontext
     {
         await FetchDataAsync(); 
     } 
-
-
     private async Task GoToPage(int pageNumber)
     {
         PageNumber = pageNumber;
@@ -93,7 +77,7 @@ private async Task FetchDataAsync()
     }
     private async Task GoToPreviousPage()
     {
-        Logger.LogInformation("обращение к бд за next страницей");
+        Logger.LogInformation("обращение к бд за past страницей");
         PageNumber -= 1;
         _currentPage -= 1;
         await FetchDataAsync();

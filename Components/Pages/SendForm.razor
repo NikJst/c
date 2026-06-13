@@ -1,4 +1,3 @@
-@using System.ComponentModel.DataAnnotations
 <EditForm 
 Model="@sendcard" class="post-form" OnValidSubmit="HandleValidSubmit">
     <DataAnnotationsValidator />
@@ -21,8 +20,7 @@ Model="@sendcard" class="post-form" OnValidSubmit="HandleValidSubmit">
     private ViewPostDto sendcard = new(); 
         
     // Параметр-событие, чтобы передать созданную карточку «наверх»
-    [Parameter] 
-    public EventCallback<ViewPostDto> OnCardCreated { get; set; }
+    [Parameter] public EventCallback<ViewPostDto> OnCardCreated { get; set; }
 
     private async Task HandleValidSubmit()
     {

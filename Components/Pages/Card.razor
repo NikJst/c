@@ -1,0 +1,20 @@
+<div class="card">
+        <!-- <button class="close-btn"><img src="image/close.png" alt="" /></button> -->
+        <div class="text-block">
+          <h2>@postDto.Title</h2>
+          <p>
+            @postDto.Text
+          </p>
+        </div>
+        <div class="buttons-bottom">
+          <button><img src="image/repostold.png" alt="" /></button>
+          <button><img src="image/star.png" alt="" /></button>
+          <button><img src="image/message.png" alt="" /></button>
+          <button><img src="image/newlike.png" alt="" /></button>
+          @* <button><img src="image/.png" alt="" /></button> *@
+        </div>
+      </div>
+@code
+{
+    [Parameter] public ViewPostDto postDto {get; set;}
+}

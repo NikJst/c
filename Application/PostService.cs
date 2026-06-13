@@ -30,7 +30,7 @@ _logger.LogWarning("Зашли в метода создания поста");
     public async Task<PagedResponse<ViewPostDto>> GetAllPosts(int PageNumber, int PageSize, Guid? userId = null)
     {
         using var dbcontext = await dbContextFactory.CreateDbContextAsync();
-        var post = await dbcontext.Posts
+        var query = dbcontext.Posts
                 .Where(p => p.IsPublished == true) //исключать черновики
                 .OrderByDescending(p => p.CreatedAt)
                 .Include(p => p.User)
@@ -46,14 +46,16 @@ _logger.LogWarning("Зашли в метода создания поста");
                     // LikesCount = p.Likes.Count / если IsMyPost == true то отображать количество лайков
                 })
                 .Skip((PageNumber - 1) * PageSize)
-                .Take(PageSize)
-                .ToListAsync();
+                .Take(PageSize);
+
+ var post = await query.ToListAsync(); // Для EF Core принудительно выкачиваем в List
+                var TotalCount = dbcontext.Posts.Count();
+                // System.Console.WriteLine("количество постов" + post.Count);
  return new PagedResponse<ViewPostDto>
         {
             Items = post,
             Meta = new MetaData
             {
-                TotalCount = dbcontext.Posts.Count(),
                 PageNumber = PageNumber,
                 PageSize = PageSize
             }
