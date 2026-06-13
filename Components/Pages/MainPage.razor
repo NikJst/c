@@ -1,14 +1,13 @@
 @page "/"
 @rendermode InteractiveServer
 <PageTitle>Posts</PageTitle>
-
 @using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
 @inject ProtectedSessionStorage ProtectedSessionStore
 
 @inject IPostService postService
 @if (_posts == null || _posts?.Items == null)
 {
-    <p>Загрузка постов...</p>
+    <p>Загрузка...</p>
 }
 else
 {
@@ -16,36 +15,10 @@ else
       {
       <Card postDto="post"/>
       }
-      <!-- Блок пагинации -->
-      <nav class="pagination-container" aria-label="Навигация по страницам">
-        <button class="page-btn" 
-                disabled="@(_posts.Meta.PageNumber == 1)" 
-                @onclick="GoToPreviousPage">
-            Назад
-        </button>
-       @* Кнопка ВПЕРЕД — активна, если текущая страница от сервера меньше общего числа *@
-
-        <button class="page-btn" @onclick="GoToNextPage">
-            Вперед
-        </button>
-      
-      <ul class="pagination-list">
-            @for (int i = 1; i <= PagesCount; i++)
-            {
-                var pageNumber = i;
-                <li>
-                    @* Подсвечиваем кнопку, если её номер совпадает с PageNumber от сервера *@
-                    <button class="page-btn @(_currentPage == pageNumber ? "active" : "")" 
-                            @onclick="() => GoToPage(pageNumber)">
-                        @pageNumber
-                    </button>
-                </li>
-            }
-        </ul>
-        </nav>
+     <Pagination OnNextPageClick="GoToNextPage" GotoPreviousPage="GoToPreviousPage" PageNumber="@_currentPage"/>
     
 }
-    @code {
+@code {
     public int PageNumber = 1;
     private int _currentPage = 1;
     public PagedResponse<ViewPostDto>? _posts;
@@ -68,7 +41,7 @@ else
         _currentPage = pageNumber;
         await FetchDataAsync();
     }
-    private async Task GoToNextPage()
+    public async Task GoToNextPage()
     {
         Logger.LogInformation("обращение к бд за next страницей");
         PageNumber += 1;

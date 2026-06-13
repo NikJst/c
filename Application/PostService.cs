@@ -48,8 +48,8 @@ _logger.LogWarning("Зашли в метода создания поста");
                 .Skip((PageNumber - 1) * PageSize)
                 .Take(PageSize);
 
- var post = await query.ToListAsync(); // Для EF Core принудительно выкачиваем в List
-                var TotalCount = dbcontext.Posts.Count();
+ var post = await query.ToListAsync();
+                var TotalCount = await dbcontext.Posts.CountAsync();
                 // System.Console.WriteLine("количество постов" + post.Count);
  return new PagedResponse<ViewPostDto>
         {
