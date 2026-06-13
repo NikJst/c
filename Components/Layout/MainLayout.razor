@@ -1,41 +1,15 @@
-﻿@using MyBlazorServerApp.Components.Pages
-@inherits LayoutComponentBase
-@inject IPostService postService
-@inject ILogger<MainLayout> logger
+﻿@inherits LayoutComponentBase
+    @rendermode InteractiveServer 
     @inject IHttpContextAccessor HttpContextAccessor
 
-<header> -- Это тоже вложенный компонент меню! --
-        @* <NavMenu /> <!-- Это тоже вложенный компонент меню! --> *@
-    </header>
+<header> -- Это тоже вложенный компонент меню! --</header>
 <main> 
-
- <button @onclick="OpenForm" class="btn btn-primary">создать карточку!</button>
- <ShowCardForm @bind-IsVisible="isModalOpen"/>
- <SendForm OnCardCreated="HandleDataFromForm"/>
  @Body
-
 </main>
-    <nav class="site-bottom-navigation">
-<!-- Нижние кнопки навигации, которые будут везде -->
-    </nav>
+    <nav class="site-bottom-navigation"></nav>
     
 
 @code
 {
-    Guid guid = new Guid("3e3d7302-8e6b-4f53-a947-a45bd62b032a");
-    @* HttpContextAccessor.HttpContext.User *@
-    ViewPostDto viewPostDto;
-    private void HandleDataFromForm(ViewPostDto send)
-    {
-        postService.CreatePostAsync(send.Text, guid);
-        
-
-    }
- private bool isModalOpen = false; //отдаем состояние дочернему чеерз @bind
- private void OpenForm()
-    {
-        logger.LogWarning("кнопка открыть форму нажата");
-        isModalOpen = !isModalOpen; // Blazor сам поймет изменения и перерисует экран
-    }
-
+      
 }

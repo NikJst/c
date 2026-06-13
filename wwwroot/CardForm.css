@@ -56,3 +56,45 @@
   font-size: 1rem;
   cursor: pointer;
 }
+/* Убираем все стили с полей ввода и делаем текст серым */
+.invisible-input,
+.invisible-textarea {
+  background: transparent !important; /* Полностью прозрачный фон */
+  border: none !important; /* Убирает любые рамки и границы */
+  box-shadow: none !important; /* Убирает синее свечение при клике */
+  outline: none !important; /* Убирает контур */
+  color: #6c757d !important; /* Красивый серый цвет текста (Bootstrap muted gray) */
+  padding: 8px 0 !important; /* Внутренние отступы сверху и снизу */
+  width: 100%;
+}
+
+/* Настройка поля описания (textarea) */
+.invisible-textarea {
+  height: 120px; /* Начальная высота поля */
+
+  /* КЛЮЧЕВАЯ СТРОКА: */
+  resize: none !important; /* НАМЕРТВО УБИРАЕТ ТЯНУЩИЙСЯ УГОЛОК */
+}
+
+/* Цвет для текста-подсказки (placeholder), если решите его добавить */
+.invisible-input::placeholder,
+.invisible-textarea::placeholder {
+  color: #adb5bd !important; /* Светло-серый цвет для подсказок */
+}
+
+/* Стиль для лейблов (текста над полями), если они тоже должны быть серыми */
+.post-Form {
+  color: #6c757d; /* Серый цвет для надписей */
+  font-weight: 500;
+}
+
+.post-submit-btn {
+  width: 100%;
+  padding: 12px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 25px;
+  font-size: 1rem;
+  cursor: pointer;
+}

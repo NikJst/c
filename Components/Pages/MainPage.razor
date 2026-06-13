@@ -3,7 +3,7 @@
 <PageTitle>Posts</PageTitle>
 @using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
 @inject ProtectedSessionStorage ProtectedSessionStore
-
+@inject ILogger<MainPage> logger
 @inject IPostService postService
 @if (_posts == null || _posts?.Items == null)
 {
@@ -11,6 +11,9 @@
 }
 else
 {
+     <button @onclick="OpenForm" class="post-submit-btn">создать карточку!</button>
+<CardForm @ref="_modalRef" OnCardCreated="HandleDataFromForm" />
+
        @foreach (var post in _posts.Items)
       {
       <Card postDto="post"/>
@@ -24,22 +27,32 @@ else
     public PagedResponse<ViewPostDto>? _posts;
     public int PagesCount = 5;
     Guid userToken;
+     private CardForm _modalRef = null!;
+       private void OpenForm() {
+        logger.LogWarning("метод вызван");
+        _modalRef.ShowForm();
+        }
+ private void HandleDataFromForm(ViewPostDto send)
+    {
+        Console.WriteLine("Пост отправлен в базу!");
+        postService.CreatePostAsync(send.Text, guid);
 
+    }
+    
+    Guid guid = new Guid("3e3d7302-8e6b-4f53-a947-a45bd62b032a");
+    @* HttpContextAccessor.HttpContext.User *@
+    ViewPostDto viewPostDto;
+   
+
+    protected override async Task OnInitializedAsync()
+    {
+        await FetchDataAsync(); 
+    } 
     private async Task FetchDataAsync()
     {
                 _posts = null;
         _posts = await postService.GetAllPosts( PageNumber, 5); 
         Logger.LogWarning(_posts.Items.Count().ToString());
-    }
-    protected override async Task OnInitializedAsync()//этот метод держит контекст dbcontext
-    {
-        await FetchDataAsync(); 
-    } 
-    private async Task GoToPage(int pageNumber)
-    {
-        PageNumber = pageNumber;
-        _currentPage = pageNumber;
-        await FetchDataAsync();
     }
     public async Task GoToNextPage()
     {
@@ -69,7 +82,6 @@ else
 
          await OnInitializedAsync();
     }
-    // 2. Метод, где вы СОЗДАЕТЕ ПОСТ (из вашего вопроса):
     private async Task HandleCreatePost()
     {
     // Достаем сохраненный токен
@@ -82,8 +94,5 @@ else
         return;
     }
     userToken = result.Value;
-
-    // Передаем токен дальше по вашей схеме
-    @* var userId = await MockAuthService.VerifyTokenAsync(userToken); *@
     }
 }

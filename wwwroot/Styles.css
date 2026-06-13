@@ -122,7 +122,7 @@ header {
   padding: 1rem;
   margin-bottom: 1rem;
   border-radius: 30px;
-  width: 85%; /* карточка занимает 100% ширины контейнера */
+  width: 100%; /* карточка занимает 100% ширины контейнера */
   max-width: 400px; /* ограничение для больших экранов */
   /*padding-top: 3rem;  внутренний отступ сверху текста внутри карточки */
   margin-top: 2rem; /* внешний отступ сверху. 	margin-top — пространство снаружи блока, то есть отступ от соседних элементов карточки или других карточек.*/
@@ -134,13 +134,6 @@ header {
 /* Hover эффекты для карточек */
 .card-hover:hover {
   transform: translateY(-2px); /* легкое поднятие карточки при наведении */
-}
-
-button {
-  padding: 0; /* убираем внутренние отступы */
-  border: none; /* убираем рамку кнопки */
-  background: none; /* убираем фон */
-  cursor: pointer; /* курсор при наведении */
 }
 
 button img {
@@ -910,7 +903,7 @@ footer {
   text-align: center;
 }
 * {
-  box-sizing: border-box;
+  /* box-sizing: border-box; */
   margin: 0;
   padding: 0;
   font-family:
