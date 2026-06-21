@@ -1,15 +1,55 @@
 ﻿@inherits LayoutComponentBase
     @rendermode InteractiveServer 
-    @inject IHttpContextAccessor HttpContextAccessor
+    @inject NavigationManager NavigationManager
 
-<header> -- Это тоже вложенный компонент меню! --</header>
-<main> 
- @Body
-</main>
-    <nav class="site-bottom-navigation"></nav>
-    
 
+<div class="meta-layout">
+    <!-- Шапка сайта в стиле Meta -->
+    <header class="meta-header">
+        <div class="header-container">
+            <!-- Логотип или название слева -->
+            <a href="/" class="meta-logo">MySite</a>
+            <button class="profile-btn" @onclick="GoToProfile">
+                Перейти в профиль
+            </button>
+
+            
+        </div>
+    </header>
+    <!-- Основной контент ваших двух страниц -->
+    <main class="meta-main">
+        <div class="content-container">
+            @Body
+        </div>
+    </main>
+</div>
 @code
 {
-      
+private void GoToProfile() => NavigationManager.NavigateTo("profile");
 }
+
+<style>
+.meta-logo {
+  font-size: 50px;
+  font-weight: bold;
+  color: #5e6673;
+  text-decoration: none;
+}
+.profile-btn {
+  font-size: 10px;
+  font-weight: bold;
+  color: #ffffff;
+  text-decoration: none;
+}
+.profile-btn {
+  /* кнопка профиля - такой же стиль как у add-post-btn */
+  background-color: #ccc; /* светло-серый фон */
+  color: #232323; /* черный текст */
+  border: none; /* без рамки */
+  padding: 12px 24px; /* как у add-post-btn */
+  border-radius: 8px; /* как у add-post-btn */
+  cursor: pointer; /* курсор указатель */
+  font-size: 19.2px; /* как у add-post-btn */
+}
+   
+</style>

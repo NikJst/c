@@ -1,4 +1,4 @@
-<div class="card">
+<article class="card">
         <!-- <button class="close-btn"><img src="image/close.png" alt="" /></button> -->
         <div class="text-block">
           <h2>@postDto.Title</h2>
@@ -6,14 +6,27 @@
             @postDto.Text
           </p>
         </div>
+
+  <NavLink class="author-link" href="@($"/profile/{postDto.Username}")">
+           
+            <div class="author-info">
+                <span class="author-name">@postDto.Username</span>
+                
+                <!-- Тег time обновляется из переменной -->
+                <time datetime="@postDto.CreatedAt.ToString("yyyy-MM-ddTHH:mm")" class="post-date">
+                    @* @GetRelativeTime(postDto.CreatedAt) *@
+                </time>
+            </div>
+        </NavLink>
+        <time datetime="2026-06-14T08:50">14 июня</time>
         <div class="buttons-bottom">
           <button><img src="image/repostold.png" alt="" /></button>
           <button><img src="image/star.png" alt="" /></button>
           <button><img src="image/message.png" alt="" /></button>
           <button><img src="image/newlike.png" alt="" /></button>
-          @* <button><img src="image/.png" alt="" /></button> *@
+          <button><img src="image/options.png" alt="" /></button>
         </div>
-      </div>
+</article>
 @code
 {
     [Parameter] public ViewPostDto postDto {get; set;}

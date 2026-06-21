@@ -3,6 +3,7 @@
 <PageTitle>Posts</PageTitle>
 @using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
 @inject ProtectedSessionStorage ProtectedSessionStore
+@inject NavigationManager Navigation
 @inject ILogger<MainPage> logger
 @inject IPostService postService
 @if (_posts == null || _posts?.Items == null)

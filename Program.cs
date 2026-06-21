@@ -1,6 +1,7 @@
 using MyBlazorServerApp;
 using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
-
+using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.Authentication.Cookies;
 var builder = WebApplication.CreateBuilder(args);
 
 
@@ -20,11 +21,27 @@ builder.Services.AddDbContextFactory<ApplicationDbContext>(options =>
 //     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"),
 //     npgsqlOptions => npgsqlOptions.EnableRetryOnFailure()), ServiceLifetime.Transient);
 
+
+
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/login"; // Куда редиректить, если нет доступа
+        options.ExpireTimeSpan = TimeSpan.FromDays(7); // Сколько помнить пользователя
+    });
+
+builder.Services.AddAuthorization();
+
 builder.Services.AddScoped<IUserService, UserService>();
+
+// 1. Включаем встроенную каскадную раздачу состояния авторизации для всего приложения
+builder.Services.AddCascadingAuthenticationState();
+// 2. Регистрируем наш созданный класс как главный провайдер авторизации
+builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthStateProvider>();
 // builder.Services.AddScoped<ILikeService, LikeService>();
 // builder.Services.AddScoped<IBookmarkService, BookmarkService>();
 builder.Services.AddScoped<IPostService, PostService>();
-// builder.Services.AddScoped<IProfileService, ProfileService>();
+builder.Services.AddScoped<IProfileService, ProfileService>();
 // // builder.Services.AddScoped<IOnlineService, OnlineService>();
 // builder.Services.AddScoped<ISearchService, SearchService>();
 // // builder.Services.AddTransient<IActionService, ActionService>();
@@ -33,6 +50,8 @@ builder.Services.AddScoped<IPostService, PostService>();
 
     
 var app = builder.Build();
+app.UseAuthentication();
+app.UseAuthorization();
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {

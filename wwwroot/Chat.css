@@ -1,0 +1,307 @@
+/* Стили для сообщения об отсутствии постов */
+.no-posts-message {
+  text-align: center;
+  padding: 60px 20px;
+  color: #999;
+  font-size: 18px;
+  font-family: "Roboto", Arial, sans-serif;
+  font-weight: 500;
+}
+
+.no-posts-message::before {
+  content: "📝";
+  display: block;
+  font-size: 48px;
+  margin-bottom: 16px;
+  opacity: 0.5;
+}
+
+/* Адаптивные стили для мобильных устройств */
+@media (max-width: 768px) {
+  .search-header {
+    padding: 0.8rem;
+  }
+
+  .search-box {
+    margin: 0 0.5rem;
+  }
+
+  .search-box input {
+    font-size: 14px;
+    padding: 10px 14px;
+  }
+
+  .search-results {
+    max-height: 300px;
+  }
+
+  .search-result-card {
+    padding: 12px;
+  }
+
+  .search-result-text {
+    font-size: 13px;
+  }
+
+  .chat-avatar {
+    width: 45px;
+    height: 45px;
+  }
+
+  .chat-name {
+    font-size: 15px;
+  }
+
+  .chat-last-message {
+    font-size: 13px;
+  }
+}
+
+/* Стили для списка чатов */
+.chat-item {
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+}
+
+.chat-avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  background-color: #f0f0f0;
+}
+
+.chat-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.chat-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.chat-name {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 4px 0;
+  color: #333;
+  font-family: "Roboto", Arial, sans-serif;
+}
+
+.chat-last-message {
+  font-size: 14px;
+  color: #666;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: "Roboto", Arial, sans-serif;
+}
+
+.chat-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.chat-time {
+  font-size: 12px;
+  color: #999;
+}
+
+.unread-badge {
+  background-color: #007bff;
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 12px;
+  min-width: 20px;
+  text-align: center;
+}
+* {
+  /* box-sizing: border-box; */
+  margin: 0;
+  padding: 0;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
+    sans-serif;
+}
+
+body {
+  background-color: #f0f2f5;
+  display: flex;
+  /* justify-content: center; */
+  align-items: center;
+  height: 100vh;
+}
+
+.messenger-container {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background-color: #fff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Левая панель */
+.sidebar {
+  width: 360px;
+  border-right: 1px solid #e5e5e5;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-header {
+  padding: 20px 16px 12px 16px;
+}
+
+.sidebar-header h2 {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.chats-list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.chat-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  cursor: pointer;
+  border-radius: 8px;
+  margin: 0 8px;
+  transition: background 0.2s;
+}
+
+.chat-item:hover {
+  background-color: #f5f5f5;
+}
+
+.chat-item.active {
+  background-color: #e7f3ff;
+}
+
+/* Аватарки */
+.avatar {
+  width: 48px;
+  height: 48px;
+  background-color: #0084ff;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: bold;
+  font-size: 18px;
+  margin-right: 12px;
+}
+
+.chat-info {
+  flex: 1;
+}
+
+.chat-name {
+  font-weight: 600;
+  font-size: 15px;
+  color: #050505;
+}
+
+.chat-preview {
+  font-size: 13px;
+  color: #65676b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+/* Правая панель чата */
+.chat-window {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background-color: #fff;
+}
+
+.chat-header {
+  height: 70px;
+  border-bottom: 1px solid #e5e5e5;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.chat-header .avatar {
+  width: 40px;
+  height: 40px;
+  font-size: 16px;
+}
+
+.chat-header-name {
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.chat-header-status {
+  font-size: 12px;
+  color: #65676b;
+}
+
+/* Окно сообщений */
+.messages-container {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: none;
+}
+
+.message {
+  max-width: 65%;
+  display: flex;
+}
+
+.message-text {
+  padding: 10px 16px;
+  border-radius: 18px;
+  font-size: 15px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+/* Стили входящих сообщений (серые, слева) */
+.message.incoming {
+  align-self: flex-start;
+}
+
+.message.incoming .message-text {
+  background-color: #e4e6eb;
+  color: #050505;
+}
+
+/* Стили исходящих сообщений (синие, справа, как в Meta) */
+.message.outgoing {
+  align-self: flex-end;
+}
+
+.message.outgoing .message-text {
+  background-color: #0084ff;
+  color: #fff;
+}

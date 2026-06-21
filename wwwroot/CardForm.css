@@ -90,10 +90,12 @@
 
 .post-submit-btn {
   width: 100%;
-  padding: 12px;
-  background-color: #007bff;
+  padding: 45px;
+  background-color: #0064c2;
   color: white;
   border: none;
+  margin-top: -22px;
+  max-width: 432px;
   border-radius: 25px;
   font-size: 1rem;
   cursor: pointer;
