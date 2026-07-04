@@ -1,0 +1,115 @@
+@page "/register"
+@using System.ComponentModel.DataAnnotations
+@using MyApp.Core.Security;
+@inject NavigationManager Navigation
+@inject IRegistration iregis
+@inject IHasher hasher
+@inject ILogger<MainPage> logger
+
+<SuccessAlert @ref="successAlert" Duration="4000" />
+
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <h2 class="auth-title">Создать аккаунт</h2>
+
+        <EditForm Model="@registerModel" OnValidSubmit="HandleRegister">
+            <DataAnnotationsValidator />
+
+            <div class="form-group">
+                <label for="username">Username</label>
+                <InputText id="username" class="form-control" 
+                    @bind-Value="registerModel.Username" placeholder="Enter username" 
+                    @bind-Value:after="OnUsernameChanged" 
+                    @oninput="@((ChangeEventArgs e) => registerModel.Username = e.Value?.ToString())" />
+                <ValidationMessage For="@(() => registerModel.Username)" class="validation-error" />
+            </div>
+
+            @* <div class="form-group">
+                <label for="email">Электронная почта</label>
+                <InputText id="email" type="email" class="form-control" @bind-Value="registerModel.Email" placeholder="name@example.com" />
+                <ValidationMessage For="@(() => registerModel.Email)" class="validation-error" />
+            </div> *@
+
+            <div class="form-group">
+                <label for="password">Пароль</label>
+                <InputText id="password" type="password" class="form-control" @bind-Value="registerModel.Password" placeholder="••••••••" />
+                <ValidationMessage For="@(() => registerModel.Password)" class="validation-error" />
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Подтверждение пароля</label>
+                <InputText id="confirmPassword" type="password" class="form-control" @bind-Value="registerModel.ConfirmPassword" placeholder="••••••••" />
+                <ValidationMessage For="@(() => registerModel.ConfirmPassword)" class="validation-error" />
+            </div>
+
+            @if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <div class="error-summary">@errorMessage</div>
+            }
+
+            <button type="submit" class="btn-submit" disabled="@isSubmitting">
+                @if (isSubmitting)
+                {
+                    <span>Регистрация...</span>
+                }
+                else
+                {
+                    <span>Зарегистрироваться</span>
+                }
+            </button>
+        </EditForm>
+
+        <div class="auth-footer">
+            Войти <NavLink href="login">Войти</NavLink>
+        </div>
+    </div>
+</div>
+
+@code {
+ private SuccessAlert successAlert;
+    private async Task TriggerAlert()
+    {
+        // Имитация сохранения данных
+        await Task.Delay(500); 
+        // Вызов всплывающего окна с кастомным текстом
+        await successAlert.Show("Изменения успешно сохранены в базе данных!");
+    }
+
+    private RegisterInputModel registerModel = new();
+    private string? errorMessage;
+    private bool isSubmitting;
+    private void OnUsernameChanged() 
+    {
+        // Метод вызовется автоматически сразу после изменения formModel.Username
+        //будет проверка на совпадение в бд
+        //скорее всего будет отдавать назад флаг для последующей работы регистрации чтобы не образаться к бд дважды 
+    }
+
+    private async Task HandleRegister()
+    {
+        logger.LogWarning("нажалось добавлние");
+        isSubmitting = true;
+        errorMessage = null;
+
+        try
+        {
+            await hasher.RegisterAsync(registerModel.Password);
+            logger.LogWarning("отдали пароль на хэш");
+            await iregis.AddNewUser(registerModel);
+            logger.LogWarning("выполнилось добавлнние");
+
+            TriggerAlert();
+            Navigation.NavigateTo("/api/auth/issue-cookie");
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "Произошла ошибка при регистрации или добавлннии пользователя";
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+
+   
+}

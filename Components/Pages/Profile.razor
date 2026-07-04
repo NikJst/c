@@ -78,7 +78,6 @@ else
 </div>
 
 @code {
-    // 1. Это состояние прокидывается во все компоненты через каскадный параметр
     [CascadingParameter]
     private Task<AuthenticationState> AuthStateTask { get; set; } = null!;
 
@@ -87,27 +86,23 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        // 2. Дожидаемся получения состояния (оно отработает бесшовно и для пререндера, и для WebSocket)
         var authState = await AuthStateTask;
         var userClaimsPrincipal = authState.User;
 
-        // 3. Проверяем, авторизован ли пользователь (наш паспорт не пустой)
+        // 3. Проверяем, авторизован ли пользователь
         if (userClaimsPrincipal.Identity is { IsAuthenticated: true })
         {
-            // 4. Достаем те самые Claims (факты), которые мы положили в список в провайдере
-            userId = userClaimsPrincipal.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
-            username = userClaimsPrincipal.Identity.Name; // Быстрый доступ к ClaimTypes.Name
+            // 4. Достаем Claims которые положили в список в провайдере
+            userId = userClaimsPrincipal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            username = userClaimsPrincipal.Identity.Name;
+            Console.WriteLine("username");
         }
         else
         {
-            // Сюда код зайдет, только если "подушка безопасности" вернула анонима
             username = "Гость";
         }
     }
     ProfileInfoDto targetProfile = new ();
-
-    
-
     // Храним системное имя активной вкладки
     private string activeTab = "posts";
 

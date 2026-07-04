@@ -1,11 +1,13 @@
 using MyBlazorServerApp;
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using MyApp.Core.Security;
+using Microsoft.AspNetCore.Authentication;
+
 var builder = WebApplication.CreateBuilder(args);
 
-
-// Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
@@ -17,12 +19,6 @@ builder.Services.AddHttpLogging(logging =>
 builder.Services.AddDbContextFactory<ApplicationDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// builder.Services.AddDbContext<ApplicationDbContext>(options =>
-//     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"),
-//     npgsqlOptions => npgsqlOptions.EnableRetryOnFailure()), ServiceLifetime.Transient);
-
-
-
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
@@ -30,10 +26,19 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.ExpireTimeSpan = TimeSpan.FromDays(7); // Сколько помнить пользователя
     });
 
+builder.Services.AddSingleton<Func<string, string>>(
+provider => plainPassword => BCrypt.Net.BCrypt.HashPassword(plainPassword, workFactor: 12));
+
+builder.Services.AddSingleton<Func<string, string, bool>>((password, hash) => 
+    BCrypt.Net.BCrypt.Verify(password, hash)
+);
+
 builder.Services.AddAuthorization();
 
 builder.Services.AddScoped<IUserService, UserService>();
 
+builder.Services.AddScoped<IHasher, Hasher>();
+builder.Services.AddScoped<ILogin, Verify>();
 // 1. Включаем встроенную каскадную раздачу состояния авторизации для всего приложения
 builder.Services.AddCascadingAuthenticationState();
 // 2. Регистрируем наш созданный класс как главный провайдер авторизации
@@ -45,6 +50,7 @@ builder.Services.AddScoped<IProfileService, ProfileService>();
 // // builder.Services.AddScoped<IOnlineService, OnlineService>();
 // builder.Services.AddScoped<ISearchService, SearchService>();
 // // builder.Services.AddTransient<IActionService, ActionService>();
+builder.Services.AddScoped<IRegistration, Registration>();
  builder.Services.AddHttpContextAccessor(); 
  builder.Services.AddScoped<ProtectedSessionStorage>();
 

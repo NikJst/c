@@ -27,7 +27,7 @@ public class ProfileService : IProfileService
         {
             logger.LogWarning("Пользователь не найден");
         }
-        return user;
+        return user!;
     }
     public async Task<ProfileEditDto> PatchUserInfo(ProfileEditDto profileDto, User me, string username)
     {

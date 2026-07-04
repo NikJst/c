@@ -15,8 +15,6 @@ public class Post
         CreatedAt = DateTime.UtcNow;
 
     }
-    [Key]
-    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public Guid Id { get; set; } = Guid.NewGuid();
     public Guid UserId { get; private set; }
     // [Required]

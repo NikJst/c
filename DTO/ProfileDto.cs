@@ -1,4 +1,4 @@
-
+using System.ComponentModel.DataAnnotations;
 
 public class ProfileInfoDto //Для информации о профиле
 {

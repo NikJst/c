@@ -1,0 +1,69 @@
+@page "/login" 
+@inject ILogin login
+@inject AuthenticationStateProvider AuthStateProvider
+
+
+<div class="meta-login-container">
+    <div class="meta-login-card">
+        <div class="meta-logo-area">
+            <h1 class="meta-brand-text">MySite</h1>
+            <p class="meta-subtitle">Войдите, чтобы продолжить</p>
+        </div>
+
+        <EditForm Model="@loginModel" OnValidSubmit="HandleLogin">
+            <DataAnnotationsValidator />
+
+            @* <div class="meta-input-group">
+                <InputText id="email" 
+                           class="meta-input" 
+                           placeholder="Электронный адрес или номер телефона" 
+                           @bind-Value="loginModel.Email" />
+                <ValidationMessage For="@(() => loginModel.Email)" class="meta-error" />
+            </div> *@
+            <div class="meta-input-group">
+                <InputText id="username" 
+                           class="meta-input" 
+                           placeholder="username" 
+                           @bind-Value="loginModel.Username" />
+                <ValidationMessage For="@(() => loginModel.Username)" class="meta-error" />
+            </div>
+
+            <div class="meta-input-group">
+                <InputText id="password" 
+                           type="password" 
+                           class="meta-input" 
+                           placeholder="Пароль" 
+                           @bind-Value="loginModel.Password" />
+                <ValidationMessage For="@(() => loginModel.Password)" class="meta-error" />
+            </div>
+
+            <button type="submit" class="meta-btn-primary">Войти</button>
+        </EditForm>
+
+        <div class="meta-divider">
+            <span>или</span>
+        </div>
+
+        <div class="meta-footer-links">
+            <a href="/forgot-password" class="meta-link-secondary">Забыли пароль?</a>
+        </div>
+        
+        <hr class="meta-hr" />
+
+        <div class="meta-action-new">
+            <a href="/register" class="meta-btn-secondary">Создать новый аккаунт</a>
+        </div>
+    </div>
+</div>
+
+@code {
+    private LoginDto loginModel = new();
+    private bool success;
+
+    private async Task HandleLogin()
+    {
+        success = await login.Login(loginModel);
+        Console.WriteLine("успешная авториция!");
+
+    }
+}

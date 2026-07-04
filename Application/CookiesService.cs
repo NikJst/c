@@ -9,15 +9,16 @@ public interface IUserService
 public class UserService : IUserService
 {
     private readonly ILogger<UserService> logger;
-    private readonly ApplicationDbContext dbcontext;
+private readonly IDbContextFactory<ApplicationDbContext> dbContextFactory;
 
-    public UserService(ILogger<UserService> logger, ApplicationDbContext context)
+    public UserService(IDbContextFactory<ApplicationDbContext> dbContextFactory, ILogger<UserService> logger, ApplicationDbContext context)
     {
         this.logger = logger;
-        dbcontext = context;
+        this.dbContextFactory = dbContextFactory;
     }
     public async Task<User> GetOrCreateUser(HttpContext httpcontext)
     {
+        using var dbcontext = await dbContextFactory.CreateDbContextAsync();
         // Проверяем, на наличие записи в cookie
         var cookie = httpcontext.Request.Cookies["GuestId"];
 
@@ -27,7 +28,6 @@ public class UserService : IUserService
             .FirstOrDefaultAsync(u => u.Id == userId);
             if (findUser != null)
                 return findUser;
-            throw new Exception("===> User not found");
         }
 
 

@@ -13,6 +13,13 @@
                 Перейти в профиль
             </button>
 
+            <button class="register-btn" @onclick="GoToRegister">
+                Регистрация
+            </button>
+            
+            <AuthorizeView Roles="Manager">
+            </AuthorizeView>
+
             
         </div>
     </header>
@@ -26,6 +33,8 @@
 @code
 {
 private void GoToProfile() => NavigationManager.NavigateTo("profile");
+private void GoToRegister() => NavigationManager.NavigateTo("register");
+private void GoToLogin() => NavigationManager.NavigateTo("login");
 }
 
 <style>
@@ -42,6 +51,16 @@ private void GoToProfile() => NavigationManager.NavigateTo("profile");
   text-decoration: none;
 }
 .profile-btn {
+  /* кнопка профиля - такой же стиль как у add-post-btn */
+  background-color: #ccc; /* светло-серый фон */
+  color: #232323; /* черный текст */
+  border: none; /* без рамки */
+  padding: 12px 24px; /* как у add-post-btn */
+  border-radius: 8px; /* как у add-post-btn */
+  cursor: pointer; /* курсор указатель */
+  font-size: 19.2px; /* как у add-post-btn */
+}
+.register-btn {
   /* кнопка профиля - такой же стиль как у add-post-btn */
   background-color: #ccc; /* светло-серый фон */
   color: #232323; /* черный текст */

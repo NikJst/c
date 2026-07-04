@@ -12,9 +12,13 @@ public class User
         PostCount = 0;
         LikeCount = 0;
         Age = null;
-        // CreatedAt будет установлен явно при создании
+CreatedAt = DateTime.Now;
     }
-    public string Name { get; set; }
+    public string? Login { get; set; } 
+    // Храним только хеш, строка будет длинной
+    public string? PasswordHash { get; set; } 
+    public string? Role { get; set; } = null; 
+    public string? Name { get; set; }
     public string? Username { get; set; }
     // public string? AvatarUrl { get; set; }
     [StringLength(200)]
@@ -26,7 +30,6 @@ public class User
     public int? Age { get; set; }
     public string? Interests { get; set; }
     public bool IsGuest { get; set; }
-    [Key]
     public Guid Id { get; set; } = Guid.NewGuid();
     public int PostCount { get; set; }
     public int LikeCount { get; set; }

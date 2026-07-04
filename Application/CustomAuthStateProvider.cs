@@ -5,43 +5,43 @@ using Microsoft.AspNetCore.Http;
 
 public class CustomAuthStateProvider : AuthenticationStateProvider
 {
+    private readonly IDbContextFactory<ApplicationDbContext> _dbContextFactory;
     private readonly IUserService _userService;
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly PersistentComponentState _state;
-    private readonly PersistingComponentStateSubscription _subscription;
+
     
     private User? _currentUser;
 
-    public CustomAuthStateProvider(
-        IUserService userService, 
-        IHttpContextAccessor httpContextAccessor,
-        PersistentComponentState state)
+    public CustomAuthStateProvider(IUserService userService,IHttpContextAccessor httpContextAccessor,PersistentComponentState state, IDbContextFactory<ApplicationDbContext> dbContextFactory)
     {
         _userService = userService;
         _httpContextAccessor = httpContextAccessor;
         _state = state;
+        _dbContextFactory = dbContextFactory;
 
-        // Регистрируем подписку: перед тем как отдать HTML браузеру, 
         // Blazor вызовет метод PersistUser и «зашьет» данные в страницу
-        _subscription = _state.RegisterOnPersisting(PersistUser);
+        _state.RegisterOnPersisting(PersistUser);
     }
 
     public override async Task<AuthenticationState> GetAuthenticationStateAsync()
     {
-        // 1. Пытаемся восстановить пользователя из сохраненного состояния (Этап 2 - Интерактивность)
+        var dbcontext = await _dbContextFactory.CreateDbContextAsync();
+
+        // При запуске пытаемся восстановить пользователя из сохраненного состояния (Этап 2 - Интерактивность)
         if (_state.TryTakeFromJson<User>("IdentityData", out var restoredUser))
         {
             _currentUser = restoredUser;
         }
-        // 2. Если состояния еще нет, значит это Этап 1 (Пререндер) — читаем куки через HttpContext
+        // 2. Если состояния еще нет, значит это Этап 1 (Пререндер) 
         else
         {
             var httpContext = _httpContextAccessor.HttpContext;
             if (httpContext is not null)
             {
-                // Ваш рабочий метод получения юзера по кукам
                 _currentUser = await _userService.GetOrCreateUser(httpContext);
             }
+            
         }
 
         // Если пользователя нет ни в куках, ни в сохраненном состоянии
@@ -54,13 +54,13 @@ public class CustomAuthStateProvider : AuthenticationStateProvider
         var claims = new List<Claim>
         {
             new Claim(ClaimTypes.NameIdentifier, _currentUser.Id.ToString()),
-            new Claim(ClaimTypes.Name, _currentUser.Username)
+            new Claim(ClaimTypes.Name, _currentUser.Username!),
+            // new Claim(ClaimTypes.Role, _currentUser?.Role)
         };
 
         var identity = new ClaimsIdentity(claims, "CookieAuth");
         return new AuthenticationState(new ClaimsPrincipal(identity));
     }
-
     // Этот метод автоматически сработает в конце Этапа 1
     private Task PersistUser()
     {
