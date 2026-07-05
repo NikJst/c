@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using MyApp.Core.Security;
 using Microsoft.AspNetCore.Authentication;
+using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -51,9 +52,12 @@ builder.Services.AddScoped<IProfileService, ProfileService>();
 // builder.Services.AddScoped<ISearchService, SearchService>();
 // // builder.Services.AddTransient<IActionService, ActionService>();
 builder.Services.AddScoped<IRegistration, Registration>();
+builder.Services.AddScoped<CookieSignInService, CookieSignInService>();
  builder.Services.AddHttpContextAccessor(); 
  builder.Services.AddScoped<ProtectedSessionStorage>();
 
+builder.Services.AddScoped<CookieSignInService>();
+builder.Services.AddControllers();
     
 var app = builder.Build();
 app.UseAuthentication();
@@ -65,6 +69,7 @@ if (!app.Environment.IsDevelopment())
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
+app.MapControllers();
 
 app.UseHttpsRedirection();
 
@@ -75,5 +80,5 @@ app.UseAntiforgery();
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
-
+    
 app.Run();

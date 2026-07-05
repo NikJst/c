@@ -34,9 +34,10 @@ private readonly IDbContextFactory<ApplicationDbContext> dbContextFactory;
         var newUserId = Guid.NewGuid();
         var user = new User(string.Empty)
         {
+            Role = "Guest",
             Id = newUserId,//одинаковые id 
             Name = newUserId.ToString(), // одинаковые id 
-            Username = "User_" + newUserId.ToString()[..Math.Min(5, newUserId.ToString().Length)],
+            Username = "Гость" + newUserId.ToString()[..Math.Min(5, newUserId.ToString().Length)],
             IsGuest = true,
             CreatedAt = DateTime.UtcNow
         };

@@ -2,6 +2,9 @@
 @inject ILogin login
 @inject AuthenticationStateProvider AuthStateProvider
 
+@rendermode InteractiveServer
+
+<SuccessAlert @ref="successAlert" Duration="4000" />
 
 <div class="meta-login-container">
     <div class="meta-login-card">
@@ -59,11 +62,21 @@
 @code {
     private LoginDto loginModel = new();
     private bool success;
+     private SuccessAlert successAlert;
+    private async Task TriggerAlert()
+    {
+        // Имитация сохранения данных
+        await Task.Delay(500); 
+        // Вызов всплывающего окна с кастомным текстом
+        await successAlert.Show($"Успешный вход!");
+    }
 
     private async Task HandleLogin()
     {
         success = await login.Login(loginModel);
-        Console.WriteLine("успешная авториция!");
+        Console.WriteLine($"Login result: {success}");
+        TriggerAlert();
+
 
     }
 }

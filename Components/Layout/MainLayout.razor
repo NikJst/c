@@ -1,7 +1,8 @@
 ﻿@inherits LayoutComponentBase
     @rendermode InteractiveServer 
     @inject NavigationManager NavigationManager
-
+    @inject AuthenticationStateProvider AuthStateProvider
+    @inject IJSRuntime JS
 
 <div class="meta-layout">
     <!-- Шапка сайта в стиле Meta -->
@@ -15,6 +16,10 @@
 
             <button class="register-btn" @onclick="GoToRegister">
                 Регистрация
+            </button>
+
+            <button class="register-btn" @onclick="Logout">
+                Выйти
             </button>
             
             <AuthorizeView Roles="Manager">
@@ -32,6 +37,19 @@
 </div>
 @code
 {
+    private async Task Logout()
+    {
+        Logger.LogWarning("Logging out user 1");
+        // 1. Сбрасываем пользователя в памяти сокета
+        var customProvider = (CustomAuthStateProvider)AuthStateProvider;
+        customProvider.ClearUser();
+        Logger.LogWarning("Logging out user 2");
+
+        // 2. Удаляем куку через JS и контроллер
+        await JS.InvokeVoidAsync("authHelpers.triggerLogout");
+    }
+
+
 private void GoToProfile() => NavigationManager.NavigateTo("profile");
 private void GoToRegister() => NavigationManager.NavigateTo("register");
 private void GoToLogin() => NavigationManager.NavigateTo("login");

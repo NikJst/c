@@ -9,6 +9,15 @@
 }
 else
 {
+    <AuthorizeView Roles="Admin">
+    <Authorized>
+        <button class="btn btn-danger">Панель администратора</button>
+    </Authorized>
+    <NotAuthorized>
+        <p>У вас нет прав для просмотра этого контента.</p>
+    </NotAuthorized>
+</AuthorizeView>
+
     <div class="profile-container">
         <h1>Добро пожаловать в профиль, @username!</h1>
         <p>Ваш уникальный системный ID: @userId</p>
@@ -31,9 +40,16 @@ else
 
     <!-- Навигация по вкладкам с нижним подчеркиванием -->
     <nav class="profile-tabs">
-        <button class="tab-btn @(activeTab == "posts" ? "active" : "")" @onclick='() => SetTab("posts")'>
-            Мои посты
-        </button>
+         <AuthorizeView Roles="Admin">
+                    <Authorized>
+                        <button class="tab-btn @(activeTab == "posts" ? "active" : "")" @onclick='() => SetTab("posts")'>
+                            Мои посты
+                        </button>
+                    </Authorized>
+            <NotAuthorized>
+                <p>У вас нет прав для просмотра этого контента.</p>
+            </NotAuthorized>
+         </AuthorizeView>
         <button class="tab-btn @(activeTab == "likes" ? "active" : "")" @onclick='() => SetTab("likes")'>
             Лайки
         </button>
@@ -78,6 +94,8 @@ else
 </div>
 
 @code {
+
+
     [CascadingParameter]
     private Task<AuthenticationState> AuthStateTask { get; set; } = null!;
 
@@ -95,7 +113,6 @@ else
             // 4. Достаем Claims которые положили в список в провайдере
             userId = userClaimsPrincipal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             username = userClaimsPrincipal.Identity.Name;
-            Console.WriteLine("username");
         }
         else
         {

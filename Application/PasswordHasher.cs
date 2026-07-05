@@ -1,7 +1,7 @@
 namespace MyApp.Core.Security;
 public interface IHasher 
 {
-    public Task<string> RegisterAsync(string plainPassword);
+    public Task<string> HashPassword(string plainPassword);
 }
 public class Hasher : IHasher
 {
@@ -10,14 +10,14 @@ public class Hasher : IHasher
     {
         this.hasher = hasher;
     }
-    public async Task<string> RegisterAsync(string plainPassword)
+    public async Task<string> HashPassword(string plainPassword)
     {
         System.Console.WriteLine("приняли пароль на хэш, отдаем делегату... ");
         // Получаем делегат с указатеелм на готовую функцию
-        string hashPassword = hasher(plainPassword);
-        System.Console.WriteLine(hashPassword);
+        string hashedPassword = hasher(plainPassword);
+        System.Console.WriteLine(hashedPassword);
         // Сохранение в БД...
-        return hashPassword;
+        return hashedPassword;
 
     }
 }

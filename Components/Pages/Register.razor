@@ -66,13 +66,37 @@
 </div>
 
 @code {
+    [CascadingParameter]
+    private Task<AuthenticationState> AuthStateTask { get; set; } = null!;
+
+    private string? userId;
+    private string? username;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateTask;
+        var userClaimsPrincipal = authState.User;
+
+        // 3. Проверяем, авторизован ли пользователь
+        if (userClaimsPrincipal.Identity is { IsAuthenticated: true })
+        {
+            // 4. Достаем Claims которые положили в список в провайдере
+            userId = userClaimsPrincipal.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            username = userClaimsPrincipal.Identity.Name;
+        }
+        else
+        {
+            username = "Гость";
+        }
+    }
+
  private SuccessAlert successAlert;
     private async Task TriggerAlert()
     {
         // Имитация сохранения данных
         await Task.Delay(500); 
         // Вызов всплывающего окна с кастомным текстом
-        await successAlert.Show("Изменения успешно сохранены в базе данных!");
+        await successAlert.Show($"Успешно! новый User: {username}");
     }
 
     private RegisterInputModel registerModel = new();
@@ -89,26 +113,14 @@
     {
         logger.LogWarning("нажалось добавлние");
         isSubmitting = true;
-        errorMessage = null;
 
-        try
-        {
-            await hasher.RegisterAsync(registerModel.Password);
-            logger.LogWarning("отдали пароль на хэш");
-            await iregis.AddNewUser(registerModel);
-            logger.LogWarning("выполнилось добавлнние");
+Logger.LogWarning($"старый username из Claims:{username}");
+            await iregis.RegistrateUser(registerModel, username);
+
 
             TriggerAlert();
-            Navigation.NavigateTo("/api/auth/issue-cookie");
-        }
-        catch (Exception ex)
-        {
-            errorMessage = "Произошла ошибка при регистрации или добавлннии пользователя";
-        }
-        finally
-        {
-            isSubmitting = false;
-        }
+
+        
     }
 
    

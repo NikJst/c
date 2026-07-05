@@ -20,7 +20,23 @@
     <!-- Маршрутизатор вызывается ТОЛЬКО ОДИН РАЗ -->
         <Routes @rendermode="InteractiveServer" /> 
         
-    <script src="_framework/blazor.web.js"></script>
+   <script src="_framework/blazor.web.js"></script>
+
+        <script>
+            window.authHelpers = {
+                triggerCookieRefresh: async function () {
+                    await fetch('/api/auth/refresh-cookie', { method: 'POST' });
+                    //получили новую куку от сервера
+                }
+            };
+            window.authHelpers = {
+                triggerLogout: async function () {
+                    // Запрос сотрет куку в браузере
+                    await fetch('/api/auth/logout', { method: 'POST' });
+                }
+            };
+        </script>
+
 </body>
 
 </html>
