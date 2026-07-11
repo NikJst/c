@@ -35,6 +35,11 @@ public class CookieSignInService
     }
     public async Task SignOutUserAsync(HttpContext httpContext)
     {
-        await httpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme); //сттраем куку
+        System.Console.WriteLine("Signing out user");
+        if (httpContext.User.Identity.IsAuthenticated)
+        {
+            await httpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme); //стtraем куку
+            System.Console.WriteLine("User signed out");
+        }
     }
 }

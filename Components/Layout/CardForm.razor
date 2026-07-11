@@ -1,4 +1,5 @@
 @rendermode InteractiveServer 
+@inject IPostState PostState
 @if (isVisible)
 {
 <EditForm Model="@sendcard" class="post-form" OnValidSubmit="HandleValidSubmit">
@@ -27,12 +28,9 @@
 public bool isVisible { get; set; } = false;
     @* [Parameter] public EventCallback<bool> IsVisibleChanged { get; set; } //@bind под капотом создает еще ивент на обратную связь но с суффиксом Changed *@
     public void ShowForm() { 
-        Console.WriteLine(isVisible);
         isVisible = !isVisible; 
         StateHasChanged();
         }
-    
-                //>-- тут логика отправки --<
     [Parameter] public EventCallback<ViewPostDto> OnCardCreated { get; set; }
       private ViewPostDto sendcard = new(); 
     // Параметр-событие, чтобы передать созданную карточку «наверх»
@@ -40,6 +38,7 @@ public bool isVisible { get; set; } = false;
     private async Task HandleValidSubmit()
     {
         await OnCardCreated.InvokeAsync(sendcard);   
+        PostState.Notify(sendcard);
         // Очищаем форму для следующего раза
         sendcard = new(); 
     }

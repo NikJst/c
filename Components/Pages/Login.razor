@@ -65,9 +65,6 @@
      private SuccessAlert successAlert;
     private async Task TriggerAlert()
     {
-        // Имитация сохранения данных
-        await Task.Delay(500); 
-        // Вызов всплывающего окна с кастомным текстом
         await successAlert.Show($"Успешный вход!");
     }
 

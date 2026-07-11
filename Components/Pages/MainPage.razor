@@ -3,74 +3,77 @@
 @using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
 @using Microsoft.AspNetCore.Components.Authorization
 @using System.Security.Claims
-@inject AuthenticationStateProvider authenticationStateProvider
-@inject ProtectedSessionStorage ProtectedSessionStore
-@* @inject NavigationManager Navigation *@
+@using System.ComponentModel.DataAnnotations;
+
+@inject IPostState postState
+@inject IActionService actionService
+@inject NavigationManager Navigation
 @inject ILogger<MainPage> logger
 @inject IPostService postService
 
 <PageTitle>Posts</PageTitle>
 
-@if (_posts == null || _posts?.Items == null)
+@if (_posts == null || Mylikes == null)
 {
     <p>Загрузка...</p>
 }
 else
 {   
-     <button @onclick="OpenForm" class="post-submit-btn">создать карточку!</button>
-<CardForm @ref="_modalRef" OnCardCreated="HandleDataFromForm" />
-
-       @foreach (var post in _posts.Items)
+       @foreach (var post in _posts)
       {
-      <Card postDto="post"/>
+      <Card postDto="post" User="@userToken"  like="@Mylikes.Contains(post.PostId)" />
       }
+
      <Pagination OnNextPageClick="GoToNextPage" GotoPreviousPage="GoToPreviousPage" PageNumber="@_currentPage"/>
-    
 }
 @code {
+private List<Guid>? Mylikes { get; set; }
+[CascadingParameter]
+private Guid userToken { get; set; }
+public int PageNumber = 1;
+private int _currentPage = 1;
+public List<ViewPostDto>? _posts;
+public int PagesCount = 5;
 
-    [CascadingParameter]
-    private Task<AuthenticationState> AuthStateTask { get; set; } = null!;
-
-    public int PageNumber = 1;
-    private int _currentPage = 1;
-    public PagedResponse<ViewPostDto>? _posts;
-    public int PagesCount = 5;
-    Guid userToken;
-    private CardForm _modalRef = null!;
-    private void OpenForm() => _modalRef.ShowForm();
-    private void HandleDataFromForm(ViewPostDto send)
-    {
-        Console.WriteLine("Пост отправлен в базу!");
-        postService.CreatePostAsync(send.Text, userToken);
-
-    }
-    protected override async Task OnInitializedAsync()
-    {
-        // 1. Получаем состояние авторизации
-        var authState = await AuthStateTask;
-        var user = authState.User;
-
-        if (user.Identity is { IsAuthenticated: true })
-        {
-            // 2. Ищем клейм с ID 
-            var userIdString = user.FindFirst(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
-
-            if (!string.IsNullOrEmpty(userIdString))
-            {
-                // 3. Парсим в Guid и сохраняем в переменную компонента
-                userToken = Guid.Parse(userIdString);
-                logger.LogWarning($"{userToken.ToString()}");
-            }
-        }
+   protected override async Task OnInitializedAsync()
+   {
+        postState.PostCreated += AddPost;
         await FetchDataAsync();
-    } 
+    }
+    private void AddPost(ViewPostDto post)
+    {
+        _posts.Insert(0, post);
+        InvokeAsync(StateHasChanged);
+    }
+
+public void Dispose()
+{
+    postState.PostCreated -= AddPost;
+}
     private async Task FetchDataAsync()
     {
                 _posts = null;
         _posts = await postService.GetAllPosts( PageNumber, 5); 
-        Logger.LogWarning(_posts.Items.Count().ToString());
-    }
+        
+        //передаю список Ids в сервис
+        var ids = _posts.Select(p => p.PostId).ToList();
+        @* logger.LogDebug(string.Join(", ", ids)); *@
+        Console.WriteLine("Полученные посты:", string.Join(", ", _posts.Select(p => p.PostId)));
+        try
+        {
+        Mylikes = await actionService.GetMyAction(ids, userToken);
+        foreach (var like in Mylikes)
+        {
+            Console.WriteLine($"Полученные Likes: {like}");
+        }
+}
+        catch(Exception ex)
+        {
+            logger.LogError(ex, "Error fetching user actions");
+        }
+        StateHasChanged();
+        }
+    
     public async Task GoToNextPage()
     {
         Logger.LogInformation("обращение к бд за next страницей");
@@ -86,30 +89,4 @@ else
         await FetchDataAsync();
     }
 
-    // Сюда прилетают данные из формы
-    private async Task SendNewCard(ViewPostDto newCard)
-    {
-        Logger.LogWarning(newCard.Text);
-        Logger.LogWarning(userToken.ToString());
-        @* _posts.Items.Add(newCard); // Добавляем в список *@
-        // Blazor сам видит изменение _posts и автоматически 
-        // перерисовывает (рендерит) HTML-код для пользователя!
-
-        await postService.CreatePostAsync(newCard.Text, userToken);
-
-         await OnInitializedAsync();
-    }
-    private async Task HandleCreatePost()
-    {
-    // Достаем сохраненный токен
-    var result = await ProtectedSessionStore.GetAsync<Guid>("authToken");
-        Logger.LogWarning($"достали токен из хранилища браузера: {result.Value}");
-    
-    if (!result.Success) //дополнить проверку
-    {
-        // Токен не найден — пользователь не авторизован
-        return;
-    }
-    userToken = result.Value;
-    }
 }

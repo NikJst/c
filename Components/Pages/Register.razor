@@ -69,8 +69,8 @@
     [CascadingParameter]
     private Task<AuthenticationState> AuthStateTask { get; set; } = null!;
 
-    private string? userId;
-    private string? username;
+    private string userId = null!;
+    private string username = null!;
 
     protected override async Task OnInitializedAsync()
     {
@@ -81,8 +81,8 @@
         if (userClaimsPrincipal.Identity is { IsAuthenticated: true })
         {
             // 4. Достаем Claims которые положили в список в провайдере
-            userId = userClaimsPrincipal.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
-            username = userClaimsPrincipal.Identity.Name;
+            userId = userClaimsPrincipal.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value!;
+            username = userClaimsPrincipal.Identity.Name!;
         }
         else
         {

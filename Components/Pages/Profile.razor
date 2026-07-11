@@ -9,19 +9,23 @@
 }
 else
 {
-    <AuthorizeView Roles="Admin">
+    <AuthorizeView Roles="User">
     <Authorized>
         <button class="btn btn-danger">Панель администратора</button>
     </Authorized>
+    
     <NotAuthorized>
         <p>У вас нет прав для просмотра этого контента.</p>
     </NotAuthorized>
-</AuthorizeView>
 
+    <Authorized>
     <div class="profile-container">
         <h1>Добро пожаловать в профиль, @username!</h1>
         <p>Ваш уникальный системный ID: @userId</p>
     </div>
+    </Authorized>
+</AuthorizeView>
+    
 }
 
 <div class="profile-page">
@@ -31,16 +35,20 @@ else
             <!-- Временная заглушка вместо фото профиля (первая буква имени) -->
             <span>И</span>
         </div>
+        <AuthorizeView Roles="User">
+                    <Authorized>
         <div class="profile-info">
             <h1 class="profile-name"> @username</h1>
             <h3>Профиль пользователя с ID: @userId</h3>
             <p class="profile-bio">C# / Blazor Developer. Люблю чистый код и красивый интерфейс в стиле Meta. Создаю крутые штуки! 🚀</p>
         </div>
+                    </Authorized>
+        </AuthorizeView>
     </header>
 
     <!-- Навигация по вкладкам с нижним подчеркиванием -->
     <nav class="profile-tabs">
-         <AuthorizeView Roles="Admin">
+         <AuthorizeView Roles="User">
                     <Authorized>
                         <button class="tab-btn @(activeTab == "posts" ? "active" : "")" @onclick='() => SetTab("posts")'>
                             Мои посты

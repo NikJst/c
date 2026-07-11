@@ -44,18 +44,19 @@ builder.Services.AddScoped<ILogin, Verify>();
 builder.Services.AddCascadingAuthenticationState();
 // 2. Регистрируем наш созданный класс как главный провайдер авторизации
 builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthStateProvider>();
-// builder.Services.AddScoped<ILikeService, LikeService>();
+builder.Services.AddScoped<ILikeService, LikeService>();
 // builder.Services.AddScoped<IBookmarkService, BookmarkService>();
 builder.Services.AddScoped<IPostService, PostService>();
 builder.Services.AddScoped<IProfileService, ProfileService>();
 // // builder.Services.AddScoped<IOnlineService, OnlineService>();
 // builder.Services.AddScoped<ISearchService, SearchService>();
-// // builder.Services.AddTransient<IActionService, ActionService>();
+builder.Services.AddTransient<IActionService, ActionService>();
 builder.Services.AddScoped<IRegistration, Registration>();
 builder.Services.AddScoped<CookieSignInService, CookieSignInService>();
  builder.Services.AddHttpContextAccessor(); 
  builder.Services.AddScoped<ProtectedSessionStorage>();
-
+ builder.Services.AddScoped<IPostState, PostState>();
+ 
 builder.Services.AddScoped<CookieSignInService>();
 builder.Services.AddControllers();
     

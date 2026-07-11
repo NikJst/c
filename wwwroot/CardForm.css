@@ -21,9 +21,8 @@
   width: 90%;
   max-width: 500px;
   position: relative;
-
-  /* ДОБАВЛЕНО: защита от вылезания элементов и внутренних отступов */
   box-sizing: border-box;
+  margin-top: 30px;
 }
 
 .post-form h3 {
@@ -47,10 +46,10 @@
 
 /* ДОБАВЛЕНО: Стили для кнопки, чтобы она тоже была в границах */
 .post-form button[type="submit"] {
-  width: 100%;
+  /* width: 100%; */
   padding: 12px;
   background-color: #007bff;
-  color: white;
+  color: #000000;
   border: none;
   border-radius: 25px;
   font-size: 1rem;
@@ -70,7 +69,7 @@
 
 /* Настройка поля описания (textarea) */
 .invisible-textarea {
-  height: 120px; /* Начальная высота поля */
+  /*  height: 120px;  Начальная высота поля */
 
   /* КЛЮЧЕВАЯ СТРОКА: */
   resize: none !important; /* НАМЕРТВО УБИРАЕТ ТЯНУЩИЙСЯ УГОЛОК */
@@ -89,14 +88,18 @@
 }
 
 .post-submit-btn {
-  width: 100%;
-  padding: 45px;
-  background-color: #0064c2;
-  color: white;
-  border: none;
-  margin-top: -22px;
+  /* padding: 15px; */
+  background-color: #b0a5a500;
+  color: rgb(255, 249, 249);
+  border-width: medium;
+  border-style: none;
+  border-color: currentcolor;
+  border-image: initial;
+  font-weight: bold;
+  /* margin-top: 60px; */
+  max-height: 80px;
   max-width: 432px;
-  border-radius: 25px;
-  font-size: 1rem;
+  border-radius: 60px;
+  font-size: 2rem;
   cursor: pointer;
 }

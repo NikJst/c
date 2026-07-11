@@ -1,92 +1,162 @@
-﻿@inherits LayoutComponentBase
+﻿    @using Microsoft.AspNetCore.Components.Authorization
+    @using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
+    @using Microsoft.AspNetCore.Components.Authorization
+    @using MyBlazorServerApp.Components
+    @inherits LayoutComponentBase
     @rendermode InteractiveServer 
     @inject NavigationManager NavigationManager
+    @* @inject ProtectedSessionStorage ProtectedSessionStore *@
     @inject AuthenticationStateProvider AuthStateProvider
+    @inject IPostService postService
     @inject IJSRuntime JS
+    @inject ILogger<MainLayout> logger
 
 <div class="meta-layout">
-    <!-- Шапка сайта в стиле Meta -->
     <header class="meta-header">
+        
         <div class="header-container">
             <!-- Логотип или название слева -->
-            <a href="/" class="meta-logo">MySite</a>
+            <a href="/" class="meta-logo">Ideas!</a>
+            <button @onclick="OpenForm" class="post-submit-btn"> <img src="image/createpost.png" /></button>
             <button class="profile-btn" @onclick="GoToProfile">
-                Перейти в профиль
+                Профиль
             </button>
-
-            <button class="register-btn" @onclick="GoToRegister">
-                Регистрация
+            <AuthorizeView Roles="User">
+<NotAuthorized>
+    
+            <button class="register-btn" @onclick="GoToLogin">
+                Войти
             </button>
+</NotAuthorized>
 
-            <button class="register-btn" @onclick="Logout">
+<Authorized>
+                <button class="register-btn" @onclick="Logout">
                 Выйти
             </button>
-            
-            <AuthorizeView Roles="Manager">
-            </AuthorizeView>
-
-            
+</Authorized>
+                </AuthorizeView>
         </div>
     </header>
     <!-- Основной контент ваших двух страниц -->
     <main class="meta-main">
         <div class="content-container">
+            <CardForm @ref="_modalRef" OnCardCreated="HandleDataFromForm" />
+        @* <CascadingValue Value="Context"> *@
+            <CascadingValue Value="userToken">
+                <CascadingValue Value="Mylikes">
             @Body
+                </CascadingValue>
+            </CascadingValue>
+        @* </CascadingValue> *@
         </div>
     </main>
 </div>
 @code
 {
+    private Guid userToken;
+    private List<Guid>? Mylikes;
+
+    [CascadingParameter]
+    private Task<AuthenticationState> AuthStateTask { get; set; } = null!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateTask;
+        var user = authState.User;
+
+        if (user.Identity is { IsAuthenticated: true })
+        {
+            // 2. Ищем клейм с ID 
+            var userIdString = user.FindFirst(c => c.Type == System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
+            if (!string.IsNullOrEmpty(userIdString))
+            {
+                // 3. Парсим в Guid и сохраняем в переменную компонента
+                userToken = Guid.Parse(userIdString);
+                logger.LogWarning($"{userToken.ToString()}");
+            }
+        }
+    }
+        private CardForm _modalRef = null!;
+        private void OpenForm() 
+        {
+        _modalRef.ShowForm();
+        @* createBottonState = false; *@
+        }
+
+    private void HandleDataFromForm(ViewPostDto send)
+    {
+        Console.WriteLine("Пост отправлен в базу!");
+        postService.CreatePostAsync(send.Text, userToken);
+    }
+
     private async Task Logout()
     {
+
         Logger.LogWarning("Logging out user 1");
-        // 1. Сбрасываем пользователя в памяти сокета
+        await JS.InvokeVoidAsync("authHelpers.triggerLogout");
+
         var customProvider = (CustomAuthStateProvider)AuthStateProvider;
-        customProvider.ClearUser();
+        await customProvider.ClearUser();
         Logger.LogWarning("Logging out user 2");
 
-        // 2. Удаляем куку через JS и контроллер
-        await JS.InvokeVoidAsync("authHelpers.triggerLogout");
+        StateHasChanged();
+        Logger.LogWarning("Logging out user 3");
     }
 
 
 private void GoToProfile() => NavigationManager.NavigateTo("profile");
-private void GoToRegister() => NavigationManager.NavigateTo("register");
 private void GoToLogin() => NavigationManager.NavigateTo("login");
 }
 
 <style>
 .meta-logo {
-  font-size: 50px;
-  font-weight: bold;
-  color: #5e6673;
+    font-size: 55px;
+    color: #282828;
   text-decoration: none;
 }
 .profile-btn {
-  font-size: 10px;
-  font-weight: bold;
-  color: #ffffff;
-  text-decoration: none;
+    background-color: #394e4b00;
+    color: #000000;
+    border: solid;
+    padding: 12px 8px;
+    border-radius: 28px;
+    cursor: pointer;
+    font-size: 22.2px;
+    /* font-weight: bold; */
+}
 }
 .profile-btn {
-  /* кнопка профиля - такой же стиль как у add-post-btn */
-  background-color: #ccc; /* светло-серый фон */
-  color: #232323; /* черный текст */
-  border: none; /* без рамки */
-  padding: 12px 24px; /* как у add-post-btn */
-  border-radius: 8px; /* как у add-post-btn */
-  cursor: pointer; /* курсор указатель */
-  font-size: 19.2px; /* как у add-post-btn */
+    background-color: #394e4b;
+    color: #ffffff;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 28px;
+    cursor: pointer;
+    font-size: 19.2px;
 }
+
 .register-btn {
-  /* кнопка профиля - такой же стиль как у add-post-btn */
-  background-color: #ccc; /* светло-серый фон */
-  color: #232323; /* черный текст */
-  border: none; /* без рамки */
-  padding: 12px 24px; /* как у add-post-btn */
-  border-radius: 8px; /* как у add-post-btn */
-  cursor: pointer; /* курсор указатель */
-  font-size: 19.2px; /* как у add-post-btn */
+    background-color: #375234;
+    color: #00cc31;
+    border: none;
+    /* font-weight: bold; */
+    padding: 12px 14px;
+    border-radius: 28px;
+    cursor: pointer;
+    font-size: 19.2px;
 }
-   
+.meta-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 76px;
+    width: 500px;
+    background-color: #c6c9cb;
+    box-shadow: inset 0 1px 17px 20px rgb(255 255 255 / 0%);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+}
 </style>

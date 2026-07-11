@@ -63,15 +63,15 @@ public class CustomAuthStateProvider : AuthenticationStateProvider
         var identity = new ClaimsIdentity(claims, "CookieAuth");
         return new AuthenticationState(new ClaimsPrincipal(identity));
     }
-    public void ClearUser()
-{
-    _logger.LogWarning("Clearing user data");
-    // Записываем в текущее состояние анонимного (неавторизованного) пользователя
-    _currentUser = null;
-    // Уведомляем Blazor, чтобы интерфейс мгновенно перерисовался
-    NotifyAuthenticationStateChanged(Task.FromResult(new AuthenticationState(new ClaimsPrincipal(new ClaimsIdentity()))));
-    _logger.LogWarning("User data cleared");
-}
+    public async Task ClearUser()
+    {
+    // Создаем пустую личность (гость)
+        var anonymous = new ClaimsPrincipal(new ClaimsIdentity());
+        var authState = Task.FromResult(new AuthenticationState(anonymous));
+        
+        // Уведомляем систему, чтобы все AuthorizeView мгновенно перерисовались
+        NotifyAuthenticationStateChanged(authState);
+    }
 
     // Этот метод автоматически сработает в конце Этапа 1
     private Task PersistUser()

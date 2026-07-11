@@ -62,24 +62,19 @@
   color: #ffffff; /* белый текст при наведении */
   transition: background-color 0.3s; /* плавное изменение фона */
 }
-
 body {
+  min-height: 100vh;
+  margin: 0;
+  background: linear-gradient(180deg, #c8ccd0, #c2c2c2);
   font-family: "Roboto", Arial, sans-serif;
-  background-color: #ffffff;
+  /* background-color: #000000; */
   /* display: flex; */
   flex-direction: column;
-  height: 100vh; /* высота экрана */
-  max-width: 100%; /* как у контейнера карточек */
-  margin: 0 auto; /* центрирование как у контейнера */
+  height: 100vh;
+  max-width: 95%;
+  margin: 0 auto;
 }
 
-header {
-  position: relative; /* чтобы потом позиционировать кнопку внутри */
-  background-color: #ffffff;
-  color: white;
-  padding: 2rem;
-  text-align: center;
-}
 .settings-btn {
   position: absolute; /* фиксируем внутри header */
   right: 1rem; /* отступ от правого края */
@@ -108,17 +103,16 @@ header {
 }
 /* Карточки */
 .card {
-  background-color: white;
+  background-color: #e3e3e3;
   padding: 1rem;
-  margin-bottom: 1rem;
-  border-radius: 30px;
-  width: 80%; /* карточка занимает 100% ширины контейнера */
-  max-width: 400px; /* ограничение для больших экранов */
-  /*padding-top: 3rem;  внутренний отступ сверху текста внутри карточки */
-  margin-top: 2rem; /* внешний отступ сверху.*/
-  position: relative; /* чтобы кнопка закрыть позиционировалась внутри */
+  /* margin-bottom: 1rem; */
+  margin-top: 100px;
+  border-radius: 50px;
+  max-width: 432px;
+  /* margin-top: 2rem; */
+  position: relative;
   /* box-shadow: 0 0 84px rgba(233, 233, 233, 1); */
-  transition: transform 0.3s ease; /* плавные переходы */
+  transition: transform 0.3s ease;
 }
 
 /* Hover эффекты для карточек */
@@ -134,12 +128,12 @@ button img {
 }
 
 .text-block {
-  margin-top: 0.2rem; /* расстояние между текстом и кнопкой */
-  font-size: 28px; /* размер шрифта */
-  font-family: "Roboto"; /* шрифт Roboto */
-  font-weight: 500; /* средне-жирный шрифт */
-  word-wrap: break-word; /* перенос длинных слов */
-  overflow-wrap: break-word; /* перенос слов */
+  margin-top: 0.2rem;
+  font-size: 28px;
+  font-family: monospace;
+  font-weight: 500;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
 .text-block h2 {
@@ -162,14 +156,13 @@ button img {
 }
 
 .buttons-bottom button {
-  flex: 1; /* растягиваем кнопки одинаково */
-  margin: 0 0.1rem; /* уменьшенные отступы между кнопками */
-  padding: 0.8rem;
+  flex: 1;
+  margin: 0 0.1rem;
+  /* padding: 0.8rem; */
   border: none;
-  border: 0.5px solid #ffffff;
   border-radius: 8px;
-  background-color: #ffffff;
-  color: rgb(136, 136, 136);
+  background-color: #b0a5a500;
+  /* color: rgb(136, 136, 136); */
   font-size: 0.1rem;
   cursor: pointer;
 }
@@ -185,34 +178,15 @@ footer {
   font-size: 0.8rem;
 }
 
-.like-btn {
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.like-btn .like-icon {
-  width: 100%;
-  height: 100%;
-  object-fit: contain; /* чтобы картинка не растягивалась */
-  display: block;
-}
-
 /* Стили для счетчика лайков */
-.like-count {
+/* .like-count {
   font-size: 14px;
   color: #666;
   margin-left: 4px;
   font-weight: 500;
   min-width: 20px;
   text-align: center;
-}
+} */
 
 /* Стили для модального окна формы */
 .post-form-modal {
@@ -227,11 +201,14 @@ footer {
   align-items: center;
   z-index: 1000;
 }
-
 .post-form {
-  background-color: white;
+  font-size: 12px;
+  background-color: #071224;
   padding: 2rem;
-  border-radius: 30px;
+  color: #373673;
+  border: solid;
+  margin-top: 100px;
+  border-radius: 66px;
   width: 100%;
   max-width: 432px;
   position: relative;
@@ -345,7 +322,7 @@ footer {
   position: fixed;
   bottom: 20px;
   right: 20px;
-  background: white;
+  background: rgba(255, 255, 255, 0);
   padding: 10px;
   display: flex;
   align-items: center;
@@ -391,10 +368,10 @@ footer {
   cursor: not-allowed;
 }
 
-/* Стили для информации об авторе и дате */
 .author-info {
-  font-size: 12px;
-  color: #666;
+  font-size: 18px;
+  color: #393e4f;
+  /* font-weight: bold; */
   margin-top: 8px;
   display: flex;
   align-items: center;

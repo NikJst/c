@@ -1,7 +1,7 @@
 public interface IPostService
 {
     Task CreatePostAsync(string text, Guid userId); // дописать dto на проверку гостя для черновика
-    Task<PagedResponse<ViewPostDto>> GetAllPosts(int PageNumber, int PageSize, Guid? userId = null);
+    Task<List<ViewPostDto>> GetAllPosts(int PageNumber, int PageSize, Guid? userId = null);
     // Task<ViewPostDto> EditPostAsync(Guid postId, string text, Guid userId);
     public Task DeletePost(Guid postId, Guid userId);
     public Task<ViewPostDto> EditPost(Guid postId, Guid userId, ViewPostDto editPost);
@@ -27,7 +27,7 @@ _logger.LogWarning("Зашли в метода создания поста");
         await dbcontext.SaveChangesAsync();
     }
 
-    public async Task<PagedResponse<ViewPostDto>> GetAllPosts(int PageNumber, int PageSize, Guid? userId = null)
+    public async Task<List<ViewPostDto>> GetAllPosts(int PageNumber, int PageSize, Guid? userId = null)
     {
         using var dbcontext = await dbContextFactory.CreateDbContextAsync();
         var query = dbcontext.Posts
@@ -48,20 +48,10 @@ _logger.LogWarning("Зашли в метода создания поста");
                 .Skip((PageNumber - 1) * PageSize)
                 .Take(PageSize);
 
- var post = await query.ToListAsync();
-                var TotalCount = await dbcontext.Posts.CountAsync();
+         var post = await query.ToListAsync();
+                // var TotalCount = await dbcontext.Posts.CountAsync();
                 // System.Console.WriteLine("количество постов" + post.Count);
- return new PagedResponse<ViewPostDto>
-        {
-            Items = post,
-            Meta = new MetaData
-            {
-                PageNumber = PageNumber,
-                PageSize = PageSize
-            }
-        };
-
-
+                return post;
     }
     public async Task DeletePost(Guid postId, Guid meId)
     {

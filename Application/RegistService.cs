@@ -38,7 +38,7 @@ System.Console.WriteLine(username);
         logger.LogWarning($"получили текущего user по его username: {username}");
             user.Username = registerInputModel.Username;
             user.PasswordHash = hash;
-            user.Role = "Admin";
+            user.Role = "User";
                 await dbcontext.SaveChangesAsync();
                 //обновиил данные через chandge tracker
                 //Вы меняете роль в БД и уведомляете CustomAuthStateProvider (чтобы обновить память).
