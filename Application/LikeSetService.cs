@@ -26,7 +26,7 @@ public class LikeService : ILikeService
     {
         try 
         {
-            _logger.LogWarning($"Лайк уже существует для пользователя {userId} и поста {postId}");
+            _logger.LogWarning($"Лайк уже существует");
             _context.Likes.Remove(like);
             _logger.LogWarning("Удаляем");
             await _context.SaveChangesAsync();// сохраняем изменения в базе данных

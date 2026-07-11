@@ -1,15 +1,12 @@
 using System.ComponentModel.DataAnnotations;
 public interface IActionService
 {
-    Task<List<Guid>> GetMyAction(List<Guid> ids, Guid me);
-    // public event Action<List<Guid>>? EventIdsListChanged;
-
-    // Task<IEnumerable<string>> GetOnlineUsersAsync();
+    Task<HashSet<Guid>> GetMyAction(List<Guid> ids, Guid me);
 }
 
 public class ActionsDto
 {
-    public List<Guid?> MyLikes { get; set; }
+    public HashSet<Guid?> MyLikes { get; set; }
     // public Dictionary<Guid, bool> FlagsMyBookmarks { get; set; }
 
     // public bool Repost { get; set; }
@@ -25,7 +22,7 @@ public class ActionService : IActionService
         this.userService = userService;
         this.dbContextFactory = dbContextFactory;
     }
-    public async Task<List<Guid>> GetMyAction(List<Guid> ids, Guid me)
+    public async Task<HashSet<Guid>> GetMyAction(List<Guid> ids, Guid me)
     {
         var dbContext = dbContextFactory.CreateDbContext();
 
@@ -36,7 +33,7 @@ var likes = dbContext.Likes;
     {
         likes.Where(l => l.UserId == me && l.PostId == item);
     }
-    return await likes.Select(l => l.PostId).ToListAsync();
+    return await likes.Select(l => l.PostId).ToHashSetAsync();
 
     }
 }

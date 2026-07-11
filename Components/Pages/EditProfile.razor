@@ -1,0 +1,81 @@
+@using Microsoft.EntityFrameworkCore.Metadata.Internal
+@rendermode InteractiveServer 
+@inject ILogger<EditProfile> logger
+@if (isVisible)
+{
+<EditForm Model="@Model" OnValidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="profile-card">
+
+        <h3>Редактирование профиля</h3>
+
+        <div class="form-group">
+            <label>Имя пользователя</label>
+            <InputText class="form-control"
+                       @bind-Value="Model.Username" />
+        </div>
+
+        <div class="form-group">
+            <label>О себе</label>
+            <InputTextArea class="form-control bio"
+                           @bind-Value="Model.Description" />
+        </div>
+
+        @* <div class="form-group">
+            <label>Ссылка на аватар</label>
+            <InputText class="form-control"
+                       @bind-Value="Model.AvatarUrl" />
+        </div> *@
+
+        <div class="buttons">
+            <button type="submit" class="btn-save">
+                Сохранить
+            </button>
+
+            <button type="button" class="btn-cancel" @onclick="CancelEdit">
+                
+                Отмена
+            </button>
+        </div>
+
+    </div>
+</EditForm>
+}
+
+@code {
+    public bool isVisible { get; set; } = false;
+    @* [Parameter] public EventCallback<bool> IsVisibleChanged { get; set; } //@bind под капотом создает еще ивент на обратную связь но с суффиксом Changed *@
+    public void ShowForm() {
+        logger.LogWarning("вызван метод откытия формы  3");
+        isVisible = !isVisible; 
+        StateHasChanged();
+        }
+    [Parameter] public EventCallback<ProfileEditDto> ProfileHasBeenChanged { get; set; }
+
+    private async Task HandleValidSubmit()
+    {
+        logger.LogInformation("вызвали Invoke для родителя");
+        await ProfileHasBeenChanged.InvokeAsync(Model);   
+        // Очищаем форму для следующего раза
+        Model = new(); 
+        isVisible =! isVisible;
+
+    }
+    private ProfileEditDto Model = new();
+
+
+    private Task SaveProfile()
+    {
+        // Сохранение профиля
+        return Task.CompletedTask;
+
+    }
+    private void CancelEdit()
+    {
+        isVisible =! isVisible;
+        StateHasChanged();
+    }
+
+}

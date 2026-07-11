@@ -1,15 +1,19 @@
-@page "/profile"
+@page "/profile/{UserId:guid}"
 @using Microsoft.AspNetCore.Components.Authorization;
 @using System.Security.Claims;
 @using Microsoft.AspNetCore.Components;
+@inject IPostService postService
+@inject ILogger<MainLayout> logger
+@inject IProfileService profileService
+@rendermode InteractiveServer
 
-@if (username == null)
+@if (_username == null)
 {
     <p>Загрузка данных профиля...</p>
 }
 else
 {
-    <AuthorizeView Roles="User">
+<AuthorizeView Roles="User">
     <Authorized>
         <button class="btn btn-danger">Панель администратора</button>
     </Authorized>
@@ -18,29 +22,46 @@ else
         <p>У вас нет прав для просмотра этого контента.</p>
     </NotAuthorized>
 
-    <Authorized>
+    @* <Authorized>
     <div class="profile-container">
         <h1>Добро пожаловать в профиль, @username!</h1>
         <p>Ваш уникальный системный ID: @userId</p>
     </div>
-    </Authorized>
+    </Authorized> *@
 </AuthorizeView>
     
 }
 
 <div class="profile-page">
     <!-- Шапка профиля: Имя и Описание -->
+    @if (false)
+    {
+        <h2>
+            Null...
+        </h2>
+    }
+    else {
+        <EditProfile @ref="profileform" ProfileHasBeenChanged="UpdateProfile"  />
+        }
     <header class="profile-header">
+        <AuthorizeView Roles="User">
+                    <Authorized>
+                        <button class="btn btn-danger"
+                            @onclick="OpenForm"
+                            >Панель администратора
+                            </button>
+                    </Authorized>
+        </AuthorizeView>
         <div class="profile-avatar">
             <!-- Временная заглушка вместо фото профиля (первая буква имени) -->
-            <span>И</span>
+            <span>N</span>
         </div>
         <AuthorizeView Roles="User">
                     <Authorized>
         <div class="profile-info">
-            <h1 class="profile-name"> @username</h1>
-            <h3>Профиль пользователя с ID: @userId</h3>
-            <p class="profile-bio">C# / Blazor Developer. Люблю чистый код и красивый интерфейс в стиле Meta. Создаю крутые штуки! 🚀</p>
+            <h1 class="profile-name"> @_username</h1>
+            <h3>Профиль пользователя с ID: @userToken</h3>
+            <p class="profile-bio">C# / Blazor Developer. Люблю чистый код и интерфейс. Создаю крутые штуки! 🚀</p>
         </div>
                     </Authorized>
         </AuthorizeView>
@@ -58,7 +79,7 @@ else
                 <p>У вас нет прав для просмотра этого контента.</p>
             </NotAuthorized>
          </AuthorizeView>
-        <button class="tab-btn @(activeTab == "likes" ? "active" : "")" @onclick='() => SetTab("likes")'>
+        <button class="tab-btn @(activeTab == "likes" ? "active" : "")" @onclick='() => SetTab("likes")' @onclick="GetMyPosts">
             Лайки
         </button>
         <button class="tab-btn @(activeTab == "bookmarks" ? "active" : "")" @onclick='() => SetTab("bookmarks")'>
@@ -73,8 +94,16 @@ else
         @if (activeTab == "posts")
         {
             <div class="meta-card">
-                <h3>Мой первый пост</h3>
                 <p>Это демонстрационный контент вкладки "Мои посты". Здесь будут отображаться публикации пользователя.</p>
+                 @if (_posts == null)
+                {
+                    <p>Загрузка...</p>
+                }else{
+                  @foreach (var post in _posts)
+                    {
+                    <Card postDto="post" User="@userToken" />
+                    }
+                }
             </div>
         }
         else if (activeTab == "likes")
@@ -102,32 +131,46 @@ else
 </div>
 
 @code {
+    [CascadingParameter]   
+private string _username {get; set;}
+    [CascadingParameter] private Guid userToken {get; set;} 
+    [Parameter] public Guid UserId {get; set;} 
+    public EditProfile profileform;
+     private void OpenForm() 
+{ 
+    logger.LogWarning("вызван метод откытия формы");
+                 profileform.ShowForm();
+        
+        }
+            private async Task UpdateProfile(ProfileEditDto Profilecard )
+            {
+                try
+                {
+                        Profilecard.UserId = userToken;
+                    logger.LogInformation($"Форма отправлена в бд: {Profilecard.Username}");
+                await profileService.PatchUserInfo(Profilecard);
+                }
+            
+            catch(Exception ex)
+            {
+                logger.LogError(ex, "Ошибка при обновлении профиля");
+            }
+        }
+        
+public List<ViewPostDto>? _posts;
+private async Task GetMyPosts()
+{
 
+    string result = userToken.ToString();
+    logger.LogInformation("Текущий пользователь:" + result);
 
-    [CascadingParameter]
-    private Task<AuthenticationState> AuthStateTask { get; set; } = null!;
-
-    private string? userId;
-    private string? username;
-
+    _posts = await profileService.GetUserActivity(result, '1', _username);
+}
     protected override async Task OnInitializedAsync()
     {
-        var authState = await AuthStateTask;
-        var userClaimsPrincipal = authState.User;
-
-        // 3. Проверяем, авторизован ли пользователь
-        if (userClaimsPrincipal.Identity is { IsAuthenticated: true })
-        {
-            // 4. Достаем Claims которые положили в список в провайдере
-            userId = userClaimsPrincipal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            username = userClaimsPrincipal.Identity.Name;
-        }
-        else
-        {
-            username = "Гость";
-        }
+        logger.LogInformation("Пользователь с маршрута:" + UserId.ToString());
+        await GetMyPosts();
     }
-    ProfileInfoDto targetProfile = new ();
     // Храним системное имя активной вкладки
     private string activeTab = "posts";
 
@@ -146,13 +189,14 @@ else
     }
 
     /* Стили шапки профиля */
-    .profile-header {
-        display: flex;
-        align-items: center;
-        gap: 40px;
-        margin-bottom: 44px;
-        padding-bottom: 20px;
-    }
+  .profile-header {
+    /* display: flex; */
+    align-items: center;
+    gap: 40px;
+    margin-bottom: 44px;
+    padding-bottom: 20px;
+    margin-top: 80px;
+}
 
     /* Круглая заглушка для аватара */
     .profile-avatar {

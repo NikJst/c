@@ -10,8 +10,9 @@
           </p>
         </div>
 
-  <NavLink class="author-link" href="@($"/profile/{postDto.Username}")">
-           
+  <a href="/profile/@postDto.UserId" class="author-link" >
+  @postDto.UserId
+          
             <div class="author-info">
                 <span class="author-name">@postDto.Username</span>
                 
@@ -20,7 +21,8 @@
                     @* @GetRelativeTime(postDto.CreatedAt) *@
                 </time>
             </div>
-        </NavLink>
+        
+             </a>
         <time datetime="2026-06-14T08:50">14 июня</time>
         <div class="buttons-bottom">
           <button><img src="image/repostold.png" alt="" /></button>

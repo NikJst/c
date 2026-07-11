@@ -18,22 +18,23 @@
             <!-- Логотип или название слева -->
             <a href="/" class="meta-logo">Ideas!</a>
             <button @onclick="OpenForm" class="post-submit-btn"> <img src="image/createpost.png" /></button>
+            
             <button class="profile-btn" @onclick="GoToProfile">
                 Профиль
             </button>
             <AuthorizeView Roles="User">
-<NotAuthorized>
+        <NotAuthorized>
     
             <button class="register-btn" @onclick="GoToLogin">
                 Войти
             </button>
-</NotAuthorized>
+        </NotAuthorized>
 
-<Authorized>
+        <Authorized>
                 <button class="register-btn" @onclick="Logout">
                 Выйти
             </button>
-</Authorized>
+        </Authorized>
                 </AuthorizeView>
         </div>
     </header>
@@ -43,8 +44,10 @@
             <CardForm @ref="_modalRef" OnCardCreated="HandleDataFromForm" />
         @* <CascadingValue Value="Context"> *@
             <CascadingValue Value="userToken">
-                <CascadingValue Value="Mylikes">
-            @Body
+                <CascadingValue Value="_username">
+                    <CascadingValue Value="Mylikes">
+                        @Body
+                    </CascadingValue>
                 </CascadingValue>
             </CascadingValue>
         @* </CascadingValue> *@
@@ -53,8 +56,10 @@
 </div>
 @code
 {
+        private CardForm _modalRef = null!;
     private Guid userToken;
-    private List<Guid>? Mylikes;
+    private string _username;
+        private List<Guid>? Mylikes;
 
     [CascadingParameter]
     private Task<AuthenticationState> AuthStateTask { get; set; } = null!;
@@ -68,16 +73,20 @@
         {
             // 2. Ищем клейм с ID 
             var userIdString = user.FindFirst(c => c.Type == System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
-
+            var username = user.FindFirst(c => c.Type == System.Security.Claims.ClaimTypes.Name)?.Value;
             if (!string.IsNullOrEmpty(userIdString))
             {
                 // 3. Парсим в Guid и сохраняем в переменную компонента
                 userToken = Guid.Parse(userIdString);
                 logger.LogWarning($"{userToken.ToString()}");
             }
+             if (!string.IsNullOrEmpty(username))
+            {
+                _username = username;
+Logger.LogWarning($"username передался с claims: {username}");
+            }
         }
     }
-        private CardForm _modalRef = null!;
         private void OpenForm() 
         {
         _modalRef.ShowForm();
@@ -105,7 +114,7 @@
     }
 
 
-private void GoToProfile() => NavigationManager.NavigateTo("profile");
+private void GoToProfile() => NavigationManager.NavigateTo($"profile/{userToken}");
 private void GoToLogin() => NavigationManager.NavigateTo("login");
 }
 

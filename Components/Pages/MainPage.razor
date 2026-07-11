@@ -27,7 +27,7 @@ else
      <Pagination OnNextPageClick="GoToNextPage" GotoPreviousPage="GoToPreviousPage" PageNumber="@_currentPage"/>
 }
 @code {
-private List<Guid>? Mylikes { get; set; }
+private HashSet<Guid>? Mylikes { get; set; }
 [CascadingParameter]
 private Guid userToken { get; set; }
 public int PageNumber = 1;
@@ -58,13 +58,13 @@ public void Dispose()
         //передаю список Ids в сервис
         var ids = _posts.Select(p => p.PostId).ToList();
         @* logger.LogDebug(string.Join(", ", ids)); *@
-        Console.WriteLine("Полученные посты:", string.Join(", ", _posts.Select(p => p.PostId)));
+        @* Console.WriteLine("Полученные посты:", string.Join(", ", _posts.Select(p => p.PostId))); *@
         try
         {
         Mylikes = await actionService.GetMyAction(ids, userToken);
         foreach (var like in Mylikes)
         {
-            Console.WriteLine($"Полученные Likes: {like}");
+            Console.WriteLine($"Полученны {Mylikes.Count} Likes: {like}");
         }
 }
         catch(Exception ex)
