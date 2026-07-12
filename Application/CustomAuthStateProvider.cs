@@ -3,7 +3,9 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
-
+using System.Security.Claims;
+using Microsoft.AspNetCore.Mvc;
+//тут только отдаются claims для клиентов
 public class CustomAuthStateProvider : AuthenticationStateProvider
 {
     private readonly IDbContextFactory<ApplicationDbContext> _dbContextFactory;
@@ -26,43 +28,68 @@ public class CustomAuthStateProvider : AuthenticationStateProvider
         _state.RegisterOnPersisting(PersistUser);
     }
 
-    public override async Task<AuthenticationState> GetAuthenticationStateAsync()
-    {
-        var dbcontext = await _dbContextFactory.CreateDbContextAsync();
+public override Task<AuthenticationState> GetAuthenticationStateAsync()
+{
+    var user = _httpContextAccessor.HttpContext?.User
+               ?? new ClaimsPrincipal(new ClaimsIdentity());
 
-        // При запуске пытаемся восстановить пользователя из сохраненного состояния (Этап 2 - Интерактивность)
-        if (_state.TryTakeFromJson<User>("IdentityData", out var restoredUser))
-        {
-            _currentUser = restoredUser;
-        }
+    _logger.LogInformation("Getting authentication state");
+    return Task.FromResult(new AuthenticationState(user));
+}
+
+    // public override async Task<AuthenticationState> GetAuthenticationStateAsync()
+    // {
+    //     var dbcontext = await _dbContextFactory.CreateDbContextAsync();
+
+    //     // При запуске пытаемся восстановить пользователя из сохраненного состояния (Этап 2 - Интерактивность)
+    //     if (_state.TryTakeFromJson<User>("IdentityData", out var restoredUser))
+    //     {
+    //         _logger.LogWarning("Зашли взять данные состояния из восстанвленного пользователя");
+    //         _currentUser = restoredUser;
+    //     }
+    // }
         // 2. Если состояния еще нет, значит это Этап 1 (Пререндер) 
-        else
-        {
-            var httpContext = _httpContextAccessor.HttpContext;
-            if (httpContext is not null)
-            {
-                _currentUser = await _userService.GetOrCreateUser(httpContext);
-            }
+        // else
+        // {
+        //     //создадим гостя
+        //     // var httpContext = _httpContextAccessor.HttpContext;
+        //     // if (httpContext is not null)
+        //     // {
+        //         _currentUser = await _userService.CreateUser();
             
-        }
+            
+        // }
 
         // Если пользователя нет ни в куках, ни в сохраненном состоянии
-        if (_currentUser == null)
-        {
-            return new AuthenticationState(new ClaimsPrincipal(new ClaimsIdentity()));
-        }
+        // if (_currentUser == null)
+        // {
+        //     return new AuthenticationState(new ClaimsPrincipal(new ClaimsIdentity()));
+        // }
+//         try 
+//         {
+//             var claims = new List<Claim>
+//             {
+//                 new Claim(ClaimTypes.NameIdentifier, _currentUser.Id.ToString()),
+//                 new Claim(ClaimTypes.Name, _currentUser.Username ?? string.Empty),
+//                 new Claim(ClaimTypes.Role, _currentUser.Role ?? "Guest")
+//             };
+//         _logger.LogInformation("Создание claims для аутентифицированного пользователя");
+//         var identity = new ClaimsIdentity(claims, "CookieAuth");
+//         var principal = new ClaimsPrincipal(identity);
+        
+//             foreach (var claim in principal.Claims)
+// {
+//     _logger.LogInformation("{Type}: {Value}", claim.Type, claim.Value);
+// }
+//         return new AuthenticationState(principal);
+//     }
+//                 catch(Exception ex)
+//                 {
+//                     _logger.LogError(ex, "Error occurred while creating claims for authenticated user.");
+//                 }
+//                         return new AuthenticationState(new ClaimsPrincipal(new ClaimsIdentity()));
 
-        // Собираем Claims для авторизации
-        var claims = new List<Claim>
-        {
-            new Claim(ClaimTypes.NameIdentifier, _currentUser.Id.ToString()),
-            new Claim(ClaimTypes.Name, _currentUser.Username!),
-            new Claim(ClaimTypes.Role, _currentUser.Role!)
-        };
-
-        var identity = new ClaimsIdentity(claims, "CookieAuth");
-        return new AuthenticationState(new ClaimsPrincipal(identity));
-    }
+    
     public async Task ClearUser()
     {
     // Создаем пустую личность (гость)

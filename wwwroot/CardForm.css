@@ -15,14 +15,21 @@
 }
 
 .post-form {
-  background-color: white;
-  padding: 2rem;
-  border-radius: 30px;
-  width: 90%;
-  max-width: 500px;
+  font-size: 25px;
+  background-color: #e0ecfc78;
+  padding: 1rem;
+  /* color: #373673; */
+  /* border: 1px solid #5c00d336; */
+  box-shadow: 1px 0px 40px 20px rgb(50 50 50 / 57%);
+  margin-top: 100px;
+  border-radius: 40px;
+  width: 100%;
+  max-width: 422px;
   position: relative;
-  box-sizing: border-box;
-  margin-top: 30px;
+  position: fixed;
+  /* inset: 0; */
+  background: rgb(196 199 201);
+  backdrop-filter: blur(4px);
 }
 
 .post-form h3 {
@@ -46,10 +53,13 @@
 
 /* ДОБАВЛЕНО: Стили для кнопки, чтобы она тоже была в границах */
 .post-form button[type="submit"] {
+  display: flex;
+
+  flex-direction: column;
   /* width: 100%; */
   padding: 12px;
-  background-color: #007bff;
-  color: #000000;
+  background-color: #0070ff;
+  color: #d9dbff;
   border: none;
   border-radius: 25px;
   font-size: 1rem;

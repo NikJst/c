@@ -5,15 +5,12 @@ namespace MyBlazorServerApp;
 // [Table("users", Schema = "public")]
 public class User
 {
-    public User(string? name) //контруктор дефолтный
+    public User(string? username) //контруктор дефолтный
     {
-        Name = name ?? throw new ArgumentNullException(nameof(name));
-        IsGuest = true;
-        PostCount = 0;
-        LikeCount = 0;
-        Age = null;
-CreatedAt = DateTime.Now;
+        Username = username;
+        CreatedAt = DateTime.Now;
     }
+
     public string? Login { get; set; } 
     // Храним только хеш, строка будет длинной
     public string? PasswordHash { get; set; } 

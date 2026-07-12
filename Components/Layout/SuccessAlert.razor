@@ -1,0 +1,81 @@
+@rendermode InteractiveServer
+@if (IsVisible)
+{
+    <div class="toast">
+    <div class="toast-message">
+        @Message
+    </div>
+
+    <button class="toast-close" @onclick="Close">
+        &times;
+    </button>
+</div>
+}
+
+@code {
+    [Parameter] public string Message { get; set; } = "Действие успешно выполнено!";
+    [Parameter] public int Duration { get; set; } = 8000; // Время показа в мс
+
+    private bool IsVisible { get; set; } = false;
+
+    public async Task Show(string? newMessage = null)
+    {
+        if (!string.IsNullOrEmpty(newMessage))
+        {
+            Message = newMessage;
+        }
+
+        IsVisible = true;
+        StateHasChanged();
+
+        if (Duration > 0)
+        {
+            await Task.Delay(Duration);
+            Close();
+        }
+    }
+
+    public void Close()
+    {
+        IsVisible = false;
+        StateHasChanged();
+    }
+}
+<style>
+    .toast {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    min-width: 280px;
+    max-width: 420px;
+
+    padding: 12px 16px;
+
+    background: #4b4b4b;
+    color: white;
+
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.2);
+
+    z-index: 1000;
+}
+
+.toast-message {
+    flex: 1;
+}
+
+.toast-close {
+    margin-left: 12px;
+    background: none;
+    border: none;
+    color: inherit;
+    font-size: 22px;
+    cursor: pointer;
+}
+</style>

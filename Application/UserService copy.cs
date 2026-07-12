@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 public interface IUserService
 {
-    Task<User> GetOrCreateUser(HttpContext context);
+    Task<User> CreateUser();
     Guid? GetUserIdFromCookie(HttpContext context);
     // Task<ViewUsersListDto> GetAllUsers();
 }
@@ -16,19 +16,21 @@ private readonly IDbContextFactory<ApplicationDbContext> dbContextFactory;
         this.logger = logger;
         this.dbContextFactory = dbContextFactory;
     }
-    public async Task<User> GetOrCreateUser(HttpContext httpcontext)
+    public async Task<User> CreateUser()
     {
         using var dbcontext = await dbContextFactory.CreateDbContextAsync();
-        // Проверяем, на наличие записи в cookie
-        var cookie = httpcontext.Request.Cookies["GuestId"];
+        // // Проверяем, на наличие записи в cookie
+        // var cookie = httpcontext.Request.Cookies["GuestId"];
 
-        if (cookie != null && Guid.TryParse(cookie, out var userId))
-        {
-            var findUser = await dbcontext.Users
-            .FirstOrDefaultAsync(u => u.Id == userId);
-            if (findUser != null)
-                return findUser;
-        }
+        // if (cookie != null && Guid.TryParse(cookie, out var userId))
+        // {
+            
+        //     var findUser = await dbcontext.Users
+            
+        //     .FirstOrDefaultAsync(u => u.Id == userId);
+        //     if (findUser != null && !findUser.IsGuest)
+        //         return findUser;
+        // }
 
 
         var newUserId = Guid.NewGuid();
@@ -44,9 +46,9 @@ private readonly IDbContextFactory<ApplicationDbContext> dbContextFactory;
 
         await dbcontext.Users.AddAsync(user);
         await dbcontext.SaveChangesAsync();
-        httpcontext.Response.Cookies.Append("GuestId", user.Id.ToString());
+        // httpcontext.Response.Cookies.Append("GuestId", user.Id.ToString());
         logger.LogInformation("Создаем нового и отдаем cookie клиенту");
-System.Console.WriteLine("отдали user!");
+// System.Console.WriteLine("отдали user!");
         return user; //целый обьект для использования в других методах
 
 

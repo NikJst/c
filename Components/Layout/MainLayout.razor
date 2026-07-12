@@ -3,13 +3,15 @@
     @using Microsoft.AspNetCore.Components.Authorization
     @using MyBlazorServerApp.Components
     @inherits LayoutComponentBase
-    @rendermode InteractiveServer 
     @inject NavigationManager NavigationManager
     @* @inject ProtectedSessionStorage ProtectedSessionStore *@
     @inject AuthenticationStateProvider AuthStateProvider
     @inject IPostService postService
     @inject IJSRuntime JS
     @inject ILogger<MainLayout> logger
+    @rendermode InteractiveServer 
+
+<SuccessAlert @ref="successAlert" Duration="4000" />
 
 <div class="meta-layout">
     <header class="meta-header">
@@ -17,21 +19,25 @@
         <div class="header-container">
             <!-- Логотип или название слева -->
             <a href="/" class="meta-logo">Ideas!</a>
-            <button @onclick="OpenForm" class="post-submit-btn"> <img src="image/createpost.png" /></button>
-            
-            <button class="profile-btn" @onclick="GoToProfile">
-                Профиль
-            </button>
             <AuthorizeView Roles="User">
+                <Authorized>
+            <button @onclick="OpenForm" class="post-submit-btn"> <img src="image/createpost.png" /></button>
+                    <button class="profile-btn" @onclick="GoToProfile">
+                        Профиль
+                    </button>
+                </Authorized>
+  </AuthorizeView>
+  <AuthorizeView Roles="User">
         <NotAuthorized>
-    
             <button class="register-btn" @onclick="GoToLogin">
                 Войти
             </button>
         </NotAuthorized>
+</AuthorizeView>
 
+ <AuthorizeView Roles="User">
         <Authorized>
-                <button class="register-btn" @onclick="Logout">
+                <button class="logout-btn" @onclick="Logout">
                 Выйти
             </button>
         </Authorized>
@@ -55,7 +61,13 @@
     </main>
 </div>
 @code
-{
+{   
+    private SuccessAlert successAlert;
+    private async Task TriggerAlert()
+    {
+        await successAlert.Show($"ВЫ ВЫШЛИ ИЗ СИСТЕМЫ");
+    }
+
         private CardForm _modalRef = null!;
     private Guid userToken;
     private string _username;
@@ -74,17 +86,26 @@
             // 2. Ищем клейм с ID 
             var userIdString = user.FindFirst(c => c.Type == System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
             var username = user.FindFirst(c => c.Type == System.Security.Claims.ClaimTypes.Name)?.Value;
+            Logger.LogInformation($"username из claims: {username} <--");
             if (!string.IsNullOrEmpty(userIdString))
             {
+                try{
+
                 // 3. Парсим в Guid и сохраняем в переменную компонента
                 userToken = Guid.Parse(userIdString);
                 logger.LogWarning($"{userToken.ToString()}");
+                }
+                catch
+                {
+                    logger.LogError("Error occurred while parsing user ID.");
+                }
             }
              if (!string.IsNullOrEmpty(username))
             {
                 _username = username;
-Logger.LogWarning($"username передался с claims: {username}");
-            }
+            Logger.LogInformation($"username передался с claims: {username}");
+            } 
+            else {Logger.LogWarning($"username НЕ передался с claims");}
         }
     }
         private void OpenForm() 
@@ -109,8 +130,9 @@ Logger.LogWarning($"username передался с claims: {username}");
         await customProvider.ClearUser();
         Logger.LogWarning("Logging out user 2");
 
-        StateHasChanged();
         Logger.LogWarning("Logging out user 3");
+        await TriggerAlert();
+        StateHasChanged();
     }
 
 
@@ -119,6 +141,9 @@ private void GoToLogin() => NavigationManager.NavigateTo("login");
 }
 
 <style>
+    .content-container{
+        margin-top: 200px;
+    }
 .meta-logo {
     font-size: 55px;
     color: #282828;
@@ -155,17 +180,39 @@ private void GoToLogin() => NavigationManager.NavigateTo("login");
     cursor: pointer;
     font-size: 19.2px;
 }
+.logout-btn {
+    background: transparent;
+    /* color: #0d6efd; */
+    border: 2px solid #0d6efd;
+    border-radius: 6px;
+    padding: 8px 16px;
+    cursor: pointer;
+    transition: .2s;
+    /* background-color: #3e3e3e; */
+    /* color: #960012; */
+    /* border: none; */
+    /* font-weight: bold; */
+    padding: 12px 14px;
+    border-radius: 28px;
+    cursor: pointer;
+    font-size: 19.2px;
+}
+.logout-btn:hover {
+    background: #0d6efd;
+    color: white; 
+}
 .meta-header {
     position: fixed;
     top: 0;
     left: 0;
     right: 0;
     height: 76px;
-    width: 500px;
     background-color: #c6c9cb;
     box-shadow: inset 0 1px 17px 20px rgb(255 255 255 / 0%);
     z-index: 1000;
     display: flex;
     align-items: center;
+    background: rgb(191 196 199 / 50%);
+    backdrop-filter: blur(4px);
 }
 </style>

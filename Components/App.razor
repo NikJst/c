@@ -9,9 +9,12 @@
     <link rel="stylesheet" href="CardForm.css" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="Login.css" />
-    <link rel="stylesheet" href="Register.css" />
+    @* <link rel="stylesheet" href="Register.css" /> *@
     <link rel="stylesheet" href="SuccessAlert.css" />
     <link rel="stylesheet" href="EditProfile.css" />
+    
+    <link rel="stylesheet" href="RegisterForm.css" />
+
 <link rel="stylesheet" href="MyBlazorServerApp.styles.css" />
     <HeadOutlet />
 </head>
@@ -22,22 +25,7 @@
         <Routes @rendermode="InteractiveServer" /> 
         
    <script src="_framework/blazor.web.js"></script>
-
-        <script>
-            window.authHelpers = {
-                triggerCookieRefresh: async function () {
-                    await fetch('/api/auth/refresh-cookie', { method: 'POST' });
-                    //получили новую куку от сервера
-                }
-            };
-            window.authHelpers = {
-                triggerLogout: async function () {
-                    // Запрос сотрет куку в браузере
-                    await fetch('/api/auth/logout', { method: 'POST' });
-                }
-            };
-        </script>
-
+    <script src="js/authHelpers.js"></script>
 </body>
 
 </html>

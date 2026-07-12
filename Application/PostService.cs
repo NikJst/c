@@ -18,11 +18,11 @@ public class PostService : IPostService
     }
     public async Task CreatePostAsync(string text, Guid userId)
     {
-_logger.LogWarning("Зашли в метода создания поста");
+_logger.LogWarning("Зашли в метод создания поста");
+        System.Console.WriteLine($"UserID: {userId}");
         var post = new Post(text, userId, true);
         using var dbcontext = await dbContextFactory.CreateDbContextAsync();
         await dbcontext.Posts.AddAsync(post);
-        System.Console.WriteLine(userId);
         _logger.LogWarning($"теперь создаем пост в бд: {post.Text}");
         await dbcontext.SaveChangesAsync();
     }

@@ -26,7 +26,7 @@ public class ActionService : IActionService
     {
         var dbContext = dbContextFactory.CreateDbContext();
 
-        foreach (var id in ids){Console.WriteLine($"ID постов: {id}");}
+        // foreach (var id in ids){Console.WriteLine($"ID постов: {id}");}
 
 var likes = dbContext.Likes;
    foreach (var item in ids)

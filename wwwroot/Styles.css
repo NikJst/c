@@ -65,7 +65,7 @@
 body {
   min-height: 100vh;
   margin: 0;
-  background: linear-gradient(180deg, #c8ccd0, #c2c2c2);
+  background: linear-gradient(90deg, hsl(214 5% 79% / 1), hsl(204 10% 79% / 1));
   font-family: "Roboto", Arial, sans-serif;
   /* background-color: #000000; */
   /* display: flex; */
@@ -106,12 +106,12 @@ body {
   background-color: #e3e3e3;
   padding: 1rem;
   /* margin-bottom: 1rem; */
-  margin-top: 100px;
+  margin-top: 60px;
   border-radius: 50px;
   max-width: 432px;
   /* margin-top: 2rem; */
   position: relative;
-  /* box-shadow: 0 0 84px rgba(233, 233, 233, 1); */
+  box-shadow: 0 0 84px rgb(176 177 177);
   transition: transform 0.3s ease;
 }
 
@@ -202,16 +202,21 @@ footer {
   z-index: 1000;
 }
 .post-form {
-  font-size: 12px;
-  background-color: #071224;
+  font-size: 25px;
+  max-width: 420px;
+  background-color: #e0ecfc78;
   padding: 2rem;
-  color: #373673;
-  border: solid;
+  /* color: #373673; */
+  /* border: 1px solid #5c00d336; */
   margin-top: 100px;
-  border-radius: 66px;
+  border-radius: 56px;
   width: 100%;
-  max-width: 432px;
+  max-width: 350px;
   position: relative;
+  position: fixed;
+  /* inset: 0; */
+  background: rgb(197 205 210);
+  backdrop-filter: blur(4px);
 }
 
 .post-form h3 {

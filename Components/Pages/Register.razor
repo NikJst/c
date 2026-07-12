@@ -3,10 +3,12 @@
 @using MyApp.Core.Security;
 @inject NavigationManager Navigation
 @inject IRegistration iregis
-@inject IHasher hasher
+@inject AuthenticationStateProvider AuthStateProvider
+    @inject IJSRuntime JS
+    @inject IHasher hasher
 @inject ILogger<MainPage> logger
 
-<SuccessAlert @ref="successAlert" Duration="4000" />
+@* <SuccessAlert @ref="successAlert" Duration="4000" /> *@
 
 <div class="auth-wrapper">
     <div class="auth-card">
@@ -70,28 +72,11 @@
     private Task<AuthenticationState> AuthStateTask { get; set; } = null!;
 
     private string userId = null!;
-    private string username = null!;
+    [CascadingParameter] private string _username {get; set;}
 
-    protected override async Task OnInitializedAsync()
-    {
-        var authState = await AuthStateTask;
-        var userClaimsPrincipal = authState.User;
-
-        // 3. Проверяем, авторизован ли пользователь
-        if (userClaimsPrincipal.Identity is { IsAuthenticated: true })
-        {
-            // 4. Достаем Claims которые положили в список в провайдере
-            userId = userClaimsPrincipal.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value!;
-            username = userClaimsPrincipal.Identity.Name!;
-        }
-        else
-        {
-            username = "Гость";
-        }
-    }
 
  private SuccessAlert successAlert;
-    private async Task TriggerAlert()
+    private async Task TriggerAlert(string username)
     {
         // Имитация сохранения данных
         await Task.Delay(500); 
@@ -112,13 +97,15 @@
     private async Task HandleRegister()
     {
         logger.LogWarning("нажалось добавлние");
-        isSubmitting = true;
+        isSubmitting = true;//блок конпки отправки
 
-Logger.LogWarning($"старый username из Claims:{username}");
-            await iregis.RegistrateUser(registerModel, username);
+            Logger.LogInformation($"старый username из Claims:{_username}");
+            string userId = await iregis.RegistrateUser(registerModel, _username);
+        @* await AuthStateProvider.GetAuthenticationStateAsync(); *@
+        await JS.InvokeVoidAsync("authHelpers.triggerCookieRefresh", userId);
 
-
-            TriggerAlert();
+            @* TriggerAlert(username); *@
+            Navigation.NavigateTo($"/profile/{userId}", forceLoad: true);
 
         
     }

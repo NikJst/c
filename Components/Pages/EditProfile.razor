@@ -45,6 +45,8 @@
 }
 
 @code {
+        private ProfileEditDto Model = new();
+
     public bool isVisible { get; set; } = false;
     @* [Parameter] public EventCallback<bool> IsVisibleChanged { get; set; } //@bind под капотом создает еще ивент на обратную связь но с суффиксом Changed *@
     public void ShowForm() {
@@ -63,7 +65,6 @@
         isVisible =! isVisible;
 
     }
-    private ProfileEditDto Model = new();
 
 
     private Task SaveProfile()

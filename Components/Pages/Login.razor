@@ -1,6 +1,9 @@
 @page "/login" 
 @inject ILogin login
+@inject IJSRuntime JS
 @inject AuthenticationStateProvider AuthStateProvider
+@inject NavigationManager Navigation
+@using  FluentResults;             
 
 @rendermode InteractiveServer
 
@@ -61,18 +64,36 @@
 
 @code {
     private LoginDto loginModel = new();
-    private bool success;
      private SuccessAlert successAlert;
-    private async Task TriggerAlert()
+      private string errorMessage = "";
+    private async Task TriggerAlert(string message)
     {
-        await successAlert.Show($"Успешный вход!");
+        await successAlert.Show(message);
     }
 
     private async Task HandleLogin()
     {
-        success = await login.Login(loginModel);
-        Console.WriteLine($"Login result: {success}");
-        TriggerAlert();
+
+        var result = await login.Login(loginModel);
+
+        // 3. Проверяем, завершился ли запрос ошибкой
+        if (result.IsFailed)
+        {
+            // Берем текст первой ошибки из коллекции FluentResults
+            //Тот же самый что тект из сервиса 
+            errorMessage = result.Errors.First().Message;
+        }
+    
+            // УСПЕХ: Достаем объект пользователя из типизированного Result<User>
+            var user = result.Value;
+    
+            await JS.InvokeVoidAsync("authHelpers.triggerLogin", user.Item2);
+
+        await TriggerAlert("ВЫ ВОШЛИ В СИСТЕМУ");
+        Navigation.NavigateTo($"/profile/{user.Item2}", forceLoad: true);
+
+
+
 
 
     }

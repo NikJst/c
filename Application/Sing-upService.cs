@@ -20,34 +20,29 @@ private readonly ILogger<Registration> logger;
         this.hasher = hasher;
     }
     
-    public async Task<string> RegistrateUser(RegisterInputModel registerInputModel, string oldusername)
+    public async Task<string> RegistrateUser(RegisterInputModel registerInputModel, string username)
     {
            var hash = await hasher.HashPassword(registerInputModel.Password); //вызвали вспомогательный сервис
-            logger.LogWarning("отдали пароль на хэш");
+            logger.LogInformation("отдали пароль на хэш");
 
         //здесь найти юзера по имени и записать новые даеные в бд под тот же userID
-        //получаем username
-        string username = oldusername; //мы его передали из claims в blazor
-System.Console.WriteLine(username);
 
         using var dbcontext = await dbContextFactory.CreateDbContextAsync(); //создаем новый контекст
         //получаем пользователя, обновляем данные, savechange
-        var user = await dbcontext.Users.FirstOrDefaultAsync(u => u.Username == username);
-        if (user != null)
+        // var user = await dbcontext.Users.FirstOrDefaultAsync(u => u.Username == username);
+        
+         var newUserId = Guid.NewGuid();
+        var newUser = new User(string.Empty)
         {
-        logger.LogWarning($"получили текущего user по его username: {username}");
-            user.Username = registerInputModel.Username;
-            user.PasswordHash = hash;
-            user.Role = "User";
-                await dbcontext.SaveChangesAsync();
-                //обновиил данные через chandge tracker
-                //Вы меняете роль в БД и уведомляете CustomAuthStateProvider (чтобы обновить память).
-            }
-            else
-        {
-            System.Console.WriteLine("user не найден");
-        }
-        logger.LogWarning($"User обновлен! {user.Username}");
-        return user.Username;
+            Role = "User",
+            Id = newUserId,
+            Username = registerInputModel.Username,
+            PasswordHash = hash,
+        };
+        await dbcontext.Users.AddAsync(newUser);
+        await dbcontext.SaveChangesAsync();
+        logger.LogInformation($"User создан в базе {newUser.Username}");
+        return newUser.Id.ToString(); // Return the user ID instead of username
+                throw new InvalidOperationException("Невозможно зарегестрировать пользователя");
     }
 }

@@ -62,10 +62,10 @@ public void Dispose()
         try
         {
         Mylikes = await actionService.GetMyAction(ids, userToken);
-        foreach (var like in Mylikes)
+        @* foreach (var like in Mylikes)
         {
             Console.WriteLine($"Полученны {Mylikes.Count} Likes: {like}");
-        }
+        } *@
 }
         catch(Exception ex)
         {

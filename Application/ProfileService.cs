@@ -3,8 +3,8 @@ using System.Linq.Expressions;
 public interface IProfileService
 {
     Task<ProfileEditDto> PatchUserInfo(ProfileEditDto profileDto);
-    // Task<ProfileInfoDto> GetTargetProfile(string username, User user);
-    Task<List<ViewPostDto>> GetUserActivity(string me, char i, string username);
+    Task<ProfileInfoDto> GetTargetProfile(Guid username);
+    Task<List<ViewPostDto>> GetUserActivity(string activityType, Guid userId);
 }
 
 public class ProfileService : IProfileService
@@ -14,23 +14,30 @@ public class ProfileService : IProfileService
     private readonly IDbContextFactory<ApplicationDbContext>  dbContextFactory;
 
 
-    public ProfileService(ApplicationDbContext dbContext, ILogger<ProfileService> logger, IDbContextFactory<ApplicationDbContext> dbContextFactory)
+    public ProfileService(ApplicationDbContext dbContext, ILogger<ProfileService> logger, 
+    IDbContextFactory<ApplicationDbContext> dbContextFactory)
     {
         this.dbContext = dbContext;
         this.logger = logger;
         this.dbContextFactory = dbContextFactory;
     }
-    public async Task<User> GetTargetUser(string username)
+    public async Task<User> GetTargetUser(Guid username)
     {
-        logger.LogWarning($"GetTargetUser called with username: {username}");
-        var user = await dbContext.Users.FirstOrDefaultAsync(u => u.Username == username);
-        System.Console.WriteLine("получили имя {}");
-        if (user == null)
-        {
-            logger.LogWarning("Пользователь не найден");
-        }
-        return user!;
+        var dbContext = dbContextFactory.CreateDbContext();
+
+        
+         var user = await dbContext.Users.FirstOrDefaultAsync(u => u.Id == username);
+
+        // logger.LogInformation("Описание профиля: {Description}", user?.Description);
+        // logger.LogInformation("ID пользователя: {Id}", user?.Id);
+               
+            if (user == null) 
+            { logger.LogError("Пользователь этой старницы не найден "); }
+        
+        return user;
     }
+        
+
     public async Task<ProfileEditDto> PatchUserInfo(ProfileEditDto profileDto)
     {
         try
@@ -46,7 +53,9 @@ public class ProfileService : IProfileService
             Description = profileDto.Description,
 
         };
-        me.Username = dto.Username;
+        me.Username = profileDto.Username;
+        me.Description = profileDto.Description;
+        logger.LogInformation($"Описание сохранено описание в БД {profileDto.Description}");
         await dbContext.SaveChangesAsync();
 
         return dto;
@@ -57,70 +66,29 @@ catch(Exception ex)
             throw;
         }
     }
-    public async Task<ProfileInfoDto> GetTargetProfile(string username, User user)
-    // таким образом получается что у нас один объект ProfileDto для всех операций, но с разным содержимым
+    public async Task<ProfileInfoDto> GetTargetProfile(Guid username)
     {
-        
+    // таким образом получается что у нас один объект ProfileDto для всех операций, но с разным содержимым
+        // System.Console.WriteLine($"GetTargetProfile called with username: {username}");
+        var dbContext = dbContextFactory.CreateDbContext();
+
         var someUser = await GetTargetUser(username);
-        // Считаем посты пользователя
-        var postCountProfile = await dbContext.Posts
-        .Where(p => p.UserId == someUser.Id)
-        .CountAsync();
-        // Считаем созданные лайки пользователя
-        var likesCountProfile = await dbContext.Likes
-        .Where(l => l.UserId == someUser.Id)
-        .CountAsync();
-        var bookmarksCountProfile = await dbContext.Bookmarks
-        .Where(b => b.UserId == someUser.Id)
-        .CountAsync();
-
-
-        if (user.Id == someUser.Id)// если это наш профиль
-        {
             return new ProfileInfoDto
             {
-                UserId = someUser.Id,// тебе нужен
-                Username = username,
-                Header = someUser.Header,
-                Description = someUser.Description,
-                Age = someUser.Age,
 
-
-                Interests = someUser.Interests,
-
-                PostCount = postCountProfile,
-                LikesCount = likesCountProfile,
-                BookmarksCount = bookmarksCountProfile
+                Username = someUser?.Username,
+                Description = someUser?.Description,
+                UserId = someUser!.Id,
             };
         }
-        else
-        {
-            return new ProfileInfoDto
-            {
-                // тебе не нужны эти данные для чужого профиля
-                UserId = someUser.Id,
-                Username = username,
-                Header = someUser.Header,
-                Description = someUser.Description,
-                Age = someUser.Age,
-                Interests = someUser.Interests,
-
-                PostCount = postCountProfile,
-                LikesCount = likesCountProfile,
-                BookmarksCount = bookmarksCountProfile
-            };
-        }
-    }
-
-
-    public async Task<List<ViewPostDto>> GetUserActivity(string me, char i, string username)
+    public async Task<List<ViewPostDto>> GetUserActivity(string activityType, Guid Id)
     {
         var dbContext = dbContextFactory.CreateDbContext();
-        var targetuser = await dbContext.Users.FirstOrDefaultAsync(u => u.Username == username);
+        var targetuser = await dbContext.Users.FirstOrDefaultAsync(u => u.Id == Id);
 
-        switch (i)
+        switch (activityType)
         {
-            case '1':
+            case "posts":
                 var query = dbContext.Posts
                 .Where(p => p.UserId == targetuser.Id);
 
@@ -156,7 +124,7 @@ catch(Exception ex)
             //     Console.WriteLine(sql2);
             //     return result2;
             default:
-                logger.LogWarning("Unknown option: {Option}", i);
+                logger.LogWarning("Unknown option: {Option}", activityType);
                 return new List<ViewPostDto>();
         }
     }

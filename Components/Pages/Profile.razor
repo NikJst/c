@@ -6,6 +6,7 @@
 @inject ILogger<MainLayout> logger
 @inject IProfileService profileService
 @rendermode InteractiveServer
+<SuccessAlert @ref="successAlert" Duration="4000" />
 
 @if (_username == null)
 {
@@ -13,58 +14,56 @@
 }
 else
 {
+    @* @if(UserId == userToken) {
 <AuthorizeView Roles="User">
     <Authorized>
         <button class="btn btn-danger">Панель администратора</button>
     </Authorized>
-    
-    <NotAuthorized>
-        <p>У вас нет прав для просмотра этого контента.</p>
-    </NotAuthorized>
-
-    @* <Authorized>
-    <div class="profile-container">
-        <h1>Добро пожаловать в профиль, @username!</h1>
-        <p>Ваш уникальный системный ID: @userId</p>
-    </div>
-    </Authorized> *@
-</AuthorizeView>
-    
+</AuthorizeView>  
+    }
+    else {<h3>ВЫ НА ЧУЖОЙ СТРАНИЦЕ</h3>} *@
 }
 
 <div class="profile-page">
-    <!-- Шапка профиля: Имя и Описание -->
-    @if (false)
-    {
-        <h2>
-            Null...
-        </h2>
-    }
-    else {
         <EditProfile @ref="profileform" ProfileHasBeenChanged="UpdateProfile"  />
-        }
     <header class="profile-header">
-        <AuthorizeView Roles="User">
-                    <Authorized>
-                        <button class="btn btn-danger"
-                            @onclick="OpenForm"
-                            >Панель администратора
-                            </button>
-                    </Authorized>
-        </AuthorizeView>
         <div class="profile-avatar">
             <!-- Временная заглушка вместо фото профиля (первая буква имени) -->
             <span>N</span>
         </div>
-        <AuthorizeView Roles="User">
+         @if ( _profileinfo?.UserId != null)
+                        
+        {
+         <AuthorizeView Roles="User">
                     <Authorized>
-        <div class="profile-info">
-            <h1 class="profile-name"> @_username</h1>
-            <h3>Профиль пользователя с ID: @userToken</h3>
-            <p class="profile-bio">C# / Blazor Developer. Люблю чистый код и интерфейс. Создаю крутые штуки! 🚀</p>
-        </div>
+            <!-- Вызов формы редактирования профиля -->
+            @if(UserId == userToken) {
+                        <button class="edit-button"
+                            @onclick="OpenForm"
+                            >Изменить профиль
+                            </button>
+                            }  else {<h3>ВЫ НА ЧУЖОЙ СТРАНИЦЕ</h3>} 
+    
+            <!-- Описание профиля -->
+            @* <NotAuthorized>
+                    <h3>Access Denied</h3>
+                    <p>You do not have permission to view this page.</p>
+                    <a href="account/login">Log In</a>
+                </NotAuthorized> *@
+
+            <div class="profile-info">
+                <h1>Username -> @_profileinfo?.Username</h1>
+                <h2> @_profileinfo?.Username</h2>
+                <h3>ID: @_profileinfo?.UserId</h3>
+                <!-- Пользовательское описание -->
+               
+                        <p class="profile-bio">C# / Blazor Developer 🚀
+                        <h2> @_profileinfo?.Description</h2>
+                        </p>
+            </div>
                     </Authorized>
         </AuthorizeView>
+        }
     </header>
 
     <!-- Навигация по вкладкам с нижним подчеркиванием -->
@@ -79,7 +78,7 @@ else
                 <p>У вас нет прав для просмотра этого контента.</p>
             </NotAuthorized>
          </AuthorizeView>
-        <button class="tab-btn @(activeTab == "likes" ? "active" : "")" @onclick='() => SetTab("likes")' @onclick="GetMyPosts">
+        <button class="tab-btn @(activeTab == "likes" ? "active" : "")" @onclick='() => SetTab("likes")'>
             Лайки
         </button>
         <button class="tab-btn @(activeTab == "bookmarks" ? "active" : "")" @onclick='() => SetTab("bookmarks")'>
@@ -89,7 +88,7 @@ else
             Черновики
         </button>
     </nav>
-    <!-- Содержимое выбранной вкладки -->
+                                            <!-- Содержимое выбранной вкладки -->
     <div class="tab-content">
         @if (activeTab == "posts")
         {
@@ -131,15 +130,21 @@ else
 </div>
 
 @code {
-    [CascadingParameter]   
-private string _username {get; set;}
+    public List<ViewPostDto>? _posts;
+    public ProfileInfoDto _profileinfo {get; set;}
+    [CascadingParameter] private string _username {get; set;}
     [CascadingParameter] private Guid userToken {get; set;} 
     [Parameter] public Guid UserId {get; set;} 
     public EditProfile profileform;
-     private void OpenForm() 
-{ 
-    logger.LogWarning("вызван метод откытия формы");
-                 profileform.ShowForm();
+    private SuccessAlert successAlert;
+    private async Task TriggerAlert()
+    {
+        await successAlert.Show($"Профиль успешно обновлен!");
+    }
+         private void OpenForm() 
+        { 
+            logger.LogInformation("вызван метод откытия формы");
+                        profileform.ShowForm();
         
         }
             private async Task UpdateProfile(ProfileEditDto Profilecard )
@@ -147,8 +152,11 @@ private string _username {get; set;}
                 try
                 {
                         Profilecard.UserId = userToken;
-                    logger.LogInformation($"Форма отправлена в бд: {Profilecard.Username}");
+                        
+                    @* logger.LogInformation($"Форма отправлена в бд: {Profilecard.Username}");
+                    logger.LogInformation($"Форма отправлена в бд: {Profilecard.Description}"); *@
                 await profileService.PatchUserInfo(Profilecard);
+                TriggerAlert();
                 }
             
             catch(Exception ex)
@@ -157,22 +165,27 @@ private string _username {get; set;}
             }
         }
         
-public List<ViewPostDto>? _posts;
-private async Task GetMyPosts()
+@* private async Task GetMyPosts()
 {
 
     string result = userToken.ToString();
     logger.LogInformation("Текущий пользователь:" + result);
 
-    _posts = await profileService.GetUserActivity(result, '1', _username);
+    _posts = await profileService.GetUserActivity(result, "posts", _username);
+} *@
+protected override async Task OnParametersSetAsync()
+{
+    _profileinfo = await profileService.GetTargetProfile(UserId);
+    _posts = await profileService.GetUserActivity( "posts", UserId);
 }
     protected override async Task OnInitializedAsync()
     {
+        _profileinfo = await profileService.GetTargetProfile(UserId);
         logger.LogInformation("Пользователь с маршрута:" + UserId.ToString());
-        await GetMyPosts();
+        @* await GetMyPosts(); *@
     }
     // Храним системное имя активной вкладки
-    private string activeTab = "posts";
+    private string activeTab = "";
 
     // Метод смены вкладки при клике
     private void SetTab(string tabName)
@@ -182,6 +195,22 @@ private async Task GetMyPosts()
 }
 
 <style>
+.edit-button {
+    background: transparent;
+    margin-top: 20px;
+    color: #0d6efd;
+    border: 1px solid #0d6efd;
+    border-radius: 20px;
+    padding: 8px 16px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.edit-button:hover {
+    background: #0d6efd;
+    color: white;
+}
+
     .profile-page {
         max-width: 935px; /* Стандартная максимальная ширина профиля в Meta */
         margin: 0 auto;
@@ -238,10 +267,15 @@ private async Task GetMyPosts()
     /* Навигация по вкладкам */
     .profile-tabs {
         display: flex;
+        position: sticky;
+
+    top: 0;
+
+    z-index: 100;
         justify-content: center;
         border-top: 1px solid #dbdbdb; /* Тонкая серая линия сверху, как в Instagram */
         gap: 60px;
-        margin-bottom: 20px;
+        /* margin-bottom: 20px; */
     }
 
     /* Кнопки вкладок */
@@ -275,11 +309,14 @@ private async Task GetMyPosts()
     /* Карточки контента внутри вкладок */
     .tab-content {
         padding-top: 10px;
+        overflow-y: auto;
+
+    height: calc(100vh - 200px);
     }
 
     .meta-card {
-        background: #ffffff;
-        border: 1px solid #e4e6eb;
+        @* background: #ffffff; *@
+        @* border: 1px solid #e4e6eb; *@
         border-radius: 8px;
         padding: 24px;
         box-shadow: 0 1px 2px rgba(0,0,0,0.05);
