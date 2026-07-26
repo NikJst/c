@@ -40,13 +40,12 @@
   transition: background-color 0.3s; /* плавное изменение фона */
 }
 
-.profile-btn:hover {
+/* .profile-btn:hover {
   background-color: #000000; /* как у add-post-btn при наведении */
-  color: #ffffff; /* белый текст при наведении */
-  transition: background-color 0.3s; /* плавное изменение фона */
-}
+color: #ffffff; /* белый текст при наведении */
+transition: background-color 0.3s; /* плавное изменение фона */
 
-.index-btn {
+*/ .index-btn {
   /* кнопка "На главную" - такой же стиль как у add-post-btn */
   background-color: #ccc; /* светло-серый фон */
   color: #000000; /* черный текст */
@@ -378,7 +377,7 @@ footer {
   color: #393e4f;
   /* font-weight: bold; */
   margin-top: 8px;
-  display: flex;
+  /* display: flex; */
   align-items: center;
   gap: 5px;
   flex-wrap: wrap;

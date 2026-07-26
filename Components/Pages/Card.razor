@@ -13,7 +13,11 @@
   <a href="/profile/@postDto.UserId" class="author-link" >
           
             <div class="author-info">
-                <span class="author-name">@postDto.Username</span>
+                
+                          <button class="author-button @(online ? "online" : "")">
+                              @postDto.Username
+                          </button>
+                              @* <span class="author-name">@postDto.Username ОФФЛАЙН</span> *@
                 
                 <!-- Тег time обновляется из переменной -->
                 <time datetime="@postDto.CreatedAt.ToString("yyyy-MM-ddTHH:mm")" class="post-date">
@@ -46,6 +50,7 @@
 {
 
 
+  [Parameter] public bool online {get; set;}
   [Parameter] public bool like {get; set;}
   [Parameter] public Guid User {get; set;}
   [Parameter] public ViewPostDto postDto {get; set;}
@@ -59,6 +64,27 @@
   }
 }
 <style>
+ .author-button.online {
+  color: #11ab03;
+  background: #b3e8bc84;
+  border: 2px solid #10b98100;
+  border-radius: 8px;
+  @* width: 100%; *@
+font-weight: 400; /* обычный текст */
+
+font-weight: 500; /* чуть плотнее */
+
+font-weight: 600; /* полужирный */
+@* font-weight: 700; /* жирный */ *@
+
+
+  text-align: left;
+  /* Многослойная тень дает мягкое свечение без эффекта грязи на белом */
+  @* box-shadow: 
+    0 0 4px rgba(15, 255, 175, 0.2),
+    0 0 12px rgba(192, 221, 211, 0.276);
+  transition: all 0.25s ease-in-out; *@
+}
 
 /* Базовый стиль кнопки (когда лайка нет) */
 .like-btn {

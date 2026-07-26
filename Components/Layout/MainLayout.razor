@@ -1,6 +1,7 @@
 ﻿    @using Microsoft.AspNetCore.Components.Authorization
     @using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
     @using Microsoft.AspNetCore.Components.Authorization
+    @inject OnlineUsers onlineUsers
     @using MyBlazorServerApp.Components
     @inherits LayoutComponentBase
     @inject NavigationManager NavigationManager
@@ -22,8 +23,7 @@
             <AuthorizeView Roles="User">
                 <Authorized>
             <button @onclick="OpenForm" class="post-submit-btn"> <img src="image/createpost.png" /></button>
-                    <button class="profile-btn" @onclick="GoToProfile">
-                        Профиль
+                    <button class="profile-btn" @onclick="GoToProfile"> <img src="image/profile.png" />
                     </button>
                 </Authorized>
   </AuthorizeView>
@@ -49,6 +49,7 @@
         <div class="content-container">
             <CardForm @ref="_modalRef" OnCardCreated="HandleDataFromForm" />
         @* <CascadingValue Value="Context"> *@
+        <CascadingValue Value="_modalRef">
             <CascadingValue Value="userToken">
                 <CascadingValue Value="_username">
                     <CascadingValue Value="Mylikes">
@@ -56,12 +57,18 @@
                     </CascadingValue>
                 </CascadingValue>
             </CascadingValue>
+        </CascadingValue>
         @* </CascadingValue> *@
         </div>
     </main>
 </div>
 @code
-{   
+{
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        logger.LogInformation("OnAfterRenderAsync вызван");
+
+       }
     private SuccessAlert successAlert;
     private async Task TriggerAlert()
     {
@@ -116,21 +123,15 @@
 
     private void HandleDataFromForm(ViewPostDto send)
     {
-        Console.WriteLine("Пост отправлен в базу!");
+        @* Console.WriteLine("Пост отправлен в базу!"); *@
         postService.CreatePostAsync(send.Text, userToken);
     }
 
     private async Task Logout()
     {
-
-        Logger.LogWarning("Logging out user 1");
         await JS.InvokeVoidAsync("authHelpers.triggerLogout");
-
         var customProvider = (CustomAuthStateProvider)AuthStateProvider;
         await customProvider.ClearUser();
-        Logger.LogWarning("Logging out user 2");
-
-        Logger.LogWarning("Logging out user 3");
         await TriggerAlert();
         StateHasChanged();
     }
@@ -150,28 +151,13 @@ private void GoToLogin() => NavigationManager.NavigateTo("login");
   text-decoration: none;
 }
 .profile-btn {
-    background-color: #394e4b00;
-    color: #000000;
-    border: solid;
-    padding: 12px 8px;
-    border-radius: 28px;
-    cursor: pointer;
-    font-size: 22.2px;
-    /* font-weight: bold; */
-}
-}
-.profile-btn {
-    background-color: #394e4b;
-    color: #ffffff;
     border: none;
-    padding: 12px 18px;
-    border-radius: 28px;
-    cursor: pointer;
-    font-size: 19.2px;
+    outline: none;
+    background: none;
+    padding: 0;
 }
-
 .register-btn {
-    background-color: #375234;
+    background-color: #8b8b8b;
     color: #00cc31;
     border: none;
     /* font-weight: bold; */

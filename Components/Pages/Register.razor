@@ -96,10 +96,9 @@
 
     private async Task HandleRegister()
     {
-        logger.LogWarning("нажалось добавлние");
         isSubmitting = true;//блок конпки отправки
 
-            Logger.LogInformation($"старый username из Claims:{_username}");
+            @* Logger.LogInformation($"старый username из Claims:{_username}"); *@
             string userId = await iregis.RegistrateUser(registerModel, _username);
         @* await AuthStateProvider.GetAuthenticationStateAsync(); *@
         await JS.InvokeVoidAsync("authHelpers.triggerCookieRefresh", userId);

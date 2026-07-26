@@ -4,7 +4,7 @@
 @using Microsoft.AspNetCore.Components.Authorization
 @using System.Security.Claims
 @using System.ComponentModel.DataAnnotations;
-
+@inject OnlineUsers onlineUsers
 @inject IPostState postState
 @inject IActionService actionService
 @inject NavigationManager Navigation
@@ -13,7 +13,7 @@
 
 <PageTitle>Posts</PageTitle>
 
-@if (_posts == null || Mylikes == null)
+@if (_posts == null || Mylikes == null || Online == null)
 {
     <p>Загрузка...</p>
 }
@@ -21,7 +21,7 @@ else
 {   
        @foreach (var post in _posts)
       {
-      <Card postDto="post" User="@userToken"  like="@Mylikes.Contains(post.PostId)" />
+      <Card postDto="post" User="@userToken"  like="@Mylikes.Contains(post.PostId)"  online="@Online.Contains(post.UserId)"/>
       }
 
      <Pagination OnNextPageClick="GoToNextPage" GotoPreviousPage="GoToPreviousPage" PageNumber="@_currentPage"/>
@@ -29,12 +29,14 @@ else
 @code {
 private HashSet<Guid>? Mylikes { get; set; }
 [CascadingParameter]
+private CardForm _modalRef { get; set; }
+[CascadingParameter]
 private Guid userToken { get; set; }
 public int PageNumber = 1;
 private int _currentPage = 1;
 public List<ViewPostDto>? _posts;
 public int PagesCount = 5;
-
+private HashSet<Guid>? Online {get; set;}
    protected override async Task OnInitializedAsync()
    {
         postState.PostCreated += AddPost;
@@ -43,6 +45,7 @@ public int PagesCount = 5;
     private void AddPost(ViewPostDto post)
     {
         _posts.Insert(0, post);
+        _modalRef.ShowForm();
         InvokeAsync(StateHasChanged);
     }
 
@@ -54,24 +57,17 @@ public void Dispose()
     {
                 _posts = null;
         _posts = await postService.GetAllPosts( PageNumber, 5); 
-        
-        //передаю список Ids в сервис
         var ids = _posts.Select(p => p.PostId).ToList();
-        @* logger.LogDebug(string.Join(", ", ids)); *@
-        @* Console.WriteLine("Полученные посты:", string.Join(", ", _posts.Select(p => p.PostId))); *@
         try
-        {
-        Mylikes = await actionService.GetMyAction(ids, userToken);
-        @* foreach (var like in Mylikes)
-        {
-            Console.WriteLine($"Полученны {Mylikes.Count} Likes: {like}");
-        } *@
-}
+            {
+                Mylikes = await actionService.GetMyAction(ids, userToken);
+                Online = await onlineUsers.GetValue();
+            }
         catch(Exception ex)
-        {
-            logger.LogError(ex, "Error fetching user actions");
-        }
-        StateHasChanged();
+            {
+                logger.LogError(ex, "Error fetching user actions");
+            }
+                StateHasChanged();
         }
     
     public async Task GoToNextPage()

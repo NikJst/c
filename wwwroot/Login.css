@@ -5,7 +5,6 @@
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  background-color: #f0f2f5;
   font-family:
     -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
     sans-serif;
@@ -13,9 +12,9 @@
 
 /* Карточка формы */
 .meta-login-card {
-  background-color: #ffffff;
+  background-color: #becad2;
   border: none;
-  border-radius: 8px;
+  border-radius: 18px;
   box-shadow:
     0 2px 4px rgba(0, 0, 0, 0.1),
     0 8px 16px rgba(0, 0, 0, 0.1);
@@ -73,69 +72,65 @@
 
 /* Основная кнопка */
 .meta-btn-primary {
-  background-color: #0866ff;
+  background-color: #8cb8ff;
   border: none;
   border-radius: 6px;
-  color: #ffffff;
+  color: #1723fe;
   font-size: 20px;
   font-weight: 700;
   line-height: 48px;
   padding: 0 16px;
   width: 100%;
-  cursor: pointer;
-  transition: background-color 0.1s ease;
-  margin-top: 4px;
-}
 
-.meta-btn-primary:hover {
-  background-color: #1877f2;
-}
+  .meta-btn-primary:hover {
+    background-color: #1877f2;
+  }
 
-/* Разделитель */
-.meta-divider {
-  align-items: center;
-  border-bottom: 1px solid #dadde1;
-  display: flex;
-  margin: 20px 0;
-  text-align: center;
-}
+  /* Разделитель */
+  .meta-divider {
+    align-items: center;
+    border-bottom: 1px solid #dadde1;
+    display: flex;
+    margin: 20px 0;
+    text-align: center;
+  }
 
-.meta-divider span {
-  background-color: #fff;
-  color: #8a8d91;
-  font-size: 13px;
-  padding: 0 8px;
-  margin: 0 auto;
-  transform: translateY(9px);
-}
+  .meta-divider span {
+    background-color: #fff;
+    color: #8a8d91;
+    font-size: 13px;
+    padding: 0 8px;
+    margin: 0 auto;
+    transform: translateY(9px);
+  }
 
-/* Ссылки */
-.meta-link-secondary {
-  color: #0866ff;
-  font-size: 14px;
-  text-decoration: none;
-}
+  /* Ссылки */
+  .meta-link-secondary {
+    color: #0866ff;
+    font-size: 14px;
+    text-decoration: none;
+  }
 
-.meta-link-secondary:hover {
-  text-decoration: underline;
-}
+  .meta-link-secondary:hover {
+    text-decoration: underline;
+  }
 
-.meta-hr {
-  border: 0;
-  border-top: 1px solid #dadde1;
-  margin: 20px 0;
-}
+  .meta-hr {
+    border: 0;
+    border-top: 1px solid #dadde1;
+    margin: 20px 0;
+  }
 
-/* Кнопка создания аккаунта */
-.meta-action-new {
-  padding-top: 4px;
+  /* Кнопка создания аккаунта */
+  .meta-action-new {
+    padding-top: 4px;
+  }
 }
-
 .meta-btn-secondary {
-  background-color: #42b72a; /* Фирменный зеленый для регистрации */
+  background-color: rgba(113, 175, 160, 0.47);
   border: none;
-  border-radius: 6px;
-  color: #ffffff;
+  border-radius: 16px;
+  color: rgba(0, 152, 3, 0.83);
   display: inline-block;
   font-size: 17px;
   font-weight: 700;
@@ -146,5 +141,5 @@
 }
 
 .meta-btn-secondary:hover {
-  background-color: #36a420;
+  background-color: rgba(135, 198, 164, 0.55);
 }

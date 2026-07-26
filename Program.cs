@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using MyApp.Core.Security;
 using Microsoft.AspNetCore.Authentication;
 using System.Security.Claims;
+using Microsoft.AspNetCore.Components.Server.Circuits;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -56,6 +58,8 @@ builder.Services.AddScoped<CookieSignInService, CookieSignInService>();
  builder.Services.AddHttpContextAccessor(); 
  builder.Services.AddScoped<ProtectedSessionStorage>();
  builder.Services.AddScoped<IPostState, PostState>();
+builder.Services.AddScoped<CircuitHandler, OnlineCircuitHandler>();
+ builder.Services.AddSingleton<OnlineUsers, OnlineUsers>();
  
 builder.Services.AddScoped<CookieSignInService>();
 builder.Services.AddControllers();
