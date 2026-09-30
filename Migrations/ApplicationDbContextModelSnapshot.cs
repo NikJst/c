@@ -59,6 +59,40 @@ namespace MyBlazorServerApp.Migrations
                     b.ToTable("Likes");
                 });
 
+            modelBuilder.Entity("MyBlazorServerApp.Notification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("PostId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorId");
+
+                    b.HasIndex("PostId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Notifications");
+                });
+
             modelBuilder.Entity("MyBlazorServerApp.Post", b =>
                 {
                     b.Property<Guid>("Id")
@@ -177,6 +211,33 @@ namespace MyBlazorServerApp.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("MyBlazorServerApp.Notification", b =>
+                {
+                    b.HasOne("MyBlazorServerApp.User", "Actor")
+                        .WithMany("CreatedNotifications")
+                        .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MyBlazorServerApp.Post", "Post")
+                        .WithMany()
+                        .HasForeignKey("PostId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MyBlazorServerApp.User", "User")
+                        .WithMany("ReceivedNotifications")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Actor");
+
+                    b.Navigation("Post");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("MyBlazorServerApp.Post", b =>
                 {
                     b.HasOne("MyBlazorServerApp.User", "User")
@@ -199,9 +260,13 @@ namespace MyBlazorServerApp.Migrations
                 {
                     b.Navigation("Bookmarks");
 
+                    b.Navigation("CreatedNotifications");
+
                     b.Navigation("Likes");
 
                     b.Navigation("Posts");
+
+                    b.Navigation("ReceivedNotifications");
                 });
 #pragma warning restore 612, 618
         }

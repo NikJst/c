@@ -11,10 +11,10 @@ public class User
         CreatedAt = DateTime.Now;
     }
 
-    public string? Login { get; set; } 
+    public string? Login { get; set; }
     // Храним только хеш, строка будет длинной
-    public string? PasswordHash { get; set; } 
-    public string? Role { get; set; } = null; 
+    public string? PasswordHash { get; set; }
+    public string? Role { get; set; } = null;
     public string? Name { get; set; }
     public string? Username { get; set; }
     // public string? AvatarUrl { get; set; }
@@ -34,4 +34,9 @@ public class User
     public List<Post> Posts { get; private set; } = []; // навигация к Post 
     public List<Like> Likes { get; private set; } = []; // навигация к Like
     public List<Bookmark> Bookmarks { get; private set; } = []; // навигация к Bookmark
+                                                                // Коллекция для уведомлений, которые ПОЛУЧИЛ этот пользователь
+    public ICollection<Notification> ReceivedNotifications { get; set; } = new List<Notification>();
+
+    // Коллекция для уведомлений, которые этот пользователь СТАРТОВАЛ (как автор/актер)
+    public ICollection<Notification> CreatedNotifications { get; set; } = new List<Notification>();
 }

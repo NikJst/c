@@ -60,6 +60,8 @@ builder.Services.AddScoped<ProtectedSessionStorage>();
 builder.Services.AddScoped<IPostState, PostState>();
 builder.Services.AddScoped<CircuitHandler, OnlineCircuitHandler>();
 builder.Services.AddSingleton<OnlineUsers, OnlineUsers>();
+builder.Services.AddScoped<NotificationsService>();
+
 
 builder.Services.AddScoped<CookieSignInService>();
 builder.Services.AddControllers();

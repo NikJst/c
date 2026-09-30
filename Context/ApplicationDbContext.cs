@@ -7,6 +7,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<Like> Likes { get; set; }
     public DbSet<Bookmark> Bookmarks { get; set; }
     public DbSet<User> Users { get; set; }
+    public DbSet<Notification> Notifications { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) //цепочка
     {
@@ -63,6 +64,20 @@ public class ApplicationDbContext : DbContext
         // Чтобы один пользователь не мог лайкнуть один и тот же пост дважды
         modelBuilder.Entity<Like>()
             .HasKey(l => new { l.UserId, l.PostId });
+
+
+        modelBuilder.Entity<MyBlazorServerApp.Notification>()
+            .HasOne(x => x.User)
+            .WithMany(x => x.ReceivedNotifications)
+            .HasForeignKey(x => x.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+
+        modelBuilder.Entity<MyBlazorServerApp.Notification>()
+            .HasOne(x => x.Actor)
+            .WithMany(x => x.CreatedNotifications)
+            .HasForeignKey(x => x.ActorId)
+            .OnDelete(DeleteBehavior.Restrict);
 
     }
 }
