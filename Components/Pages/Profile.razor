@@ -25,98 +25,137 @@ else
 }
 
 <div class="profile-page">
-        <EditProfile @ref="profileform" ProfileHasBeenChanged="UpdateProfile"  />
+    <EditProfile @ref="profileform" ProfileHasBeenChanged="UpdateProfile" />
     <header class="profile-header">
         <div class="profile-avatar">
             <!-- Временная заглушка вместо фото профиля (первая буква имени) -->
-            <span>N</span>
+            <span>Nik</span>
         </div>
-         @if ( _profileinfo?.UserId != null)
+        @if (_profileinfo?.UserId != null)
                         
         {
-         <AuthorizeView Roles="User">
-                    <Authorized>
-            <!-- Вызов формы редактирования профиля -->
-            @if(UserId == userToken) {
-                        <button class="edit-button"
-                            @onclick="OpenForm"
-                            >Изменить профиль
-                            </button>
-                            }  else {<h3>ВЫ НА ЧУЖОЙ СТРАНИЦЕ</h3>} 
+            <AuthorizeView Roles="User">
+                <Authorized>
+                    <!-- Вызов формы редактирования профиля -->
+                    @if (UserId == userToken)
+                    {
+                        <button class="edit-button" @onclick="OpenForm">Изменить профиль
+                        </button>
+                    }
+                    @* else
+                    {
+
+                        <h3>ВЫ НА ЧУЖОЙ СТРАНИЦЕ</h3>
+                    } *@
     
-            <!-- Описание профиля -->
-            @* <NotAuthorized>
+                    <!-- Описание профиля -->
+                    @* <NotAuthorized>
                     <h3>Access Denied</h3>
                     <p>You do not have permission to view this page.</p>
                     <a href="account/login">Log In</a>
                 </NotAuthorized> *@
 
-            <div class="profile-info">
-                <h1>Username -> @_profileinfo?.Username</h1>
-                <h2> @_profileinfo?.Username</h2>
-                <h3>ID: @_profileinfo?.UserId</h3>
-                <!-- Пользовательское описание -->
+                    <div class="profile-info">
+                        <h1>@_profileinfo?.Username</h1>
+                        @* <h2> @_profileinfo?.Username</h2> *@
+                        @* <h3>ID: @_profileinfo?.UserId</h3> *@
+                        <!-- Пользовательское описание -->
                
-                        <p class="profile-bio">C# / Blazor Developer 🚀
-                        <h2> @_profileinfo?.Description</h2>
+                        <p class="profile-bio"> .CSharp Developer 🚀
+                            <h2> @_profileinfo?.Description</h2>
                         </p>
-            </div>
-                    </Authorized>
-        </AuthorizeView>
+                    </div>
+                </Authorized>
+            </AuthorizeView>
         }
     </header>
 
     <!-- Навигация по вкладкам с нижним подчеркиванием -->
     <nav class="profile-tabs">
-         <AuthorizeView Roles="User">
-                    <Authorized>
-                        <button class="tab-btn @(activeTab == "posts" ? "active" : "")" @onclick='() => SetTab("posts")'>
-                            Мои посты
-                        </button>
-                    </Authorized>
-            <NotAuthorized>
-                <p>У вас нет прав для просмотра этого контента.</p>
-            </NotAuthorized>
-         </AuthorizeView>
+        <AuthorizeView Roles="User">
+            <Authorized>
+                <button class="tab-btn @(activeTab == "posts" ? "active" : "")" @onclick='() => SetTab("posts")'>
+                    Мои посты
+                </button>
+            </Authorized>
+            @* <NotAuthorized>
+                <p>Войдите, чтобы посмотреть свои посты!</p>
+            </NotAuthorized> *@
+        </AuthorizeView>
         <button class="tab-btn @(activeTab == "likes" ? "active" : "")" @onclick='() => SetTab("likes")'>
             Лайки
         </button>
-        <button class="tab-btn @(activeTab == "bookmarks" ? "active" : "")" @onclick='() => SetTab("bookmarks")'>
-            Закладки
-        </button>
+        <AuthorizeView Roles="User">
+            <Authorized>
+                @if (UserId == userToken)
+                {
+                    <button class="tab-btn @(activeTab == "bookmarks" ? "active" : "")"
+                            @onclick='() => SetTab("bookmarks")'>
+                        Закладки
+                    </button>
+                }
+            </Authorized>
+        </AuthorizeView>
+
         <button class="tab-btn @(activeTab == "drafts" ? "active" : "")" @onclick='() => SetTab("drafts")'>
             Черновики
         </button>
     </nav>
-                                            <!-- Содержимое выбранной вкладки -->
+    <!-- Содержимое выбранной вкладки -->
     <div class="tab-content">
         @if (activeTab == "posts")
         {
+            GetPosts();
             <div class="meta-card">
                 <p>Это демонстрационный контент вкладки "Мои посты". Здесь будут отображаться публикации пользователя.</p>
-                 @if (_posts == null)
+                @if (_posts == null)
                 {
-                    <p>Загрузка...</p>
-                }else{
-                  @foreach (var post in _posts)
+                    <p>Постов еще нет</p>
+                }
+                else
+                {
+                    @foreach (var post in _posts)
                     {
-                    <Card postDto="post" User="@userToken" />
+                        <Card postDto="post" User="@userToken" />
                     }
                 }
             </div>
         }
         else if (activeTab == "likes")
         {
+            GetPosts();
             <div class="meta-card">
                 <h3>Понравившиеся публикации</h3>
                 <p>Список постов, которым вы поставили лайк.</p>
+                @if (_posts == null)
+                {
+                    <p>Постов еще нет</p>
+                }
+                else
+                {
+                    @foreach (var post in _posts)
+                    {
+                        <Card postDto="post" User="@userToken" />
+                    }
+                }
             </div>
         }
         else if (activeTab == "bookmarks")
         {
+            GetPosts();
             <div class="meta-card">
-                <h3>Сохраненное</h3>
-                <p>Ваши приватные закладки, которые видите только вы.</p>
+                <h3>Сохраненные публикации</h3>
+                @if (_posts == null)
+                {
+                    <p>Сохраненных постов еще нет</p>
+                }
+                else
+                {
+                    @foreach (var post in _posts)
+                    {
+                        <Card postDto="post" User="@userToken" />
+                    }
+                }
             </div>
         }
         else if (activeTab == "drafts")
@@ -131,53 +170,50 @@ else
 
 @code {
     public List<ViewPostDto>? _posts;
-    public ProfileInfoDto _profileinfo {get; set;}
-    [CascadingParameter] private string _username {get; set;}
-    [CascadingParameter] private Guid userToken {get; set;} 
-    [Parameter] public Guid UserId {get; set;} 
+    public ProfileInfoDto _profileinfo { get; set; }
+    [CascadingParameter] private string _username { get; set; }
+    [CascadingParameter] private Guid userToken { get; set; }
+    [Parameter] public Guid UserId { get; set; }
     public EditProfile profileform;
     private SuccessAlert successAlert;
     private async Task TriggerAlert()
     {
         await successAlert.Show($"Профиль успешно обновлен!");
     }
-         private void OpenForm() 
-        { 
-            logger.LogInformation("вызван метод откытия формы");
-                        profileform.ShowForm();
+    private void OpenForm()
+    {
+        logger.LogInformation("вызван метод откытия формы");
+        profileform.ShowForm();
         
-        }
-            private async Task UpdateProfile(ProfileEditDto Profilecard )
-            {
-                try
-                {
-                        Profilecard.UserId = userToken;
+    }
+    private async Task UpdateProfile(ProfileEditDto Profilecard)
+    {
+        try
+        {
+            Profilecard.UserId = userToken;
                         
-                    @* logger.LogInformation($"Форма отправлена в бд: {Profilecard.Username}");
+            @* logger.LogInformation($"Форма отправлена в бд: {Profilecard.Username}");
                     logger.LogInformation($"Форма отправлена в бд: {Profilecard.Description}"); *@
-                await profileService.PatchUserInfo(Profilecard);
-                TriggerAlert();
-                }
-            
-            catch(Exception ex)
-            {
-                logger.LogError(ex, "Ошибка при обновлении профиля");
-            }
+            await profileService.PatchUserInfo(Profilecard);
+            TriggerAlert();
         }
+            
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Ошибка при обновлении профиля");
+        }
+    }
         
-@* private async Task GetMyPosts()
-{
+    private async Task GetPosts()
+    {
+        _posts = await profileService.GetUserActivity(activeTab, UserId);
+        StateHasChanged();
+    }
+    protected override async Task OnParametersSetAsync()
+    {
+        _profileinfo = await profileService.GetTargetProfile(UserId);
 
-    string result = userToken.ToString();
-    logger.LogInformation("Текущий пользователь:" + result);
-
-    _posts = await profileService.GetUserActivity(result, "posts", _username);
-} *@
-protected override async Task OnParametersSetAsync()
-{
-    _profileinfo = await profileService.GetTargetProfile(UserId);
-    _posts = await profileService.GetUserActivity( "posts", UserId);
-}
+    }
     protected override async Task OnInitializedAsync()
     {
         _profileinfo = await profileService.GetTargetProfile(UserId);
@@ -195,44 +231,46 @@ protected override async Task OnParametersSetAsync()
 }
 
 <style>
-.edit-button {
-    background: transparent;
-    margin-top: 20px;
-    color: #0d6efd;
-    border: 1px solid #0d6efd;
-    border-radius: 20px;
-    padding: 8px 16px;
-    cursor: pointer;
-    transition: .2s;
-}
+    .edit-button {
+        background: transparent;
+        margin-top: 20px;
+        color: #0d6efd;
+        border: 1px solid #0d6efd;
+        border-radius: 20px;
+        padding: 8px 16px;
+        cursor: pointer;
+        transition: .2s;
+    }
 
-.edit-button:hover {
-    background: #0d6efd;
-    color: white;
-}
+    .edit-button:hover {
+        background: #0d6efd;
+        color: white;
+    }
 
     .profile-page {
-        max-width: 935px; /* Стандартная максимальная ширина профиля в Meta */
+        max-width: 935px;
+        /* Стандартная максимальная ширина профиля в Meta */
         margin: 0 auto;
         padding: 20px 10px;
     }
 
     /* Стили шапки профиля */
-  .profile-header {
-    /* display: flex; */
-    align-items: center;
-    gap: 40px;
-    margin-bottom: 44px;
-    padding-bottom: 20px;
-    margin-top: 80px;
-}
+    .profile-header {
+        /* display: flex; */
+        align-items: center;
+        gap: 40px;
+        margin-bottom: 44px;
+        padding-bottom: 20px;
+        margin-top: 80px;
+    }
 
     /* Круглая заглушка для аватара */
     .profile-avatar {
         width: 150px;
         height: 150px;
         border-radius: 50%;
-        background-color: #1877f2; /* Фирменный синий Meta */
+        background-color: #1877f2;
+        /* Фирменный синий Meta */
         color: white;
         display: flex;
         align-items: center;
@@ -240,7 +278,7 @@ protected override async Task OnParametersSetAsync()
         font-size: 48px;
         font-weight: bold;
         flex-shrink: 0;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     }
 
     .profile-info {
@@ -251,7 +289,8 @@ protected override async Task OnParametersSetAsync()
 
     .profile-name {
         font-size: 28px;
-        font-weight: 300; /* Легкое начертание в стиле Meta */
+        font-weight: 300;
+        /* Легкое начертание в стиле Meta */
         margin: 0;
         color: #1c1e21;
     }
@@ -269,11 +308,12 @@ protected override async Task OnParametersSetAsync()
         display: flex;
         position: sticky;
 
-    top: 0;
+        top: 0;
 
-    z-index: 100;
+        z-index: 100;
         justify-content: center;
-        border-top: 1px solid #dbdbdb; /* Тонкая серая линия сверху, как в Instagram */
+        border-top: 1px solid #dbdbdb;
+        /* Тонкая серая линия сверху, как в Instagram */
         gap: 60px;
         /* margin-bottom: 20px; */
     }
@@ -286,11 +326,14 @@ protected override async Task OnParametersSetAsync()
         padding: 16px 0;
         font-size: 12px;
         font-weight: 600;
-        text-transform: uppercase; /* Капс для строгого стиля */
+        text-transform: uppercase;
+        /* Капс для строгого стиля */
         letter-spacing: 1px;
         color: #8e8e8e;
-        border-top: 1px solid transparent; /* Резервируем место под линию сверху кнопки */
-        margin-top: -1px; /* Накладываем на border-top родителя */
+        border-top: 1px solid transparent;
+        /* Резервируем место под линию сверху кнопки */
+        margin-top: -1px;
+        /* Накладываем на border-top родителя */
         transition: color 0.2s, border-color 0.2s;
     }
 
@@ -303,7 +346,7 @@ protected override async Task OnParametersSetAsync()
     /* В дизайне Meta/Instagram линия находится над текстом кнопки, прилегая к разделителю */
     .tab-btn.active {
         color: #1c1e21;
-        border-top: 1px solid #1c1e21; 
+        border-top: 1px solid #1c1e21;
     }
 
     /* Карточки контента внутри вкладок */
@@ -311,7 +354,7 @@ protected override async Task OnParametersSetAsync()
         padding-top: 10px;
         overflow-y: auto;
 
-    height: calc(100vh - 200px);
+        height: calc(100vh - 200px);
     }
 
     .meta-card {
@@ -319,7 +362,7 @@ protected override async Task OnParametersSetAsync()
         @* border: 1px solid #e4e6eb; *@
         border-radius: 8px;
         padding: 24px;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
     }
 
     .meta-card h3 {
@@ -339,15 +382,18 @@ protected override async Task OnParametersSetAsync()
             text-align: center;
             gap: 20px;
         }
+
         .profile-avatar {
             width: 90px;
             height: 90px;
             font-size: 32px;
         }
+
         .profile-tabs {
             gap: 20px;
             justify-content: space-between;
         }
+
         .tab-btn {
             font-size: 10px;
             padding: 12px 0;
