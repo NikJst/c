@@ -1,8 +1,13 @@
 @using System.Security.Claims
 @using Microsoft.AspNetCore.Components.Web
+@using Microsoft.AspNetCore.Components.Authorization;
+@using System.Security.Claims;
+@using Microsoft.AspNetCore.Components;
 @rendermode InteractiveServer
 @inject ILikeService likeService
 @inject IBookmarkService bookmarkService
+<SuccessAlert @ref="successAlert" Duration="4000" />
+
 <article class="card">
   <!-- <button class="close-btn"><img src="image/close.png" alt="" /></button> -->
   <div class="text-block">
@@ -75,8 +80,7 @@
 </article>
 @code
 {
-
-
+  @* [CascadingParameter] private Guid userToken { get; set; } *@
   [Parameter] public bool online { get; set; }
   [Parameter] public bool like { get; set; }
   [Parameter] public bool bookmark { get; set; }
@@ -87,7 +91,7 @@
   private async void ToggleMenu()
   {
     isVisible = !isVisible;
-        
+
     // Если меню открылось, даем Blazor время отрендерить его, а затем фокусируем
     if (isVisible)
     {
@@ -116,18 +120,32 @@
 
   private async Task ToggleLike()
   {
+    if (User == Guid.Empty)
+    {
+      Console.WriteLine("Войдите в аккаунт");
+      TriggerAlert();
+    }
     Console.WriteLine($"Id  карточки: {postDto.PostId}");
     like = !like;
     await likeService.TogglyLike(User, postDto.PostId);
     StateHasChanged();
-
   }
   private async Task ToggleBookmark()
   {
+    if (User == Guid.Empty)
+    {
+      Console.WriteLine("Войдите в аккаунт");
+      TriggerAlert();
+    }
     bookmark = !bookmark;
     await bookmarkService.SetBookmark(User, postDto.PostId);
     StateHasChanged();
 
+  }
+  private SuccessAlert successAlert;
+  private async Task TriggerAlert()
+  {
+    await successAlert.Show($"Войдите в аккаунт");
   }
 }
 <style>

@@ -91,6 +91,7 @@ public class ProfileService : IProfileService
             case "posts":
                 List<ViewPostDto> posts = await dbContext.Posts
                 .Where(p => p.UserId == targetuser.Id)
+                .OrderByDescending(p => p.CreatedAt)
                 .Select(p => new ViewPostDto
                 {
                     UserId = p.UserId,
@@ -107,6 +108,7 @@ public class ProfileService : IProfileService
                 List<ViewPostDto> likes = await dbContext.Posts
                 .Where(l => l.Likes
                 .Any(b => b.UserId == targetuser.Id))
+                .OrderByDescending(p => p.CreatedAt)
                 .Select(p => new ViewPostDto
                 {
                     UserId = p.UserId,
@@ -121,7 +123,7 @@ public class ProfileService : IProfileService
 
             case "bookmarks":
                 IQueryable<ViewPostDto> bookmarksQ = dbContext.Posts
-                    .Where(p => p.Bookmarks.Any(b => b.UserId == targetuser.Id))
+                    .Where(p => p.Bookmarks.Any(b => b.UserId == targetuser.Id)).OrderByDescending(p => p.CreatedAt)
                     .Select(p => new ViewPostDto
                     {
                         UserId = p.UserId,

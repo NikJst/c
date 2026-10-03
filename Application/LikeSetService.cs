@@ -10,7 +10,7 @@ public class LikeService : ILikeService
 {
     private readonly ILogger<LikeService> _logger;
     private readonly IDbContextFactory<ApplicationDbContext> dbContextFactory;
-    public LikeService(ILogger<LikeService> logger,     IDbContextFactory<ApplicationDbContext> dbContextFactory)
+    public LikeService(ILogger<LikeService> logger, IDbContextFactory<ApplicationDbContext> dbContextFactory)
     {
         _logger = logger;
         this.dbContextFactory = dbContextFactory;
@@ -20,41 +20,43 @@ public class LikeService : ILikeService
 
     public async Task<bool> TogglyLike(Guid userId, Guid postId)
     {
-        var _context = dbContextFactory.CreateDbContext();    
+        var _context = dbContextFactory.CreateDbContext();
         var like = await _context.Likes.FirstOrDefaultAsync(l => l.UserId == userId && l.PostId == postId);
-    if (like != null)
-    {
-        try 
+        if (like != null)
         {
-            _logger.LogWarning($"Лайк уже существует");
-            _context.Likes.Remove(like);
-            _logger.LogWarning("Удаляем");
-            await _context.SaveChangesAsync();// сохраняем изменения в базе данных
-            return true;
-            
-        }
-        catch
-                (Exception ex)
+            try
+            {
+                _logger.LogWarning($"Лайк уже существует");
+                _context.Likes.Remove(like);
+                _logger.LogWarning("Удаляем");
+                await _context.SaveChangesAsync();// сохраняем изменения в базе данных
+                return true;
+
+            }
+            catch
+                    (Exception ex)
             {
                 _logger.LogError(ex, "ПРОИЗОШЛ СБОЙ ПРИ ДЕМОТИРОВАНИИ Лайка");
             }
-    }
-    else{
-
-              try 
+        }
+        else
         {
+
+            try
+            {
                 var setlike = new Like(userId, postId);
                 await _context.Likes.AddAsync(setlike);
                 await _context.SaveChangesAsync();// сохраняем изменения в базе данных
                 _logger.LogWarning($"Пользователь {userId} создал new Like и добавил его к посту {postId}");
+            }
+            catch
+                    (Exception ex)
+            {
+                //войдие в аккаунт
+                _logger.LogError(ex, "ПРОИЗОШЛ СБОЙ ПРИ ПОСТАНВКЕ Лайка");
+            }
         }
-        catch
-                (Exception ex)
-                    {
-                        _logger.LogError(ex, "ПРОИЗОШЛ СБОЙ ПРИ ПОСТАНВКЕ Лайка");
-                    }
-}
-           return false;
+        return false;
     }
 
     public async Task<bool> IsLikedByUser(Guid userId, Guid postId)
