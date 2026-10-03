@@ -146,6 +146,7 @@ button img {
 }
 
 .buttons-bottom {
+  
   display: flex;
   justify-content: space-between; /* равномерно распределяем кнопки */
   margin-top: 1rem; /* отступ сверху от текста */

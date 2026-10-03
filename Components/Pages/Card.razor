@@ -1,4 +1,5 @@
 @using System.Security.Claims
+@using Microsoft.AspNetCore.Components.Web
 @rendermode InteractiveServer
 @inject ILikeService likeService
 @inject IBookmarkService bookmarkService
@@ -26,7 +27,6 @@
 
   <time datetime="2026-06-14T08:50">14 июня</time>
   <div class="buttons-bottom">
-    <button><img src="image/repostold.png" alt="" /></button>
     @* <button><img src="image/star.png" alt="" /></button> *@
     @if (bookmark)
     {
@@ -54,7 +54,24 @@
         <img src="image/newlike.png" />
       </button>
     }
+    
+    <div class="menu-wrapper">
+      <button class="options-btn" @onclick="ToggleMenu">
+        <img src="image/options.png" />
+      </button>
+      @if (isVisible)
+      {
+        <div class="dropdown-box" tabindex="0" @onfocusout="CloseMenu" @ref="menuRef">
+          <button @onclick="() => ActionClick(1)">Действие 1</button>
+          <button @onclick="() => ActionClick(2)">Действие 2</button>
+          <button @onclick="() => ActionClick(3)">Действие 3</button>
+          <button @onclick="() => ActionClick(4)">Действие 4</button>
+        </div>
+      }
+
+    </div>
   </div>
+
 </article>
 @code
 {
@@ -65,6 +82,38 @@
   [Parameter] public bool bookmark { get; set; }
   [Parameter] public Guid User { get; set; }
   [Parameter] public ViewPostDto postDto { get; set; }
+  private bool isVisible = false;
+  private ElementReference menuRef; // Ссылка на HTML-элемент меню
+  private async void ToggleMenu()
+  {
+    isVisible = !isVisible;
+        
+    // Если меню открылось, даем Blazor время отрендерить его, а затем фокусируем
+    if (isVisible)
+    {
+      await Task.Delay(10); // Минимальная задержка для завершения рендеринга
+      if (menuRef.Context != null)
+      {
+        await menuRef.FocusAsync(); // Программный фокус на меню
+      }
+    }
+
+  }
+  private void CloseMenu()
+  {
+    isVisible = false;
+  }
+
+  private void ActionClick(int actionId)
+  {
+    isVisible = false; // Закрываем меню после клика
+
+    // Выполняйте ваш код здесь в зависимости от нажатой кнопки
+    if (actionId == 1) { /* Код для кнопки 1 */ }
+    if (actionId == 2) { /* Код для кнопки 2 */ }
+    if (actionId == 3) { /* Код для кнопки 3 */ }
+  }
+
   private async Task ToggleLike()
   {
     Console.WriteLine($"Id  карточки: {postDto.PostId}");
@@ -82,6 +131,78 @@
   }
 }
 <style>
+  /* Контейнер всей конструкции */
+  .menu-wrapper {
+    position: relative;
+    /* Создает точку отсчета для всплывающего окна */
+    display: inline-block;
+    z-index: 5;
+    /* Позволяет кнопке и меню быть выше других обычных элементов */
+  }
+
+  /* Главная кнопка-триггер */
+  .main-btn {
+    padding: 8px 16px;
+    background-color: #f1f3f5;
+    color: #495057;
+    border: 1px solid #ced4da;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  /* Всплывающее серое окошко, которое НАВИСАЕТ сверху */
+  .dropdown-box {
+    position: absolute;
+    /* Вырывает меню из flex-потока, оно больше не раздвигает .buttons-bottom */
+    top: calc(100% + 6px);
+    /* Всплывает строго под кнопкой */
+    left: 0;
+    /* Выравнивание по левому краю кнопки */
+    
+    /* Если кнопка находится у правого края экрана, замените left: 0 на right: 0, 
+       чтобы меню не уходило за границы экрана */
+    /* right: 0; */
+
+    width: 160px;
+    /* Используйте точную ширину (width вместо min-width), чтобы flex его не растягивал */
+    background-color: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 12px;
+    /* Аккуратные скругления */
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    
+    z-index: 999;
+    /* Поднимает меню над всеми соседними элементами и фотографиями */
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    /* Эффект парения */
+  }
+
+  /* Кнопки внутри меню */
+  .dropdown-box button {
+    background: none;
+    border: none;
+    text-align: left;
+    padding: 8px 14px;
+    width: 100%;
+    cursor: pointer;
+    font-size: 14px;
+    color: #495057;
+    border-radius: 8px;
+    /* Скругления для пунктов при наведении */
+    transition: background-color 0.15s ease;
+  }
+
+  .dropdown-box button:hover {
+    background-color: #e9ecef;
+    color: #212529;
+  }
+
+
   /* Базовые стили ссылки-автора */
   .author-link {
     text-decoration: none;
