@@ -48,7 +48,7 @@
                 </button>
                 @if (isVisible)
                 {
-                    <div class="dropdown-box" tabindex="0" @onfocusout="CloseMenu" @ref="menuRef">
+                    <div class="side-menu-wrapper" tabindex="0" @onfocusout="CloseMenu" @ref="menuRef">
                         <button @onclick="() => ActionClick(1)">Действие 1</button>
                         <button @onclick="() => ActionClick(2)">Действие 2</button>
                         <button @onclick="() => ActionClick(3)">Выйти</button>
@@ -188,6 +188,30 @@
 }
 
 <style>
+    .side-menu-wrapper {
+        position: fixed;
+        top: 60px;
+        right: 20px;
+
+        width: 200px;
+        padding: 10px;
+
+        background: white;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+
+        z-index: 1000;
+
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .side-menu-wrapper button {
+        width: 100%;
+        padding: 10px;
+    }
+
     .header-button {
         position: fixed;
         right: 20px;
