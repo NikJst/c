@@ -185,44 +185,6 @@ footer {
   text-align: center;
 } */
 
-/* Стили для модального окна формы */
-.post-form-modal {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.5);
-  display: none;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
-}
-.post-form {
-  font-size: 25px;
-  max-width: 420px;
-  background-color: #e0ecfc78;
-  padding: 2rem;
-  /* color: #373673; */
-  /* border: 1px solid #5c00d336; */
-  margin-top: 100px;
-  border-radius: 56px;
-  width: 100%;
-  max-width: 350px;
-  position: relative;
-  position: fixed;
-  /* inset: 0; */
-  background: rgb(197 205 210);
-  backdrop-filter: blur(4px);
-}
-
-.post-form h3 {
-  margin-bottom: 1.5rem;
-  text-align: center;
-  font-size: 1.8rem;
-  color: #333;
-}
-
 .form-group {
   margin-bottom: 1.5rem;
 }
