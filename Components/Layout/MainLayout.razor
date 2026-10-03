@@ -19,10 +19,15 @@
         
         <div class="header-container">
             <!-- Логотип или название слева -->
-            <a href="/" class="meta-logo">Ideas!</a>
+            <a href="/" class="meta-logo" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+                font-weight: 400;
+                letter-spacing: -0.3px;
+                margin-left: 12px;">
+                Ideas!
+            </a>
             <AuthorizeView Roles="User">
                 <Authorized>
-                    <button @onclick="OpenForm" class="post-submit-btn"> <img src="image/createpost.png" /></button>
+                    <button @onclick="OpenForm" class="post-submit-btn"> <img src="image/ad.jpg" /></button>
                     <button class="profile-btn" @onclick="GoToProfile"> <img src="image/profile.png" />
                     </button>
                 </Authorized>
@@ -188,25 +193,6 @@
 }
 
 <style>
-    .side-menu-wrapper {
-        position: fixed;
-        top: 60px;
-        right: 20px;
-
-        width: 200px;
-        padding: 10px;
-
-        background: white;
-        border: 1px solid #ccc;
-        border-radius: 8px;
-
-        z-index: 1000;
-
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-    }
-
     .side-menu-wrapper button {
         width: 100%;
         padding: 10px;
