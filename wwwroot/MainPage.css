@@ -1,22 +1,23 @@
 /* Контейнер пагинации */
-.pagination-container {
+/* .pagination-container {
+  margin-top: 200px;
   display: flex;
   /* justify-content: center; */
-  align-items: center;
+  /* align-items: center;
   gap: 12px;
   margin: 20px 0;
-}
+} */ */
 
 /* Список с номерами страниц */
 /* Находим сам тег списка */
-.pagination-list {
+/* .pagination-list {
   display: flex; /* Включает режим гибкого контейнера */
   flex-direction: row; /* Выстраивает элементы в горизонтальную линию (это значение по умолчанию) */
   list-style: none; /* Убирает стандартные черные точки списка */
   padding: 0; /* Сбрасывает внутренние отступы браузера */
   margin: 0; /* Сбрасывает внешние отступы браузера */
   gap: 8px; /* Задает расстояние между кнопками */
-}
+} */
 
 /* Базовый стиль для всех кнопок */
 .page-btn {

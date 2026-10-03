@@ -1,16 +1,16 @@
-﻿    @using Microsoft.AspNetCore.Components.Authorization
-    @using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
-    @using Microsoft.AspNetCore.Components.Authorization
-    @inject OnlineUsers onlineUsers
-    @using MyBlazorServerApp.Components
-    @inherits LayoutComponentBase
-    @inject NavigationManager NavigationManager
-    @* @inject ProtectedSessionStorage ProtectedSessionStore *@
-    @inject AuthenticationStateProvider AuthStateProvider
-    @inject IPostService postService
-    @inject IJSRuntime JS
-    @inject ILogger<MainLayout> logger
-    @rendermode InteractiveServer 
+﻿@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
+@using Microsoft.AspNetCore.Components.Authorization
+@inject OnlineUsers onlineUsers
+@using MyBlazorServerApp.Components
+@inherits LayoutComponentBase
+@inject NavigationManager NavigationManager
+@* @inject ProtectedSessionStorage ProtectedSessionStore *@
+@inject AuthenticationStateProvider AuthStateProvider
+@inject IPostService postService
+@inject IJSRuntime JS
+@inject ILogger<MainLayout> logger
+@rendermode InteractiveServer
 
 <SuccessAlert @ref="successAlert" Duration="4000" />
 
@@ -22,43 +22,43 @@
             <a href="/" class="meta-logo">Ideas!</a>
             <AuthorizeView Roles="User">
                 <Authorized>
-            <button @onclick="OpenForm" class="post-submit-btn"> <img src="image/createpost.png" /></button>
+                    <button @onclick="OpenForm" class="post-submit-btn"> <img src="image/createpost.png" /></button>
                     <button class="profile-btn" @onclick="GoToProfile"> <img src="image/profile.png" />
                     </button>
                 </Authorized>
-  </AuthorizeView>
-  <AuthorizeView Roles="User">
-        <NotAuthorized>
-            <button class="register-btn" @onclick="GoToLogin">
-                Войти
-            </button>
-        </NotAuthorized>
-</AuthorizeView>
+            </AuthorizeView>
+            <AuthorizeView Roles="User">
+                <NotAuthorized>
+                    <button class="register-btn" @onclick="GoToLogin">
+                        Войти
+                    </button>
+                </NotAuthorized>
+            </AuthorizeView>
 
- <AuthorizeView Roles="User">
-        <Authorized>
-                <button class="logout-btn" @onclick="Logout">
-                Выйти
-            </button>
-        </Authorized>
-                </AuthorizeView>
+            <AuthorizeView Roles="User">
+                <Authorized>
+                    <button class="logout-btn" @onclick="Logout">
+                        Выйти
+                    </button>
+                </Authorized>
+            </AuthorizeView>
         </div>
     </header>
     <!-- Основной контент ваших двух страниц -->
     <main class="meta-main">
         <div class="content-container">
             <CardForm @ref="_modalRef" OnCardCreated="HandleDataFromForm" />
-        @* <CascadingValue Value="Context"> *@
-        <CascadingValue Value="_modalRef">
-            <CascadingValue Value="userToken">
-                <CascadingValue Value="_username">
-                    <CascadingValue Value="Mylikes">
-                        @Body
+            @* <CascadingValue Value="Context"> *@
+            <CascadingValue Value="_modalRef">
+                <CascadingValue Value="userToken">
+                    <CascadingValue Value="_username">
+                        <CascadingValue Value="Mylikes">
+                            @Body
+                        </CascadingValue>
                     </CascadingValue>
                 </CascadingValue>
             </CascadingValue>
-        </CascadingValue>
-        @* </CascadingValue> *@
+            @* </CascadingValue> *@
         </div>
     </main>
 </div>
@@ -68,17 +68,17 @@
     {
         logger.LogInformation("OnAfterRenderAsync вызван");
 
-       }
+    }
     private SuccessAlert successAlert;
     private async Task TriggerAlert()
     {
         await successAlert.Show($"ВЫ ВЫШЛИ ИЗ СИСТЕМЫ");
     }
 
-        private CardForm _modalRef = null!;
+    private CardForm _modalRef = null!;
     private Guid userToken;
     private string _username;
-        private List<Guid>? Mylikes;
+    private List<Guid>? Mylikes;
 
     [CascadingParameter]
     private Task<AuthenticationState> AuthStateTask { get; set; } = null!;
@@ -90,36 +90,37 @@
 
         if (user.Identity is { IsAuthenticated: true })
         {
-            // 2. Ищем клейм с ID 
+            // 2. Ищем клейм с ID
             var userIdString = user.FindFirst(c => c.Type == System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
             var username = user.FindFirst(c => c.Type == System.Security.Claims.ClaimTypes.Name)?.Value;
             Logger.LogInformation($"username из claims: {username} <--");
             if (!string.IsNullOrEmpty(userIdString))
             {
-                try{
+                try
+                {
 
-                // 3. Парсим в Guid и сохраняем в переменную компонента
-                userToken = Guid.Parse(userIdString);
-                logger.LogWarning($"{userToken.ToString()}");
+                    // 3. Парсим в Guid и сохраняем в переменную компонента
+                    userToken = Guid.Parse(userIdString);
+                    logger.LogWarning($"{userToken.ToString()}");
                 }
                 catch
                 {
                     logger.LogError("Error occurred while parsing user ID.");
                 }
             }
-             if (!string.IsNullOrEmpty(username))
+            if (!string.IsNullOrEmpty(username))
             {
                 _username = username;
-            Logger.LogInformation($"username передался с claims: {username}");
-            } 
-            else {Logger.LogWarning($"username НЕ передался с claims");}
+                Logger.LogInformation($"username передался с claims: {username}");
+            }
+            else { Logger.LogWarning($"username НЕ передался с claims"); }
         }
     }
-        private void OpenForm() 
-        {
+    private void OpenForm()
+    {
         _modalRef.ShowForm();
         @* createBottonState = false; *@
-        }
+    }
 
     private void HandleDataFromForm(ViewPostDto send)
     {
@@ -137,68 +138,75 @@
     }
 
 
-private void GoToProfile() => NavigationManager.NavigateTo($"profile/{userToken}");
-private void GoToLogin() => NavigationManager.NavigateTo("login");
+    private void GoToProfile() => NavigationManager.NavigateTo($"profile/{userToken}");
+    private void GoToLogin() => NavigationManager.NavigateTo("login");
 }
 
 <style>
-    .content-container{
-        margin-top: 200px;
+    .meta-logo {
+        font-size: 55px;
+        color: #282828;
+        text-decoration: none;
     }
-.meta-logo {
-    font-size: 55px;
-    color: #282828;
-  text-decoration: none;
-}
-.profile-btn {
-    border: none;
-    outline: none;
-    background: none;
-    padding: 0;
-}
-.register-btn {
-    background-color: #8b8b8b;
-    color: #00cc31;
-    border: none;
-    /* font-weight: bold; */
-    padding: 12px 14px;
-    border-radius: 28px;
-    cursor: pointer;
-    font-size: 19.2px;
-}
-.logout-btn {
-    background: transparent;
-    /* color: #0d6efd; */
-    border: 2px solid #0d6efd;
-    border-radius: 6px;
-    padding: 8px 16px;
-    cursor: pointer;
-    transition: .2s;
-    /* background-color: #3e3e3e; */
-    /* color: #960012; */
-    /* border: none; */
-    /* font-weight: bold; */
-    padding: 12px 14px;
-    border-radius: 28px;
-    cursor: pointer;
-    font-size: 19.2px;
-}
-.logout-btn:hover {
-    background: #0d6efd;
-    color: white; 
-}
-.meta-header {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 76px;
-    background-color: #c6c9cb;
-    box-shadow: inset 0 1px 17px 20px rgb(255 255 255 / 0%);
-    z-index: 1000;
-    display: flex;
-    align-items: center;
-    background: rgb(191 196 199 / 50%);
-    backdrop-filter: blur(4px);
-}
+
+    .profile-btn {
+        border: none;
+        outline: none;
+        background: none;
+        padding: 0;
+    }
+
+    .register-btn {
+        background-color: #8b8b8b;
+        color: #00cc31;
+        border: none;
+        /* font-weight: bold; */
+        padding: 12px 14px;
+        border-radius: 28px;
+        cursor: pointer;
+        font-size: 19.2px;
+    }
+
+    .content-container {
+        background-color: #e6e8ec;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        /* height: 50%; */
+        border: 2px solid #0d6efd;
+        border-radius: 6px;
+        padding: 8px 16px;
+        cursor: pointer;
+        transition: .2s;
+        /* background-color: #3e3e3e; */
+        /* color: #960012; */
+        /* border: none; */
+        /* font-weight: bold; */
+        /* margin-top: 100px; */
+        /* padding: 12px 14px; */
+        /* border-radius: 28px; */
+        cursor: pointer;
+        font-size: 19.2px;
+    }
+
+    .logout-btn:hover {
+        background: #0d6efd;
+        color: white;
+    }
+
+    .meta-header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 76px;
+        background-color: #c6c9cb;
+        box-shadow: inset 0 1px 17px 20px rgb(255 255 255 / 0%);
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        background: rgb(191 196 199 / 50%);
+        backdrop-filter: blur(4px);
+    }
 </style>

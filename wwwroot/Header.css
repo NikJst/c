@@ -10,13 +10,7 @@
 /* Шапка жестко зафиксирована наверху */
 
 /* Центрирование элементов */
-.content-container {
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  background-color: #f1f1f1;
-  padding: 0 16px;
-}
+
 
 .header-container {
   display: flex;
@@ -32,7 +26,4 @@
   padding-bottom: 24px; /* Чтобы контент не прилипал к низу экрана */
 }
 
-.content-container {
-  margin-top: 100px;
-  display: block;
-}
+

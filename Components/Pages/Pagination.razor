@@ -1,21 +1,19 @@
-@rendermode InteractiveServer 
+@rendermode InteractiveServer
 <nav class="pagination-container" aria-label="Навигация по страницам">
-        <button class="page-btn" 
-                disabled="@(PageNumber == 1)" 
-                @onclick="GoToPreviousPage">
-            Назад
-        </button>
-        <button class="page-btn" @onclick="GoToNextPage">
-            Вперед
-        </button>
+    <button class="page-btn" disabled="@(PageNumber == 1)" @onclick="GoToPreviousPage">
+        Назад
+    </button>
+    <button class="page-btn" @onclick="GoToNextPage">
+        Вперед
+    </button>
       
 </nav>
 @code
 {
-        [Parameter] public int PageNumber {get; set;}
-        [Parameter] public EventCallback OnNextPageClick { get; set; }
-        [Parameter] public EventCallback GotoPreviousPage { get; set; }
-        @* [Parameter] public EventCallback GotoPage { get; set; } *@
+    [Parameter] public int PageNumber { get; set; }
+    [Parameter] public EventCallback OnNextPageClick { get; set; }
+    [Parameter] public EventCallback GotoPreviousPage { get; set; }
+    @* [Parameter] public EventCallback GotoPage { get; set; } *@
     public async Task GoToNextPage()
     {
         Logger.LogWarning("Кнопка страницы нажата");
@@ -25,5 +23,4 @@
     {
         await GotoPreviousPage.InvokeAsync();
     }
-
 }

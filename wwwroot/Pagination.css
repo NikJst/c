@@ -1,0 +1,50 @@
+.pagination-container {
+    display: flex;
+    margin-top: 70px;
+    align-items: center;
+    gap: 8px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    user-select: none;
+}
+
+.page-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 6px;
+    border: none;
+    border-radius: 50%;
+    background-color: transparent;
+    color: #050505;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.page-btn:hover:not(:disabled):not(.active) {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+.page-btn.active {
+    background-color: #e7f3ff;
+    color: #1877f2;
+}
+
+.page-btn.arrow {
+    font-size: 18px;
+    font-weight: normal;
+}
+
+.page-btn:disabled {
+    color: #bcc0c4;
+    cursor: not-allowed;
+}
+
+.dots {
+    color: #65676b;
+    padding: 0 4px;
+    font-size: 14px;
+}

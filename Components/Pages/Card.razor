@@ -11,22 +11,19 @@
     </p>
   </div>
 
-  <a href="/profile/@postDto.UserId" class="author-link">
-          
+  <a href="/profile/@postDto.UserId" class="author-link @(online ? "online" : "")">
     <div class="author-info">
-                
-      <button class="author-button @(online ? "online" : "")">
-        @postDto.Username
-      </button>
-      @* <span class="author-name">@postDto.Username ОФФЛАЙН</span> *@
-                
-      <!-- Тег time обновляется из переменной -->
-      <time datetime="@postDto.CreatedAt.ToString("yyyy-MM-ddTHH:mm")" class="post-date">
-        @* @GetRelativeTime(postDto.CreatedAt) *@
-      </time>
+      <span class="author-name">@postDto.Username</span>
     </div>
-        
   </a>
+
+  @* <span class="author-name">@postDto.Username ОФФЛАЙН</span> *@
+                
+  <!-- Тег time обновляется из переменной -->
+  <time datetime="@postDto.CreatedAt.ToString("yyyy-MM-ddTHH:mm")" class="post-date">
+    @* @GetRelativeTime(postDto.CreatedAt) *@
+  </time>
+
   <time datetime="2026-06-14T08:50">14 июня</time>
   <div class="buttons-bottom">
     <button><img src="image/repostold.png" alt="" /></button>
@@ -85,30 +82,54 @@
   }
 }
 <style>
-  .author-button.online {
-    color: #11ab03;
-    background: #b3e8bc84;
-    border: 2px solid #10b98100;
-    border-radius: 8px;
-    @* width: 100%; *@
-font-weight: 400;
-    /* обычный текст */
-
-    font-weight: 500;
-    /* чуть плотнее */
-
-    font-weight: 600;
-    /* полужирный */
-@* font-weight: 700; /* жирный */ *@
-
-
-  text-align: left;
-    /* Многослойная тень дает мягкое свечение без эффекта грязи на белом */
-   @* box-shadow: 
-    0 0 4px rgba(15, 255, 175, 0.2),
-    0 0 12px rgba(192, 221, 211, 0.276);
-  transition: all 0.25s ease-in-out; *@
+  /* Базовые стили ссылки-автора */
+  .author-link {
+    text-decoration: none;
+    /* Убираем подчеркивание ссылки */
+    color: #333333;
+    /* Задайте ваш стандартный цвет текста (например, темно-серый) */
+    display: inline-block;
+    transition: color 0.2s ease;
   }
+
+  /* Эффект при наведении на всю ссылку */
+  .author-link:hover {
+    color: #0078d4;
+    /* Цвет при наведении */
+    text-decoration: underline;
+    /* По желанию, можно оставить подчеркивание только при hover */
+  }
+
+  /* Стили для контейнера информации (если внутри будет еще аватарка или дата) */
+  .author-info {
+    display: flex;
+    align-items: center;
+  }
+
+  /* Шрифт автора */
+  .author-name {
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  /* Стили для статуса ONLINE (зеленый цвет текста или точка) */
+  .author-link.online .author-name {
+    color: #2ed573;
+    /* Пример зеленого цвета для онлайн-пользователей */
+  }
+
+  /* Опционально: если вы хотите оставить зеленую точку-индикатор вместо изменения цвета текста */
+
+  @* .author-link.online .author-name::after {
+    Это стили для точки
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background-color: #2ed573;
+    border-radius: 50%;
+    margin-left: 6px;
+  } *@
 
   /* Базовый стиль кнопки (когда лайка нет) */
   .like-btn {
