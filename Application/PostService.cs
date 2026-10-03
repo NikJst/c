@@ -18,7 +18,7 @@ public class PostService : IPostService
     }
     public async Task CreatePostAsync(string text, Guid userId)
     {
-_logger.LogWarning("Зашли в метод создания поста");
+        _logger.LogWarning("Зашли в метод создания поста");
         System.Console.WriteLine($"UserID: {userId}");
         var post = new Post(text, userId, true);
         using var dbcontext = await dbContextFactory.CreateDbContextAsync();
@@ -48,21 +48,17 @@ _logger.LogWarning("Зашли в метод создания поста");
                 .Skip((PageNumber - 1) * PageSize)
                 .Take(PageSize);
 
-         var post = await query.ToListAsync();
-                // var TotalCount = await dbcontext.Posts.CountAsync();
-                // System.Console.WriteLine("количество постов" + post.Count);
-                return post;
+        var post = await query.ToListAsync();
+        // var TotalCount = await dbcontext.Posts.CountAsync();
+        // System.Console.WriteLine("количество постов" + post.Count);
+        return post;
     }
     public async Task DeletePost(Guid postId, Guid meId)
     {
-        using var dbcontext = await dbContextFactory.CreateDbContextAsync();
+        using var dbcontext = dbContextFactory.CreateDbContext();
         var post = dbcontext.Posts.FirstOrDefault(p => p.Id == postId && p.UserId == meId);
-        if (post == null)
-        {
-            throw new Exception("Post not found");
-        }
         dbcontext.Remove(post);
-        dbcontext.SaveChanges();
+        await dbcontext.SaveChangesAsync();
     }
 
     public async Task<ViewPostDto> EditPost(Guid postId, Guid userId, ViewPostDto editPost)

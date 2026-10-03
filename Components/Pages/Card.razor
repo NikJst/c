@@ -6,6 +6,7 @@
 @rendermode InteractiveServer
 @inject ILikeService likeService
 @inject IBookmarkService bookmarkService
+@inject IPostService postService
 <SuccessAlert @ref="successAlert" Duration="4000" />
 
 <article class="card">
@@ -80,6 +81,7 @@
 </article>
 @code
 {
+  [Parameter] public EventCallback<Guid> oneCardDelete { get; set; }
   @* [CascadingParameter] private Guid userToken { get; set; } *@
   [Parameter] public bool online { get; set; }
   [Parameter] public bool like { get; set; }
@@ -114,10 +116,14 @@
 
     // Выполняйте ваш код здесь в зависимости от нажатой кнопки
     if (actionId == 1) { /* Код для кнопки 1 */ }
-    if (actionId == 2) { /* Код для кнопки 2 */ }
+    if (actionId == 2) { DeletePost(); }
     if (actionId == 3) { /* Код для кнопки 3 */ }
   }
-
+  private async Task DeletePost()
+  {
+    await postService.DeletePost(postDto.PostId, User);
+    await oneCardDelete.InvokeAsync(postDto.PostId);
+  }
   private async Task ToggleLike()
   {
     if (User == Guid.Empty)

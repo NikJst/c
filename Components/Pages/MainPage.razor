@@ -1,9 +1,11 @@
 @page "/"
 @rendermode InteractiveServer
-@using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
-@using Microsoft.AspNetCore.Components.Authorization
-@using System.Security.Claims
 @using System.ComponentModel.DataAnnotations;
+@using System.Reflection.Metadata
+@using System.Security.Claims
+@using System.Xml.Serialization
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
 @inject OnlineUsers onlineUsers
 @inject IPostState postState
 @inject IActionService actionService
@@ -23,12 +25,14 @@ else
     @foreach (var post in _posts)
     {
         <Card postDto="post" User="@userToken" like="@actionsDto.MyLikes.Contains(post.PostId)"
-              bookmark="@actionsDto.MyBookmarks.Contains(post.PostId)" online="@Online.Contains(post.UserId)" />
+              bookmark="@actionsDto.MyBookmarks.Contains(post.PostId)" online="@Online.Contains(post.UserId)"
+              OneCardDelete="HandleCardDelete" />
     }
 
     <Pagination OnNextPageClick="GoToNextPage" GotoPreviousPage="GoToPreviousPage" PageNumber="@_currentPage" />
 }
 @code {
+
     private ActionsDto actionsDto;
     [CascadingParameter] private CardForm _modalRef { get; set; }
     [CascadingParameter] private Guid userToken { get; set; }
@@ -37,6 +41,14 @@ else
     public List<ViewPostDto>? _posts;
     public int PagesCount = 5;
     private HashSet<Guid>? Online { get; set; }
+    private void HandleCardDelete(Guid postId)
+    {
+        Console.WriteLine("Update" + postId.ToString());
+        var delete = _posts.FirstOrDefault(x => x.PostId == postId);
+        _posts.Remove(delete);
+        StateHasChanged();
+        //Алерт
+    }
     protected override async Task OnInitializedAsync()
     {
         postState.PostCreated += AddPost;
