@@ -42,6 +42,20 @@
                     </button>
                 </Authorized>
             </AuthorizeView>
+            <div class="header-button">
+                <button class="options-btn" @onclick="ToggleMenu">
+                    <img src="image/options.png" />
+                </button>
+                @if (isVisible)
+                {
+                    <div class="dropdown-box" tabindex="0" @onfocusout="CloseMenu" @ref="menuRef">
+                        <button @onclick="() => ActionClick(1)">Действие 1</button>
+                        <button @onclick="() => ActionClick(2)">Действие 2</button>
+                        <button @onclick="() => ActionClick(3)">Выйти</button>
+                    </div>
+                }
+
+            </div>
         </div>
     </header>
     <!-- Основной контент ваших двух страниц -->
@@ -64,6 +78,38 @@
 </div>
 @code
 {
+    private bool isVisible = false;
+    private ElementReference menuRef; // Ссылка на HTML-элемент меню
+    private async void ToggleMenu()
+    {
+        isVisible = !isVisible;
+
+        // Если меню открылось, даем Blazor время отрендерить его, а затем фокусируем
+        if (isVisible)
+        {
+            await Task.Delay(10); // Минимальная задержка для завершения рендеринга
+            if (menuRef.Context != null)
+            {
+                await menuRef.FocusAsync(); // Программный фокус на меню
+            }
+        }
+
+    }
+    private void CloseMenu()
+    {
+        isVisible = false;
+    }
+
+    private void ActionClick(int actionId)
+    {
+        isVisible = false; // Закрываем меню после клика
+
+        // Выполняйте ваш код здесь в зависимости от нажатой кнопки
+        if (actionId == 1) { /* Код для кнопки 1 */ }
+        if (actionId == 2) { /* Код для кнопки 2 */ }
+        if (actionId == 3) { Logout(); }
+    }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         logger.LogInformation("OnAfterRenderAsync вызван");
@@ -143,6 +189,18 @@
 }
 
 <style>
+    .header-button {
+        position: fixed;
+        right: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+
+        padding: 8px 16px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
     .meta-logo {
         font-size: 55px;
         color: #282828;
