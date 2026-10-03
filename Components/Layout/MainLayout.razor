@@ -126,8 +126,7 @@
     private string _username;
     private List<Guid>? Mylikes;
 
-    [CascadingParameter]
-    private Task<AuthenticationState> AuthStateTask { get; set; } = null!;
+    [CascadingParameter] private Task<AuthenticationState> AuthStateTask { get; set; } = null!;
 
     protected override async Task OnInitializedAsync()
     {

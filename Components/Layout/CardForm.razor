@@ -17,10 +17,10 @@
     </div> *@
 
             
-                <div class="mb-3">
+                <div class="mb-3" style="white-space: pre-line;">
                     <label class="post-Form"></label>
                     <!-- Заменили form-control на invisible-textarea (уголок пропадет тут) -->
-                    <InputTextArea @bind-Value="sendcard.Text" class="invisible-textarea"
+                    <InputTextArea autofocus @bind-Value="sendcard.Text" class="invisible-textarea"
                                    placeholder="О чем хотите написать?" />
                 </div>
                 <div class="modal-actions">
@@ -38,7 +38,7 @@
     // 1. Принимаем текущее состояние формы
     public bool isVisible { get; set; } = false;
     @* [Parameter] public EventCallback<bool> IsVisibleChanged { get; set; } //@bind под капотом создает еще ивент на обратную связь но с суффиксом Changed *@
-    public void ShowForm()
+    public async Task ShowForm()
     {
         isVisible = !isVisible;
         StateHasChanged();
