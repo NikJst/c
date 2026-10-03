@@ -15,7 +15,7 @@ public class Bookmark
     [Key]
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public Guid Id { get; private set; } = Guid.NewGuid();
-    public Guid? UserId { get; private set; }
+    public Guid? UserId { get; private set; } // исправить??
     public Guid? PostId { get; private set; }
 
     public User? User { get; set; }  // навигация к User

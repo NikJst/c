@@ -3,6 +3,7 @@
 @using System.Security.Claims;
 @using Microsoft.AspNetCore.Components;
 @inject IPostService postService
+@inject IActionService actionService
 @inject ILogger<MainLayout> logger
 @inject IProfileService profileService
 @rendermode InteractiveServer
@@ -116,7 +117,8 @@ else
                 {
                     @foreach (var post in _posts)
                     {
-                        <Card postDto="post" User="@userToken" />
+                        <Card postDto="post" User="@userToken" like="@actionsDto.MyLikes.Contains(post.PostId)"
+                              bookmark="@actionsDto.MyBookmarks.Contains(post.PostId)" />
                     }
                 }
             </div>
@@ -135,7 +137,8 @@ else
                 {
                     @foreach (var post in _posts)
                     {
-                        <Card postDto="post" User="@userToken" />
+                        <Card postDto="post" User="@userToken" like="@actionsDto.MyLikes.Contains(post.PostId)"
+                              bookmark="@actionsDto.MyBookmarks.Contains(post.PostId)" />
                     }
                 }
             </div>
@@ -153,7 +156,8 @@ else
                 {
                     @foreach (var post in _posts)
                     {
-                        <Card postDto="post" User="@userToken" />
+                        <Card postDto="post" User="@userToken" like="@actionsDto.MyLikes.Contains(post.PostId)"
+                              bookmark="@actionsDto.MyBookmarks.Contains(post.PostId)" />
                     }
                 }
             </div>
@@ -169,6 +173,7 @@ else
 </div>
 
 @code {
+    private ActionsDto actionsDto;
     public List<ViewPostDto>? _posts;
     public ProfileInfoDto _profileinfo { get; set; }
     [CascadingParameter] private string _username { get; set; }
@@ -207,6 +212,8 @@ else
     private async Task GetPosts()
     {
         _posts = await profileService.GetUserActivity(activeTab, UserId);
+        var ids = _posts.Select(p => p.PostId).ToList();
+        actionsDto = await actionService.GetMyAction(ids, userToken);
         StateHasChanged();
     }
     protected override async Task OnParametersSetAsync()

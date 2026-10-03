@@ -13,7 +13,7 @@
 
 <PageTitle>Posts</PageTitle>
 
-@if (_posts == null || Mylikes == null || Online == null)
+@if (_posts == null)
 {
     <p>Загрузка...</p>
 }
@@ -22,17 +22,16 @@ else
     @* <Pagination OnNextPageClick="GoToNextPage" GotoPreviousPage="GoToPreviousPage" PageNumber="@_currentPage" /> *@
     @foreach (var post in _posts)
     {
-        <Card postDto="post" User="@userToken" like="@Mylikes.Contains(post.PostId)" online="@Online.Contains(post.UserId)" />
+        <Card postDto="post" User="@userToken" like="@actionsDto.MyLikes.Contains(post.PostId)"
+              bookmark="@actionsDto.MyBookmarks.Contains(post.PostId)" online="@Online.Contains(post.UserId)" />
     }
 
     <Pagination OnNextPageClick="GoToNextPage" GotoPreviousPage="GoToPreviousPage" PageNumber="@_currentPage" />
 }
 @code {
-    private HashSet<Guid>? Mylikes { get; set; }
-    [CascadingParameter]
-    private CardForm _modalRef { get; set; }
-    [CascadingParameter]
-    private Guid userToken { get; set; }
+    private ActionsDto actionsDto;
+    [CascadingParameter] private CardForm _modalRef { get; set; }
+    [CascadingParameter] private Guid userToken { get; set; }
     public int PageNumber = 1;
     private int _currentPage = 1;
     public List<ViewPostDto>? _posts;
@@ -61,7 +60,8 @@ else
         var ids = _posts.Select(p => p.PostId).ToList();
         try
         {
-            Mylikes = await actionService.GetMyAction(ids, userToken);
+            actionsDto = await actionService.GetMyAction(ids, userToken);
+
             Online = await onlineUsers.GetValue();
         }
         catch (Exception ex)
