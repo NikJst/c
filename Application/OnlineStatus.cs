@@ -5,21 +5,21 @@ using Microsoft.AspNetCore.SignalR;
 public class OnlineCircuitHandler : CircuitHandler
 {
     private readonly ILogger<OnlineCircuitHandler> logger;
-public AuthenticationStateProvider authenticationStateProvider;
-public OnlineUsers onlineUsers;
-    public OnlineCircuitHandler(ILogger<OnlineCircuitHandler> logger,OnlineUsers onlineUsers, AuthenticationStateProvider authenticationStateProvider)
+    public AuthenticationStateProvider authenticationStateProvider;
+    public OnlineUsers onlineUsers;
+    public OnlineCircuitHandler(ILogger<OnlineCircuitHandler> logger, OnlineUsers onlineUsers, AuthenticationStateProvider authenticationStateProvider)
     {
         this.logger = logger;
         this.onlineUsers = onlineUsers;
         this.authenticationStateProvider = authenticationStateProvider;
-        
+
     }
 
     public override async Task OnConnectionUpAsync(Circuit circuit, CancellationToken cancellationToken)
     {
         // твоя логика
         logger.LogInformation("Circuit connected!");
-        
+
         var authState = await authenticationStateProvider.GetAuthenticationStateAsync();
         var user = authState.User;
 
@@ -30,27 +30,27 @@ public OnlineUsers onlineUsers;
             {
                 try
                 {
-                      await onlineUsers.Add(circuit.Id, userIdString);
+                    await onlineUsers.Add(circuit.Id, userIdString);
                 }
                 catch
                 {
                     logger.LogError("Error occurred while parsing user ID.");
                 }
-            } 
-           ///////
+            }
+            ///////
             foreach (var claim in user.Claims)
             {
-                Console.WriteLine("Получили claims в CIRCUIT");
-                Console.WriteLine($"{claim.Type}: {claim.Value}");
+                // Console.WriteLine("Получили claims в CIRCUIT");
+                // Console.WriteLine($"{claim.Type}: {claim.Value}");
             }
         }
     }
-   public override Task OnConnectionDownAsync(
-    Circuit circuit,
-    CancellationToken cancellationToken)
-        {
-            // логика
-            onlineUsers.Remove(circuit.Id);
-            return Task.CompletedTask;
-        }
+    public override Task OnConnectionDownAsync(
+     Circuit circuit,
+     CancellationToken cancellationToken)
+    {
+        // логика
+        onlineUsers.Remove(circuit.Id);
+        return Task.CompletedTask;
+    }
 }

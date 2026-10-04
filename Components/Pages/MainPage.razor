@@ -24,9 +24,9 @@ else
     @* <Pagination OnNextPageClick="GoToNextPage" GotoPreviousPage="GoToPreviousPage" PageNumber="@_currentPage" /> *@
     @foreach (var post in _posts)
     {
-        <Card postDto="post" User="@userToken" like="@actionsDto.MyLikes.Contains(post.PostId)"
-              bookmark="@actionsDto.MyBookmarks.Contains(post.PostId)" online="@Online.Contains(post.UserId)"
-              OneCardDelete="HandleCardDelete" />
+        <Card postDto="post" User="@userToken" PostId="@post.PostId" UserAuthor="@post.UserId"
+              like="@actionsDto.MyLikes.Contains(post.PostId)" bookmark="@actionsDto.MyBookmarks.Contains(post.PostId)"
+              online="@Online.Contains(post.UserId)" OneCardDelete="HandleCardDelete" />
     }
 
     <Pagination OnNextPageClick="GoToNextPage" GotoPreviousPage="GoToPreviousPage" PageNumber="@_currentPage" />
@@ -56,9 +56,10 @@ else
     }
     private void AddPost(ViewPostDto post)
     {
-        _posts.Insert(0, post);
-        _modalRef.ShowForm();
-        InvokeAsync(StateHasChanged);
+        Console.WriteLine("Добавили пост в MainPage" + post.PostId.ToString());
+        _posts?.Insert(0, post);
+        _modalRef?.ShowForm();
+        StateHasChanged();
     }
 
     public void Dispose()
@@ -68,7 +69,7 @@ else
     private async Task FetchDataAsync()
     {
         _posts = null;
-        _posts = await postService.GetAllPosts(PageNumber, 5);
+        _posts = await postService.GetAllPosts(PageNumber, 5, userToken);
         var ids = _posts.Select(p => p.PostId).ToList();
         try
         {

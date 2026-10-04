@@ -1,10 +1,14 @@
 
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Components;
 
 public class ViewPostDto
 {
+    public MarkupString markupString { get; set; }
     public Guid PostId { get; set; }
     public Guid UserId { get; set; }
+    public MarkupString? MarkupText { get; set; } = null;
     [Required]
     public string? Text { get; set; } = null;
     public string? Title { get; set; }

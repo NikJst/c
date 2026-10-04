@@ -6,32 +6,32 @@
 @rendermode InteractiveServer
 @inject ILikeService likeService
 @inject IBookmarkService bookmarkService
+@inject IHighlightService highlightService
+@inject IJSRuntime JS
 @inject IPostService postService
 <SuccessAlert @ref="successAlert" Duration="4000" />
 
 <article class="card">
-  <!-- <button class="close-btn"><img src="image/close.png" alt="" /></button> -->
   <div class="text-block">
-    @* <h2>@postDto.Title</h2> *@
-    <p style="white-space: pre-line;">
-      @postDto.Text
+  </div>
+  <!-- <button class="close-btn"><img src="image/close.png" alt="" /></button> -->
+  <div class="text-block" data-post-id="@PostId.ToString()" data-post-userId="@UserAuthor.ToString()">
+    <p style="white-space: pre-line; color: #535353;">
+      @postDto.MarkupText
+      @* <mark style='background-color: yellow;' color: #555555;'>выделенный текст</mark> *@
     </p>
   </div>
+
 
   <a href="/profile/@postDto.UserId" class="author-link @(online ? "online" : "")">
     <div class="author-info">
       <span class="author-name">@postDto.Username</span>
     </div>
   </a>
-
-  @* <span class="author-name">@postDto.Username ОФФЛАЙН</span> *@
-                
-  <!-- Тег time обновляется из переменной -->
+  <!-- дублируем информацию для компьютерного видения поисков роботов в стандарте и уже для человека -->
   <time datetime="@postDto.CreatedAt.ToString("yyyy-MM-ddTHH:mm")" class="post-date">
-    @* @GetRelativeTime(postDto.CreatedAt) *@
+    @postDto.CreatedAt.ToString("dd.MM.yyyy") <!-- Вот этот текст увидит пользователь -->
   </time>
-
-  <time datetime="2026-06-14T08:50">14 июня</time>
   <div class="buttons-bottom">
     @* <button><img src="image/star.png" alt="" /></button> *@
     @if (bookmark)
@@ -52,31 +52,34 @@
     {
       <button class="like-btn" @onclick="ToggleLike">
         <img src="image/newlike+.png" />
+        <span class="counter">@postDto.LikesCount</span>
       </button>
     }
     @if (!like)
     {
       <button class="like-btn" @onclick="ToggleLike">
         <img src="image/newlike.png" />
+        <span class="counter">@postDto.LikesCount</span>
       </button>
     }
     
-    <div class="menu-wrapper">
-      <button class="options-btn" @onclick="ToggleMenu">
-        <img src="image/options.png" />
-      </button>
-      @if (isVisible)
-      {
-        <div class="dropdown-box" tabindex="0" @onfocusout="CloseMenu" @ref="menuRef">
-          <button @onclick="() => ActionClick(1)">Изменить</button>
-          <button @onclick="() => ActionClick(2)">Удалить</button>
-          <button @onclick="() => ActionClick(3)">Выделить</button>
-          <button @onclick="() => ActionClick(4)">Поделиться</button>
-        </div>
-      }
+    @* <div class="menu-wrapper"> *@
+  
+    <button class="option-btn" @onclick="ToggleMenu">
+      <img src="image/options.png" />
+    </button>
+    @if (isVisible)
+    {
+      <div class="dropdown-box" tabindex="0" @onfocusout="CloseMenu" @ref="menuRef">
+        <button @onclick="() => ActionClick(1)">Изменить</button>
+        <button @onclick="() => ActionClick(2)">Удалить пост</button>
+        <button @onclick="() => ActionClick(3)">Удалить мои выделения</button>
+        <button @onclick="() => ActionClick(4)">Удалить все выделения</button>
+      </div>
+    }
 
-    </div>
   </div>
+  @* </div> *@
 
 </article>
 @code
@@ -87,9 +90,39 @@
   [Parameter] public bool like { get; set; }
   [Parameter] public bool bookmark { get; set; }
   [Parameter] public Guid User { get; set; }
+  [Parameter] public Guid PostId { get; set; }
+  [Parameter] public Guid UserAuthor { get; set; }
   [Parameter] public ViewPostDto postDto { get; set; }
   private bool isVisible = false;
   private ElementReference menuRef; // Ссылка на HTML-элемент меню
+  private DotNetObjectReference<Card>? dotNetRef;
+
+  [JSInvokable("TextHighlighted")]
+  public async Task TextHighlighted(Guid postId, int startIndex, int length, Guid guid)
+  {
+    await highlightService.Add(postId, startIndex, length, User, guid);
+  }
+
+
+  public void Dispose()
+  {
+    dotNetRef?.Dispose();
+  }
+
+  protected override async Task OnAfterRenderAsync(bool firstRender)
+  {
+    if (firstRender)
+    {
+      //DotNetObjectReference как раз создаёт для JS ссылку чтобы тот мог вызвать метод
+      dotNetRef = DotNetObjectReference.Create(this);//Создай JavaScript-доступ к этому экземпляру.
+
+      await JS.InvokeVoidAsync(
+          "initTextHighlight",
+          dotNetRef);//сюда записываетя доступ к экземпляру this
+      //JS теперь хранит ссылку на конкретный Blazor-компонент.
+    }
+  }
+
   private async void ToggleMenu()
   {
     isVisible = !isVisible;
@@ -117,12 +150,21 @@
     // Выполняйте ваш код здесь в зависимости от нажатой кнопки
     if (actionId == 1) { /* Код для кнопки 1 */ }
     if (actionId == 2) { DeletePost(); }
-    if (actionId == 3) { /* Код для кнопки 3 */ }
+    if (actionId == 3) { DeleteMyHighlights(); }
+    if (actionId == 4) { DeleteHighlights(); }
   }
   private async Task DeletePost()
   {
     await postService.DeletePost(postDto.PostId, User);
     await oneCardDelete.InvokeAsync(postDto.PostId);
+  }
+  private async Task DeleteMyHighlights()
+  {
+    await highlightService.DeleteMyHighlights(User, postDto.PostId);
+  }
+  private async Task DeleteHighlights()
+  {
+    await highlightService.DeleteHighlights(postDto.UserId, User, postDto.PostId);
   }
   private async Task ToggleLike()
   {
@@ -155,6 +197,30 @@
   }
 }
 <style>
+  .counter {
+    background-color: rgb(83, 83, 83);
+    color: color(srgb 0.9021 0.9091 0.9248);
+    border-radius: 10px;
+    padding: 2px 6px;
+    font-size: 20px;
+    font-weight: bold;
+    position: absolute;
+    top: 150px;
+    right: 115px;
+  }
+
+  .option-btn {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   /* Контейнер всей конструкции */
   .menu-wrapper {
     position: relative;

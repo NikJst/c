@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using Microsoft.AspNetCore.Components;
 
 public interface IProfileService
 {
@@ -98,7 +99,9 @@ public class ProfileService : IProfileService
                     Username = p.User.Username,
                     PostId = p.Id,
                     Text = p.Text,
-                    IsPublished = p.IsPublished
+                    MarkupText = (MarkupString)p.Text,
+                    IsPublished = p.IsPublished,
+                    CreatedAt = p.CreatedAt
                 })
                 .ToListAsync();
                 result = posts;
@@ -115,6 +118,8 @@ public class ProfileService : IProfileService
                     Username = p.User.Username,
                     PostId = p.Id,
                     Text = p.Text,
+                    CreatedAt = p.CreatedAt,
+                    MarkupText = (MarkupString)p.Text,
                     IsPublished = p.IsPublished
                 })
                 .ToListAsync();
@@ -130,23 +135,12 @@ public class ProfileService : IProfileService
                         Username = p.User.Username,
                         PostId = p.Id,
                         Text = p.Text,
+                        CreatedAt = p.CreatedAt,
+                        MarkupText = (MarkupString)p.Text,
                         IsPublished = p.IsPublished
                     });
                 List<ViewPostDto> bookmarks = await bookmarksQ.ToListAsync();
                 System.Console.WriteLine(bookmarksQ.ToQueryString());
-
-                // List<ViewPostDto> bookmarks = await dbContext.Posts
-                // .Where(p => p.Bookmarks.Any(b => b.UserId == targetuser.Id))
-                // .Select(p => new ViewPostDto
-                // {
-                //     UserId = p.UserId,
-                //     Username = p.User.Username,
-                //     PostId = p.Id,
-                //     Text = p.Text,
-                //     IsPublished = p.IsPublished
-                // })
-                // .ToListAsync();
-
                 result = bookmarks;
                 break;
 

@@ -1,0 +1,15 @@
+.highlight-button {
+    position: absolute;
+    z-index: 10000;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 10px;
+    background: #222;
+    color: white;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.user-highlight {
+    background: #ffe66d;
+}

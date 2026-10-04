@@ -10,13 +10,13 @@
 <SuccessAlert @ref="successAlert" Duration="4000" />
 
 <div class="meta-login-container">
-    <div class="meta-login-card">
+    <div class="meta-login-card" tabindex="0">
         <div class="meta-logo-area" style="text-align: center;">
             <h1 class="meta-brand-text">Cloud of Ideas</h1>
             <p class="meta-subtitle">Войдите, чтобы продолжить</p>
         </div>
 
-        <EditForm Model="@loginModel" OnValidSubmit="HandleLogin">
+        <EditForm Model="@loginModel" OnValidSubmit="HandleLogin" tabindex="0">
             <DataAnnotationsValidator />
 
             @* <div class="meta-input-group">

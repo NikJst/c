@@ -40,6 +40,33 @@ namespace MyBlazorServerApp.Migrations
                     b.ToTable("bookmarks");
                 });
 
+            modelBuilder.Entity("MyBlazorServerApp.Highlight", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Length")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("PostId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("StartIndex")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PostId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Highlights");
+                });
+
             modelBuilder.Entity("MyBlazorServerApp.Like", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -192,6 +219,25 @@ namespace MyBlazorServerApp.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("MyBlazorServerApp.Highlight", b =>
+                {
+                    b.HasOne("MyBlazorServerApp.Post", "Post")
+                        .WithMany("Highlights")
+                        .HasForeignKey("PostId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MyBlazorServerApp.User", "User")
+                        .WithMany("Highlights")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Post");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("MyBlazorServerApp.Like", b =>
                 {
                     b.HasOne("MyBlazorServerApp.Post", "Post")
@@ -253,6 +299,8 @@ namespace MyBlazorServerApp.Migrations
                 {
                     b.Navigation("Bookmarks");
 
+                    b.Navigation("Highlights");
+
                     b.Navigation("Likes");
                 });
 
@@ -261,6 +309,8 @@ namespace MyBlazorServerApp.Migrations
                     b.Navigation("Bookmarks");
 
                     b.Navigation("CreatedNotifications");
+
+                    b.Navigation("Highlights");
 
                     b.Navigation("Likes");
 

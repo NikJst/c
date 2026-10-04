@@ -53,6 +53,7 @@ builder.Services.AddScoped<IProfileService, ProfileService>();
 // // builder.Services.AddScoped<IOnlineService, OnlineService>();
 // builder.Services.AddScoped<ISearchService, SearchService>();
 builder.Services.AddTransient<IActionService, ActionService>();
+builder.Services.AddTransient<IHighlightService, HighlightService>();
 builder.Services.AddScoped<IRegistration, Registration>();
 builder.Services.AddScoped<CookieSignInService, CookieSignInService>();
 builder.Services.AddHttpContextAccessor();

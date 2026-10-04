@@ -34,9 +34,9 @@ public class User
     public List<Post> Posts { get; private set; } = []; // навигация к Post 
     public List<Like> Likes { get; private set; } = []; // навигация к Like
     public List<Bookmark> Bookmarks { get; private set; } = []; // навигация к Bookmark
-                                                                // Коллекция для уведомлений, которые ПОЛУЧИЛ этот пользователь
     public ICollection<Notification> ReceivedNotifications { get; set; } = new List<Notification>();
 
     // Коллекция для уведомлений, которые этот пользователь СТАРТОВАЛ (как автор/актер)
     public ICollection<Notification> CreatedNotifications { get; set; } = new List<Notification>();
+    public List<Highlight> Highlights { get; private set; } = [];
 }

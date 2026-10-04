@@ -17,12 +17,12 @@
     </div> *@
 
             
-                <div class="mb-3" style="white-space: pre-line;">
-                    <label class="post-Form"></label>
-                    <!-- Заменили form-control на invisible-textarea (уголок пропадет тут) -->
-                    <InputTextArea autofocus @bind-Value="sendcard.Text" class="invisible-textarea"
-                                   placeholder="О чем хотите написать?" />
-                </div>
+
+                <label class="post-Form"></label>
+                <!-- Заменили form-control на invisible-textarea (уголок пропадет тут) -->
+                <InputTextArea autofocus @bind-Value="sendcard.Text" class="invisible-textarea"
+                               placeholder="О чем хотите написать?" />
+
                 <div class="modal-actions">
                     <button type="submit" class="btn btn-primary">Создать</button>
                 </div>
