@@ -29,7 +29,8 @@ max-width: 400px;
 position: relative;
 position: fixed;
 /* inset: 0; */
-background: rgba(196, 199, 201, 1);
+/* inset: 0; */
+background: rgba(240, 242, 247, 1);
 backdrop-filter: blur(4px);
 }
 

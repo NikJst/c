@@ -30,7 +30,7 @@ else
     <header class="profile-header">
         <div class="profile-avatar">
             <!-- Временная заглушка вместо фото профиля (первая буква имени) -->
-            <span>Nik</span>
+            <span>@_profileinfo?.Username?.FirstOrDefault()</span>
         </div>
         @if (_profileinfo?.UserId != null)
                         
@@ -55,19 +55,19 @@ else
                     <p>You do not have permission to view this page.</p>
                     <a href="account/login">Log In</a>
                 </NotAuthorized> *@
-
-                    <div class="profile-info">
-                        <h1>@_profileinfo?.Username</h1>
-                        @* <h2> @_profileinfo?.Username</h2> *@
-                        @* <h3>ID: @_profileinfo?.UserId</h3> *@
-                        <!-- Пользовательское описание -->
-               
-                        <p class="profile-bio"> .CSharp Developer 🚀
-                            <h2> @_profileinfo?.Description</h2>
-                        </p>
-                    </div>
                 </Authorized>
             </AuthorizeView>
+            <div class="profile-info">
+                <h1>@_profileinfo?.Username</h1>
+                @* <h2> @_profileinfo?.Username</h2> *@
+                @* <h3>ID: @_profileinfo?.UserId</h3> *@
+                <!-- Пользовательское описание -->
+               
+                <p class="profile-bio"> .CSharp Developer 🚀
+                    <h2> @_profileinfo?.Description</h2>
+                </p>
+            </div>
+           
         }
     </header>
 
@@ -108,7 +108,7 @@ else
         {
             GetPosts();
             <div class="meta-card">
-                <p>Это демонстрационный контент вкладки "Мои посты". Здесь будут отображаться публикации пользователя.</p>
+
                 @if (_posts == null)
                 {
                     <p>Постов еще нет</p>

@@ -1,10 +1,11 @@
 .pagination-container {
-    display: flex;
-    margin-top: 70px;
-    align-items: center;
-    gap: 8px;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    user-select: none;
+display: flex;
+margin-top: 7px;
+margin-bottom: 100px;
+align-items: center;
+gap: 48px;
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+user-select: none;
 }
 
 .page-btn {

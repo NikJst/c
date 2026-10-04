@@ -3,7 +3,7 @@
 @inject IJSRuntime JS
 @inject AuthenticationStateProvider AuthStateProvider
 @inject NavigationManager Navigation
-@using  FluentResults;             
+@using FluentResults;
 
 @rendermode InteractiveServer
 
@@ -11,8 +11,8 @@
 
 <div class="meta-login-container">
     <div class="meta-login-card">
-        <div class="meta-logo-area">
-            <h1 class="meta-brand-text">MySite</h1>
+        <div class="meta-logo-area" style="text-align: center;">
+            <h1 class="meta-brand-text">Cloud of Ideas</h1>
             <p class="meta-subtitle">Войдите, чтобы продолжить</p>
         </div>
 
@@ -27,18 +27,13 @@
                 <ValidationMessage For="@(() => loginModel.Email)" class="meta-error" />
             </div> *@
             <div class="meta-input-group">
-                <InputText id="username" 
-                           class="meta-input" 
-                           placeholder="username" 
+                <InputText id="username" autofocus class="meta-input" placeholder="username"
                            @bind-Value="loginModel.Username" />
                 <ValidationMessage For="@(() => loginModel.Username)" class="meta-error" />
             </div>
 
             <div class="meta-input-group">
-                <InputText id="password" 
-                           type="password" 
-                           class="meta-input" 
-                           placeholder="Пароль" 
+                <InputText id="password" type="password" class="meta-input" placeholder="Пароль"
                            @bind-Value="loginModel.Password" />
                 <ValidationMessage For="@(() => loginModel.Password)" class="meta-error" />
             </div>
@@ -47,25 +42,21 @@
         </EditForm>
 
         <div class="meta-divider">
-            <span>или</span>
-        </div>
 
-        <div class="meta-footer-links">
-            <a href="/forgot-password" class="meta-link-secondary">Забыли пароль?</a>
-        </div>
         
-        <hr class="meta-hr" />
+            <hr class="meta-hr" />
 
-        <div class="meta-action-new">
-            <a href="/register" class="meta-btn-secondary">Создать новый аккаунт</a>
+            <div class="meta-action-new" style="text-align: center;">
+                <a href="/register" class="meta-btn-secondary">Создать новый аккаунт</a>
+            </div>
         </div>
     </div>
 </div>
 
 @code {
     private LoginDto loginModel = new();
-     private SuccessAlert successAlert;
-      private string errorMessage = "";
+    private SuccessAlert successAlert;
+    private string errorMessage = "";
     private async Task TriggerAlert(string message)
     {
         await successAlert.Show(message);
@@ -80,14 +71,14 @@
         if (result.IsFailed)
         {
             // Берем текст первой ошибки из коллекции FluentResults
-            //Тот же самый что тект из сервиса 
+            //Тот же самый что тект из сервиса
             errorMessage = result.Errors.First().Message;
         }
     
-            // УСПЕХ: Достаем объект пользователя из типизированного Result<User>
-            var user = result.Value;
+        // УСПЕХ: Достаем объект пользователя из типизированного Result<User>
+        var user = result.Value;
     
-            await JS.InvokeVoidAsync("authHelpers.triggerLogin", user.Item2);
+        await JS.InvokeVoidAsync("authHelpers.triggerLogin", user.Item2);
 
         await TriggerAlert("ВЫ ВОШЛИ В СИСТЕМУ");
         Navigation.NavigateTo($"/profile/{user.Item2}", forceLoad: true);

@@ -95,14 +95,14 @@
     isVisible = !isVisible;
 
     // Если меню открылось, даем Blazor время отрендерить его, а затем фокусируем
-    @* if (isVisible)
+    if (isVisible)
     {
       await Task.Delay(10); // Минимальная задержка для завершения рендеринга
       if (menuRef.Context != null)
       {
         await menuRef.FocusAsync(); // Программный фокус на меню
       }
-    } *@
+    }
 
   }
   private void CloseMenu()
