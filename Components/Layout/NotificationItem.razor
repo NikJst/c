@@ -1,0 +1,85 @@
+@using Microsoft.AspNetCore.Components
+<div class="notification-item">
+
+    @if (Dto.Kind == NotificationType.Like)
+    {
+        <span>@Dto.SenderUsername.ToString() поставил вам @Dto.Kind</span>
+    }
+    else if (Dto.Kind == NotificationType.Bookmark)
+    {
+        <span>Ваш пост @Dto.PostId.ToString() добавили в закладку</span>
+    }
+
+    else if (Dto.Kind == NotificationType.Reply)
+    {
+        <span>@Dto.SenderUsername.ToString() хочет обсудить с вами ваш пост</span>
+        <span>Примите или отклоните</span>
+        @if (Dto.Accepted.HasValue)
+        {
+            <span>@(Dto.Accepted.Value ? "Вы приняли ответ" : "Вы отклонили ответ")</span>
+            //после того как принял ответ, нужно удалить уведомление с запросом
+        }
+        else
+        {
+            <div class="notification-actions">
+                <button @onclick="() => OnButtonClick(Dto, true)" class="notification-accept-btn">Обсудить</button>
+                <button @onclick="() => OnButtonClick(Dto, false)" class="notification-reject-btn">Отклонить</button>
+            </div>
+        }
+    }
+    
+    else if (Dto.Kind == NotificationType.Response)
+    {
+        <span>
+            Пользователь @Dto.SenderUsername
+            @Dto.SenderUsername
+            @(Dto.Accepted switch
+            {
+                true => "принял ваш ответ",
+                false => "отклонил ваш ответ",
+                null => ""
+            })
+
+        </span>
+    }
+    @* < span class="author-name"> @Dto.SenderId.ToString() </ span>
+    < span class="DateTime"> @Dto.CreatedAt.ToString() </ span> *@
+
+</div>
+@code {
+
+    [Parameter] public NotificationDto Dto { get; set; } = default!;
+    [Parameter] public EventCallback<NotificationDto> OnNotifyParent { get; set; }
+    private async Task OnButtonClick(NotificationDto dto, bool accepted)
+    {
+        dto.Accepted = accepted;
+        await OnNotifyParent.InvokeAsync(dto);
+    }
+}
+<style>
+    .notification-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+        background: #fff;
+        border: 1px solid #e8e8e8;
+        border-radius: 12px;
+        transition: background 0.2s ease;
+    }
+
+    .notification-item:hover {
+        background: #f8faff;
+    }
+
+    .notification-item span:first-child {
+        font-size: 14px;
+        font-weight: 600;
+        color: #222;
+    }
+
+    .author-name {
+        font-size: 13px;
+        color: #777;
+    }
+</style>

@@ -169,7 +169,8 @@ public class HighlightService : IHighlightService
 
             var sb = new StringBuilder();
             int currentIndex = 0;
-            string yellow = "<mark style=\"background-color: yellow; color: #555555;\">";
+
+            string yellow = "<mark style=\"background-color:  #fff568; color: #555555;\">";
             string red = "<mark style=\"background-color: red; color: #555555;\">";
             foreach (var highlight in merged)
             {

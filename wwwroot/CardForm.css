@@ -16,6 +16,7 @@
 
 .post-form {
 margin-left: 30%;
+margin-top: 200px;
 font-size: 25px;
 background-color: #e0ecfc78;
 padding: 1rem;
@@ -60,8 +61,8 @@ backdrop-filter: blur(4px);
   flex-direction: column;
   /* width: 100%; */
   padding: 12px;
-  background-color: #0070ff;
-  color: #d9dbff;
+background-color: #000000d1;
+  color: #ffff;
   border: none;
   border-radius: 25px;
   font-size: 1rem;

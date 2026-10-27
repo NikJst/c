@@ -24,10 +24,11 @@ else
     @* <Pagination OnNextPageClick="GoToNextPage" GotoPreviousPage="GoToPreviousPage" PageNumber="@_currentPage" /> *@
     @foreach (var post in _posts)
     {
-        <Card postDto="post" User="@userToken" PostId="@post.PostId" UserAuthor="@post.UserId"
+        <Card @key="post.PostId" postDto="post" User="@userToken" PostId="@post.PostId" UserAuthor="@post.UserId"
               like="@actionsDto.MyLikes.Contains(post.PostId)" bookmark="@actionsDto.MyBookmarks.Contains(post.PostId)"
               online="@Online.Contains(post.UserId)" OneCardDelete="HandleCardDelete" />
     }
+
 
     <Pagination OnNextPageClick="GoToNextPage" GotoPreviousPage="GoToPreviousPage" PageNumber="@_currentPage" />
 }
@@ -59,8 +60,9 @@ else
         Console.WriteLine("Добавили пост в MainPage" + post.PostId.ToString());
         _posts?.Insert(0, post);
         _modalRef?.ShowForm();
-        StateHasChanged();
+        InvokeAsync(StateHasChanged);
     }
+
 
     public void Dispose()
     {

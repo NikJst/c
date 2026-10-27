@@ -1,0 +1,160 @@
+@using Microsoft.AspNetCore.Components
+@rendermode InteractiveServer
+@inject NavigationManager navigationManager
+@inject INotificationsService notificationsService
+
+<div class="notification-container">
+
+    <button @onclick="Toggle" class="notification-button">
+        Notif
+    </button>
+
+    @if (IsOpen)
+    {
+        <div class="notification-panel">
+
+            <div class="notification-list">
+                <div class="notification-item">
+                    @if (notificationsDto is not null)
+                    {
+                        @foreach (var item in notificationsDto)
+                        {
+                            <NotificationItem Dto="item" OnNotifyParent="Respond" />
+                        }
+                    }
+
+                </div>
+               
+            </div>
+
+        </div>
+    }
+</div>
+
+@code
+{
+    [Parameter] public Guid me { get; set; }
+    [Parameter] public List<NotificationDto>? notificationsDto { get; set; }
+    public async Task GetAllNotifications()
+    {
+        notificationsDto = await notificationsService.GetAllNotifications(me);
+        @* if (notificationsDto is null) Console.WriteLine("0"); *@
+    }
+    private async Task Toggle()
+    {
+        IsOpen = !IsOpen;
+        Console.WriteLine("уведовлиеня");
+        await GetAllNotifications();
+    }
+    private bool IsOpen = false;
+
+    [Parameter] public Guid? userToken { get; set; }
+    [Parameter] public string Message { get; set; } = "Действие успешно выполнено!";
+
+
+    private async Task Respond(NotificationDto notification)
+    {
+        
+        //navigationManager.NavigateTo($"/posts/{notification.PostId}");
+
+        await notificationsService.CreateNotification(
+            me,
+            notification.PostId,
+            notification.SenderId,
+            NotificationType.Response,
+            notification.Accepted);
+
+        await notificationsService.DeleteNotification(notification.Id);
+    }
+}
+<style>
+    .notification-item {
+        display: grid;
+        width: 100%;
+        gap: 8px;
+        border: 1px solid #ccc;
+        padding: 6px;
+        box-sizing: border-box;
+    }
+
+    @* .notification-item button {
+        flex: 1;
+    }
+
+    .notification-item {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    } *@
+
+    .notification-container {
+        display: grid;
+        margin-left: 50%;
+        z-index: 1002;
+        position: fixed;
+        display: flex;
+        align-items: center;
+    }
+
+    .notification-button {
+        z-index: 1001;
+        background: #5e5d5d;
+        color: white;
+        border: 1px solid #111;
+        border-radius: 32px;
+        font-size: 15px;
+        font-weight: 500;
+        height: 44px;
+        padding: 0 18px;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .notification-button:hover {
+        background: #2a2a2a;
+    }
+
+    .notification-panel {
+        position: absolute;
+        top: calc(100% + 10px);
+        right: 0;
+        width: 300px;
+        max-height: 400px;
+        overflow-y: auto;
+        box-sizing: border-box;
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        padding: 18px;
+        z-index: 1002;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .notification-list {
+        display: inline-flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .notification-card {
+        display: flex;
+        flex-direction: column;
+        padding: 12px;
+        background: #f3f3f3;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    @@media (max-width: 600px) {
+        .notification-panel {
+            width: min(300px, calc(100vw - 20px));
+        }
+
+        .notification-button {
+            padding: 0 10px;
+            font-size: 13px;
+        }
+    }
+</style>

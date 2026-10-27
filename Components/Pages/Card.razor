@@ -6,6 +6,7 @@
 @rendermode InteractiveServer
 @inject ILikeService likeService
 @inject IBookmarkService bookmarkService
+@inject IReplyService replyService
 @inject IHighlightService highlightService
 @inject IJSRuntime JS
 @inject IPostService postService
@@ -17,9 +18,17 @@
   <!-- <button class="close-btn"><img src="image/close.png" alt="" /></button> -->
   <div class="text-block" data-post-id="@PostId.ToString()" data-post-userId="@UserAuthor.ToString()">
     <p style="white-space: pre-line; color: #535353;">
-      @postDto.MarkupText
-      @* <mark style='background-color: yellow;' color: #555555;'>выделенный текст</mark> *@
-    </p>
+      @if (postDto.MarkupText != null)
+      {
+        @postDto.MarkupText
+      }
+      else
+
+@postDto.Text
+        
+        
+        
+</p>
   </div>
 
 
@@ -40,26 +49,26 @@
         <img src="image/bookmark+.png" />
       </button>
     }
-    @if (!bookmark)
+    else
     {
       <button class="bookmark-btn" @onclick="ToggleBookmark">
         <img src="image/bookmark.png" />
       </button>
     }
-    <button><img src="image/message.png" alt="" /></button>
-    @* /////////========= *@
+    <button @onclick="SendReplyNotification"><img src="image/message.png" alt="" /></button>
+
     @if (like)
     {
       <button class="like-btn" @onclick="ToggleLike">
         <img src="image/newlike+.png" />
-        <span class="counter">@postDto.LikesCount</span>
+        @* <span class="counter">@postDto.LikesCount</span> *@
       </button>
     }
-    @if (!like)
+    else
     {
       <button class="like-btn" @onclick="ToggleLike">
         <img src="image/newlike.png" />
-        <span class="counter">@postDto.LikesCount</span>
+        @* <span class="counter">@postDto.LikesCount</span> *@
       </button>
     }
     
@@ -147,7 +156,6 @@
   {
     isVisible = false; // Закрываем меню после клика
 
-    // Выполняйте ваш код здесь в зависимости от нажатой кнопки
     if (actionId == 1) { /* Код для кнопки 1 */ }
     if (actionId == 2) { DeletePost(); }
     if (actionId == 3) { DeleteMyHighlights(); }
@@ -170,25 +178,38 @@
   {
     if (User == Guid.Empty)
     {
-      Console.WriteLine("Войдите в аккаунт");
-      TriggerAlert();
+      await TriggerAlert();
     }
-    Console.WriteLine($"Id  карточки: {postDto.PostId}");
-    like = !like;
-    await likeService.TogglyLike(User, postDto.PostId);
-    StateHasChanged();
+    else
+    {
+      Console.WriteLine($"Id  карточки: {postDto.PostId}");
+      like = !like;
+      await likeService.TogglyLike(User, postDto.PostId, postDto.UserId);
+      StateHasChanged();
+    }
   }
   private async Task ToggleBookmark()
   {
     if (User == Guid.Empty)
     {
-      Console.WriteLine("Войдите в аккаунт");
-      TriggerAlert();
+      await TriggerAlert();
     }
-    bookmark = !bookmark;
-    await bookmarkService.TogglyBookmark(User, postDto.PostId);
-    StateHasChanged();
+    else
+    {
+      bookmark = !bookmark;
+      await bookmarkService.TogglyBookmark(User, postDto.PostId);
+      StateHasChanged();
+    }
+  }
+  private async Task SendReplyNotification()
+  {
+    if (User == Guid.Empty)
+    {
+      await TriggerAlert();
+      return;
+    }
 
+    await replyService.TogglyReply(User, postDto.PostId);
   }
   private SuccessAlert successAlert;
   private async Task TriggerAlert()

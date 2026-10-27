@@ -1,9 +1,16 @@
 @rendermode InteractiveServer
+@inject NavigationManager navigate
 @if (IsVisible)
 {
     <div class="toast">
         <div class="toast-message">
             @Message
+            @if (userToken != Guid.Empty)
+            {
+                <a href="/profile/@userToken">
+                    <span class="author-name">@userToken</span>
+                </a>
+            }
         </div>
 
         <button class="toast-close" @onclick="Close">
@@ -13,11 +20,30 @@
 }
 
 @code {
+    [Parameter] public Guid? userToken { get; set; }
     [Parameter] public string Message { get; set; } = "Действие успешно выполнено!";
-    [Parameter] public int Duration { get; set; } = 500; // Время показа в мс
+    [Parameter] public int Duration { get; set; } // Время показа в мс
 
     private bool IsVisible { get; set; } = false;
+    @* private void GoToProfile() => navigate.NavigateTo($"profile/{userToken}"); *@
 
+    public async Task Show(string? newMessage, NotificationDto? notification)
+    {
+        userToken = notification?.SenderId;
+        if (!string.IsNullOrEmpty(newMessage))
+        {
+            Message = newMessage;
+        }
+
+        IsVisible = true;
+        StateHasChanged();
+
+        if (Duration > 0)
+        {
+            await Task.Delay(Duration);
+            Close();
+        }
+    }
     public async Task Show(string? newMessage = null)
     {
         if (!string.IsNullOrEmpty(newMessage))
@@ -58,8 +84,8 @@
 
         padding: 12px 16px;
 
-        background: #4b4b4b;
-        color: white;
+        background: #f3f3f3;
+        color: rgb(40, 40, 40);
 
         border-radius: 12px;
         box-shadow: 0 8px 24px rgba(0, 0, 0, .2);

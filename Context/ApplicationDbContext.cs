@@ -74,7 +74,7 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<MyBlazorServerApp.Notification>()
             .HasOne(x => x.Actor)
             .WithMany(x => x.CreatedNotifications)
-            .HasForeignKey(x => x.ActorId)
+            .HasForeignKey(x => x.SenderId)
             .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<MyBlazorServerApp.Highlight>()

@@ -1,8 +1,10 @@
-﻿@using Microsoft.AspNetCore.Components.Authorization
+﻿@using System.Runtime.InteropServices
 @using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
-@using MyBlazorServerApp.Components.Pages
+@using Microsoft.AspNetCore.SignalR.Client
+@inject IHttpContextAccessor HttpContextAccessor
 @inject OnlineUsers onlineUsers
+
 @using MyBlazorServerApp.Components
 @inherits LayoutComponentBase
 @inject NavigationManager NavigationManager
@@ -14,8 +16,9 @@
 
 @rendermode InteractiveServer
 
-<SuccessAlert @ref="successAlert" Duration="4000" />
+<SuccessAlert @ref="successAlert" userToken="notification?.SenderId" Duration="6000" />
 
+<Notifications @ref="notificationspanel" notificationsDto=" notiDto" me="userToken" />
 <div class="meta-layout">
     <header class="meta-header">
         
@@ -23,19 +26,19 @@
             <!-- Логотип или название слева -->
             <a href="/" class="meta-logo" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
                 color: #0866ff;
-                padding-left: 40px;
-                font-size: 55px;
+                padding-left: 20px;
+                font-size: 35px;
                 font-weight: 700;
                 letter-spacing: -0.5px;
                 margin-bottom: 4px;
                 ">
                 @* <img src="image/cloud.jpg" width="90" height="60" alt="Логотип"> *@
-                of ideas
+                Oideas
             </a>
             <AuthorizeView Roles="User">
                 <Authorized>
                     <button @onclick="OpenForm" class="post-submit-btn" style="position: absolute; right: 0;">
-                        Создать пост
+                        +
                     </button>
                     <button class="profile-btn" style="position: fixed;
                         right: 80px;
@@ -92,7 +95,7 @@
     <!-- Основной контент ваших двух страниц -->
     <main class="meta-main">
         <div class="content-container">
-            <CardForm @ref="_modalRef" OnCardCreated="HandleDataFromForm" />
+            <CardForm @ref="_modalRef" User="@userToken" />
             @* <CascadingValue Value="Context"> *@
             <CascadingValue Value="_modalRef">
                 <CascadingValue Value="userToken">
@@ -108,7 +111,9 @@
     </main>
 </div>
 @code {
-       
+    Notifications notificationspanel;
+    NotificationDto notification;
+    List<NotificationDto>? notiDto;
     private bool isVisible = false;
     private ElementReference menuRef; // Ссылка на HTML-элемент меню
     private async void ToggleMenu()
@@ -143,25 +148,47 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-           
+
         logger.LogInformation("OnAfterRenderAsync вызван");
 
     }
     private SuccessAlert successAlert;
-    private async Task TriggerAlert()
+    private async Task TriggerAlert(string message, NotificationDto? notification)
     {
-        await successAlert.Show($"ВЫ ВЫШЛИ ИЗ СИСТЕМЫ");
+        await successAlert.Show(message, notification);
+    }
+    
+    private async Task TriggerAlert(string message)
+    {
+        await successAlert.Show(message);
+    }
+
+    private static string GetNotificationMessage(NotificationDto notification)
+    {
+        return notification.Kind switch
+        {
+            NotificationType.Like => $"{notification.SenderUsername} \n поставил вам лайк.",
+            NotificationType.Bookmark => "Кто-то сохранил ваш пост в закладки.",
+            NotificationType.Reply => $"{notification.SenderUsername}\n ответил на ваш пост.",
+            NotificationType.Follow => "На вас подписались.",
+            NotificationType.Response when notification.Accepted == true => "Ваш ответ приняли.",
+            NotificationType.Response when notification.Accepted == false => "Ваш ответ отклонили.",
+            NotificationType.Response => "Вы получили ответ на своё сообщение.",
+            _ => "У вас новое уведомление."
+        };
     }
 
     private CardForm _modalRef = null!;
     private Guid userToken;
     private string _username;
+    private Dispatcher? dispatcher; // привязать выполение к контексту пользователя, сохраняем сссылку
     private List<Guid>? Mylikes;
-
+    private HubConnection? hubConnection;
     [CascadingParameter] private Task<AuthenticationState> AuthStateTask { get; set; } = null!;
 
     protected override async Task OnInitializedAsync()
     {
+        dispatcher = Dispatcher.CreateDefault();
         var authState = await AuthStateTask;
         var user = authState.User;
 
@@ -170,13 +197,11 @@
             // 2. Ищем клейм с ID
             var userIdString = user.FindFirst(c => c.Type == System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
             var username = user.FindFirst(c => c.Type == System.Security.Claims.ClaimTypes.Name)?.Value;
-            @* Logger.LogInformation($"username из claims: {username} <--"); *@
+
             if (!string.IsNullOrEmpty(userIdString))
             {
                 try
                 {
-
-                    // 3. Парсим в Guid и сохраняем в переменную компонента
                     userToken = Guid.Parse(userIdString);
                     logger.LogWarning($"{userToken.ToString()}");
                 }
@@ -191,6 +216,58 @@
                 @* Logger.LogInformation($"username передался с claims: {username}"); *@
             }
             else { Logger.LogWarning($"username НЕ передался с claims"); }
+            if (user.Identity?.IsAuthenticated == true)
+            {
+                var httpContext = HttpContextAccessor.HttpContext;
+
+                hubConnection = new HubConnectionBuilder()
+                    .WithUrl(NavigationManager.ToAbsoluteUri("/notificationHub"), options =>
+                    {
+                        // Динамически копируем вообще все куки текущего сеанса в SignalR тк blazor сам их не нашел
+                        if (httpContext?.Request.Cookies != null)
+                        {
+                            foreach (var cookie in httpContext.Request.Cookies)
+                            {
+                                options.Cookies.Add(new System.Net.Cookie(
+                                    cookie.Key,
+                                    cookie.Value,
+                                    "/",
+                                    httpContext.Request.Host.Host
+                                ));
+                            }
+                        }
+                    })
+                    .Build();
+
+            }
+            // заранее регистрируем обработчик чтобы принять сообщение
+            hubConnection.On<NotificationDto>("ReceiveNotification", message =>
+            {
+                _ = InvokeAsync(async () =>
+                {
+                    notification = message;
+                    await TriggerAlert(GetNotificationMessage(message), notification);
+                    if (dispatcher.CheckAccess())
+                    {
+                        StateHasChanged();
+                    }
+                    else
+                    {
+                        _ = dispatcher?.InvokeAsync(StateHasChanged);
+                    }
+                }
+
+                );
+            });
+            try
+            {
+                await hubConnection.StartAsync();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Ошибка подключения: {ex.Message}");
+            }
+
         }
     }
     private void OpenForm()
@@ -199,25 +276,24 @@
         @* createBottonState = false; *@
     }
 
-    private void HandleDataFromForm(ViewPostDto send)
-    {
-        @* Console.WriteLine("Пост отправлен в базу!"); *@
-        postService.CreatePostAsync(send.Text, userToken);
-        StateHasChanged();
-    }
 
     private async Task Logout()
     {
         await JS.InvokeVoidAsync("authHelpers.triggerLogout");
         var customProvider = (CustomAuthStateProvider)AuthStateProvider;
         await customProvider.ClearUser();
-        await TriggerAlert();
+        await TriggerAlert("вы вышли");
         StateHasChanged();
     }
 
 
     private void GoToProfile() => NavigationManager.NavigateTo($"profile/{userToken}");
     private void GoToLogin() => NavigationManager.NavigateTo("login");
+
+    public void Dispose()
+    {
+        throw new NotImplementedException();
+    }
 }
 
 <style>
@@ -261,13 +337,13 @@
         background-color: #5e5d5d;
         color: #ffffff;
         border: 1px solid #111111;
-        border-radius: 8px;
+        border-radius: 32px;
         font-size: 15px;
         font-weight: 500;
         height: 48px;
-        width: 10%;
+        width: 5%;
         margin-right: 20%;
-        margin-top: 10px;
+        /* margin-top: 10px; */
         cursor: pointer;
         transition: all 0.2s ease-in-out;
     }
@@ -348,7 +424,7 @@
     }
 
     .content-container {
-        background-color: #e6e8ec;
+        background: rgba(245, 245, 245, 1);
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -386,7 +462,7 @@
         z-index: 1000;
         display: flex;
         align-items: center;
-        background: rgba(230, 232, 236, 1);
+        background: rgba(245, 245, 245, 1);
         backdrop-filter: blur(4px);
     }
 </style>

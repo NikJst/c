@@ -35,10 +35,10 @@ provider => plainPassword => BCrypt.Net.BCrypt.HashPassword(plainPassword, workF
 builder.Services.AddSingleton<Func<string, string, bool>>((password, hash) =>
     BCrypt.Net.BCrypt.Verify(password, hash)
 );
-
+builder.Services.AddSignalR();
 builder.Services.AddAuthorization();
 
-builder.Services.AddScoped<IUserService, UserService>();
+// builder.Services.AddScoped<IUserService, UserService>();
 
 builder.Services.AddScoped<IHasher, Hasher>();
 builder.Services.AddScoped<ILogin, Verify>();
@@ -48,6 +48,7 @@ builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthStateProvider>();
 builder.Services.AddScoped<ILikeService, LikeService>();
 builder.Services.AddScoped<IBookmarkService, BookmarkService>();
+builder.Services.AddScoped<IReplyService, ReplyService>();
 builder.Services.AddScoped<IPostService, PostService>();
 builder.Services.AddScoped<IProfileService, ProfileService>();
 // // builder.Services.AddScoped<IOnlineService, OnlineService>();
@@ -61,7 +62,7 @@ builder.Services.AddScoped<ProtectedSessionStorage>();
 builder.Services.AddScoped<IPostState, PostState>();
 builder.Services.AddScoped<CircuitHandler, OnlineCircuitHandler>();
 builder.Services.AddSingleton<OnlineUsers, OnlineUsers>();
-builder.Services.AddScoped<NotificationsService>();
+builder.Services.AddSingleton<INotificationsService, NotificationsService>();
 
 
 builder.Services.AddScoped<CookieSignInService>();
@@ -82,7 +83,7 @@ app.MapControllers();
 app.UseHttpsRedirection();
 
 app.UseHttpLogging();
-
+app.MapHub<NotificationHub>("/notificationHub");
 app.UseAntiforgery();
 
 app.MapStaticAssets();

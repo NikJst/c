@@ -8,14 +8,16 @@ public interface IBookmarkService
 
 public class BookmarkService : IBookmarkService
 {
+    private readonly INotificationsService _notificationsService;
     private readonly ILogger<BookmarkService> _logger;
     private readonly ApplicationDbContext _context;
     private readonly IDbContextFactory<ApplicationDbContext> _dbContextFactory;
-    public BookmarkService(ILogger<BookmarkService> logger, IDbContextFactory<ApplicationDbContext> dbContextFactory, ApplicationDbContext context)
+    public BookmarkService(ILogger<BookmarkService> logger, INotificationsService notificationsService, IDbContextFactory<ApplicationDbContext> dbContextFactory, ApplicationDbContext context)
     {
         _logger = logger;
         _context = context;
         _dbContextFactory = dbContextFactory;
+        _notificationsService = notificationsService;
     }
     public async Task<bool> TogglyBookmark(Guid userId, Guid postId)
     {
@@ -43,9 +45,22 @@ public class BookmarkService : IBookmarkService
         {
             try
             {
+                var receiverId = await _context.Posts
+                    .Where(post => post.Id == postId)
+                    .Select(post => post.UserId)
+                    .FirstAsync();
+
                 var setbook = new Bookmark(userId, postId);
                 await _context.Bookmarks.AddAsync(setbook);
                 await _context.SaveChangesAsync();// сохраняем изменения в базе данных
+
+                await _notificationsService.CreateNotification(
+                    userId,
+                    postId,
+                    receiverId,
+                    NotificationType.Bookmark,
+                    null);
+
                 _logger.LogWarning($"Пользователь {userId} создал new Like и добавил его к посту {postId}");
             }
             catch

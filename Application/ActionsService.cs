@@ -14,13 +14,11 @@ public class ActionsDto
 }
 public class ActionService : IActionService
 {
-    private readonly IUserService userService;
     private readonly ILogger logger;
     private readonly IDbContextFactory<ApplicationDbContext> dbContextFactory;
-    public ActionService(IUserService userService, IDbContextFactory<ApplicationDbContext> dbContextFactory, ILogger<ActionService> logger, ApplicationDbContext dbContext)
+    public ActionService(IDbContextFactory<ApplicationDbContext> dbContextFactory, ILogger<ActionService> logger, ApplicationDbContext dbContext)
     {
         this.logger = logger;
-        this.userService = userService;
         this.dbContextFactory = dbContextFactory;
     }
     public async Task<ActionsDto> GetMyAction(List<Guid> ids, Guid me)

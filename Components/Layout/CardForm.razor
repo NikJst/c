@@ -1,4 +1,6 @@
+@using Microsoft.AspNetCore.Http.HttpResults
 @rendermode InteractiveServer
+@inject IPostService postService
 @inject IPostState PostState
 @if (isVisible)
 {
@@ -9,19 +11,10 @@
             <EditForm Model="@sendcard" class="post-form" OnValidSubmit="HandleValidSubmit">
                 <DataAnnotationsValidator />
                 <ValidationSummary />
-
-                @* <div class="mb-3">
-        <label class="post-Form">Заголовок</label>
-        <!-- Заменили form-control на invisible-input -->
-        <InputText @bind-Value="sendcard.Title" class="invisible-input" placeholder="Введите название..." />
-    </div> *@
-
-            
-
                 <label class="post-Form"></label>
                 <!-- Заменили form-control на invisible-textarea (уголок пропадет тут) -->
                 <InputTextArea autofocus @bind-Value="sendcard.Text" class="invisible-textarea"
-                               placeholder="О чем хотите написать?" />
+                               placeholder="Напишите что-нибдь..." />
 
                 <div class="modal-actions">
                     <button type="submit" class="btn btn-primary">Создать</button>
@@ -35,7 +28,8 @@
 }
 
 @code {
-    // 1. Принимаем текущее состояние формы
+    [Parameter] public Guid User { get; set; }
+    [Parameter] public EventCallback<ViewPostDto> OnCardCreated { get; set; }
     public bool isVisible { get; set; } = false;
     @* [Parameter] public EventCallback<bool> IsVisibleChanged { get; set; } //@bind под капотом создает еще ивент на обратную связь но с суффиксом Changed *@
     public async Task ShowForm()
@@ -43,13 +37,13 @@
         isVisible = !isVisible;
         StateHasChanged();
     }
-    [Parameter] public EventCallback<ViewPostDto> OnCardCreated { get; set; }
     private ViewPostDto sendcard = new();
-    // Параметр-событие, чтобы передать созданную карточку «наверх»
-
     private async Task HandleValidSubmit()
     {
-        await OnCardCreated.InvokeAsync(sendcard);
+        Console.WriteLine(User.ToString());
+        await postService.CreatePostAsync(sendcard.Text, User);
+        @* await OnCardCreated.InvokeAsync(createdPost); *@
+        Console.WriteLine(sendcard.Text);
         PostState.Notify(sendcard);
         // Очищаем форму для следующего раза
         sendcard = new();

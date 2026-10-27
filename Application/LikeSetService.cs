@@ -1,6 +1,8 @@
+using Microsoft.AspNetCore.SignalR;
+
 public interface ILikeService
 {
-    Task<bool> TogglyLike(Guid userId, Guid postId);
+    Task TogglyLike(Guid me, Guid postId, Guid user);
     // Task RemoveLikePost(Guid userId, Guid postId);
     Task<int> GetLikeCount(Guid postId);
     Task<bool> IsLikedByUser(Guid userId, Guid postId);
@@ -9,16 +11,20 @@ public interface ILikeService
 public class LikeService : ILikeService
 {
     private readonly ILogger<LikeService> _logger;
+    private readonly IHubContext<NotificationHub> _hubContext;
     private readonly IDbContextFactory<ApplicationDbContext> dbContextFactory;
-    public LikeService(ILogger<LikeService> logger, IDbContextFactory<ApplicationDbContext> dbContextFactory)
+    private readonly INotificationsService _notificationsService;
+    public LikeService(ILogger<LikeService> logger, INotificationsService notificationsService, IDbContextFactory<ApplicationDbContext> dbContextFactory, IHubContext<NotificationHub> hubContext)
     {
         _logger = logger;
         this.dbContextFactory = dbContextFactory;
+        _hubContext = hubContext;
+        _notificationsService = notificationsService;
     }
 
 
 
-    public async Task<bool> TogglyLike(Guid userId, Guid postId)
+    public async Task TogglyLike(Guid userId, Guid postId, Guid user)
     {
         var _context = dbContextFactory.CreateDbContext();
         var like = await _context.Likes.FirstOrDefaultAsync(l => l.UserId == userId && l.PostId == postId);
@@ -30,7 +36,7 @@ public class LikeService : ILikeService
                 _context.Likes.Remove(like);
                 _logger.LogWarning("Удаляем");
                 await _context.SaveChangesAsync();// сохраняем изменения в базе данных
-                return true;
+
 
             }
             catch
@@ -48,6 +54,14 @@ public class LikeService : ILikeService
                 await _context.Likes.AddAsync(setlike);
                 await _context.SaveChangesAsync();// сохраняем изменения в базе данных
                 _logger.LogWarning($"Пользователь {userId} создал new Like и добавил его к посту {postId}");
+
+                await _notificationsService.CreateNotification(
+                    userId,
+                    postId,
+                    user,
+                    NotificationType.Like, null);
+                System.Console.WriteLine($"ОТПРАВИЛИ УВЕДОМЛЕНИЕ: \n{userId}\n{user}");
+                // await _hubContext.Clients.User(user.ToString()).SendAsync("ReceiveNotification", "Вам поставили лайк");
             }
             catch
                     (Exception ex)
@@ -56,7 +70,6 @@ public class LikeService : ILikeService
                 _logger.LogError(ex, "ПРОИЗОШЛ СБОЙ ПРИ ПОСТАНВКЕ Лайка");
             }
         }
-        return false;
     }
 
     public async Task<bool> IsLikedByUser(Guid userId, Guid postId)
