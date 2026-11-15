@@ -21,6 +21,66 @@ namespace MyBlazorServerApp.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("ChatMessage", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("EditedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("ReplyToMessageId")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("RoomId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("SenderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RoomId");
+
+                    b.HasIndex("SenderId");
+
+                    b.ToTable("ChatMessages");
+                });
+
+            modelBuilder.Entity("ChatRoom", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("OneUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TwoUserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OneUserId");
+
+                    b.HasIndex("TwoUserId");
+
+                    b.ToTable("ChatRooms");
+                });
+
             modelBuilder.Entity("MyBlazorServerApp.Bookmark", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -210,6 +270,42 @@ namespace MyBlazorServerApp.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("ChatMessage", b =>
+                {
+                    b.HasOne("ChatRoom", null)
+                        .WithMany("Messages")
+                        .HasForeignKey("RoomId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MyBlazorServerApp.User", "Sender")
+                        .WithMany("SentChatMessages")
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Sender");
+                });
+
+            modelBuilder.Entity("ChatRoom", b =>
+                {
+                    b.HasOne("MyBlazorServerApp.User", "User1")
+                        .WithMany()
+                        .HasForeignKey("OneUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MyBlazorServerApp.User", "User2")
+                        .WithMany()
+                        .HasForeignKey("TwoUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User1");
+
+                    b.Navigation("User2");
+                });
+
             modelBuilder.Entity("MyBlazorServerApp.Bookmark", b =>
                 {
                     b.HasOne("MyBlazorServerApp.Post", "Post")
@@ -305,6 +401,11 @@ namespace MyBlazorServerApp.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("ChatRoom", b =>
+                {
+                    b.Navigation("Messages");
+                });
+
             modelBuilder.Entity("MyBlazorServerApp.Post", b =>
                 {
                     b.Navigation("Bookmarks");
@@ -327,6 +428,8 @@ namespace MyBlazorServerApp.Migrations
                     b.Navigation("Posts");
 
                     b.Navigation("ReceivedNotifications");
+
+                    b.Navigation("SentChatMessages");
                 });
 #pragma warning restore 612, 618
         }

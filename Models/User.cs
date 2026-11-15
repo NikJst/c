@@ -39,4 +39,5 @@ public class User
     // Коллекция для уведомлений, которые этот пользователь СТАРТОВАЛ (как автор/актер)
     public ICollection<Notification> CreatedNotifications { get; set; } = new List<Notification>();
     public List<Highlight> Highlights { get; private set; } = [];
+    public ICollection<ChatMessage> SentChatMessages { get; set; } = [];
 }

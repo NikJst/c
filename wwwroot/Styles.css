@@ -1,4 +1,28 @@
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  min-width: 0;
+}
+
+body {
+  max-width: 1080px;
+  overflow-x: hidden;
+}
+
+.meta-layout {
+  width: 100%;
+  max-width: 1080px;
+  min-width: 0;
+  margin: 0 auto;
+}
+
 .action-buttons-container {
   position: fixed;
   bottom: 10px; /* Над контейнером пагинации (60px + 10px отступ) */

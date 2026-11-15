@@ -1,7 +1,3 @@
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Components;
 public class NotificationDto
 {
     public int Id { get; set; }

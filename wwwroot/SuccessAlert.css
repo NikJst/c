@@ -15,8 +15,8 @@
   padding: 16px 20px;
   border-radius: 8px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  min-width: 600px;
-  max-width: 450px;
+  width: min(600px, calc(100vw - 40px));
+  max-width: calc(100vw - 40px);
 }
 
 .success-alert-icon {

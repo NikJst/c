@@ -6,6 +6,7 @@
 @inject IActionService actionService
 @inject ILogger<MainLayout> logger
 @inject IProfileService profileService
+@inject IChatService chatService
 @rendermode InteractiveServer
 <SuccessAlert @ref="successAlert" Duration="4000" />
 
@@ -37,32 +38,26 @@ else
         {
             <AuthorizeView Roles="User">
                 <Authorized>
-                    <!-- Вызов формы редактирования профиля -->
                     @if (UserId == userToken)
                     {
                         <button class="edit-button" @onclick="OpenForm">Изменить профиль
                         </button>
                     }
-                    @* else
+                    @if (UserId != userToken)
                     {
+                        <button class="edit-button" @onclick="CreateRoom" disabled="@isCreatingRoom">
+                            @(isCreatingRoom ? "Создание..." : "Создать диалог")
+                        </button>
+                        @if (roomCreationError is not null)
+                        {
+                            <p role="alert">@roomCreationError</p>
+                        }
+                    }
 
-                        <h3>ВЫ НА ЧУЖОЙ СТРАНИЦЕ</h3>
-                    } *@
-    
-                    <!-- Описание профиля -->
-                    @* <NotAuthorized>
-                    <h3>Access Denied</h3>
-                    <p>You do not have permission to view this page.</p>
-                    <a href="account/login">Log In</a>
-                </NotAuthorized> *@
                 </Authorized>
             </AuthorizeView>
             <div class="profile-info">
                 <h1>@_profileinfo?.Username</h1>
-                @* <h2> @_profileinfo?.Username</h2> *@
-                @* <h3>ID: @_profileinfo?.UserId</h3> *@
-                <!-- Пользовательское описание -->
-               
                 <p class="profile-bio"> .CSharp Developer 🚀
                     <h2> @_profileinfo?.Description</h2>
                 </p>
@@ -76,7 +71,7 @@ else
         <AuthorizeView Roles="User">
             <Authorized>
                 <button class="tab-btn @(activeTab == "posts" ? "active" : "")" @onclick='() => SetTab("posts")'>
-                    Мои посты
+                    Посты
                 </button>
             </Authorized>
             @* <NotAuthorized>
@@ -84,7 +79,7 @@ else
             </NotAuthorized> *@
         </AuthorizeView>
         <button class="tab-btn @(activeTab == "likes" ? "active" : "")" @onclick='() => SetTab("likes")'>
-            Лайки
+            Понравившиеся
         </button>
         <AuthorizeView Roles="User">
             <Authorized>
@@ -181,6 +176,27 @@ else
     [Parameter] public Guid UserId { get; set; }
     public EditProfile profileform;
     private SuccessAlert successAlert;
+    private bool isCreatingRoom;
+    private string? roomCreationError;
+
+    private async Task CreateRoom()
+    {
+        isCreatingRoom = true;
+        roomCreationError = null;
+
+        try
+        {
+            var (room, error) = await chatService.CreateRoomAsync(userToken, UserId);
+            await successAlert.Show("Диалог создан.");
+            if (error is not null)
+                await successAlert.Show(error);
+        }
+        catch (Exception ex)
+        {
+            await successAlert.Show("Ошибка при создании диалога");
+        }
+    }
+
     private async Task TriggerAlert()
     {
         await successAlert.Show($"Профиль успешно обновлен!");
@@ -383,7 +399,7 @@ else
     }
 
     /* Адаптивность для мобильных экранов */
-    (max-width: 735px) {
+    @@media (max-width: 735px) {
         .profile-header {
             flex-direction: column;
             text-align: center;

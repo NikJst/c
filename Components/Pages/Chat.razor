@@ -1,0 +1,617 @@
+@page "/chat/{UserId:guid}"
+@using System.Net
+@using Microsoft.AspNetCore.SignalR.Client
+@using Microsoft.EntityFrameworkCore.Metadata.Internal
+@implements IAsyncDisposable
+@inject IChatService chatService
+@inject ILogger<Chat> ChatLogger
+@inject IHttpContextAccessor HttpContextAccessor
+@inject NavigationManager navigationManager
+@rendermode InteractiveServer
+
+<SuccessAlert @ref="successAlert" Duration="6000" />
+<div class="chat-layout @(selectedRoom is null ? "view-list" : "view-thread")">
+    
+    <aside class="peer-sidebar">
+        <div class="sidebar-header">Чаты</div>
+        @if (connectionError is not null)
+        {
+            <div role="alert" class="connection-error">@connectionError</div>
+        }
+        else if (rooms.Count == 0)
+        {
+            <div class="empty-state">Диалогов пока нет</div>
+        }
+        <div class="peer-list">
+            @foreach (var room in rooms)
+            {
+
+                var isActive = selectedRoom?.Id == room.Id;
+                <div class="peer-item @(isActive ? "active" : "")">
+                    <button type="button" class="peer-select-btn" @onclick="() => SelectRoom(room)">
+                        <div class="avatar">@room.PeerName[0]</div>
+                        <div class="peer-meta">
+                            <div class="peer-row">
+                                <span class="peer-name">@room.PeerName</span>
+                                <span class="peer-time">@room.LastMessageTime.ToString()</span>
+                            </div>
+                            <div class="peer-preview">@room.LastMessage</div>
+                        </div>
+                    </button>
+                    @if (isActive)
+                    {
+                        <button type="button" class="peer-leave-btn" title="Покинуть чат" aria-label="Покинуть чат"
+                                @onclick="() => LeaveRoomAsync(room)">
+                            ×
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+    </aside>
+
+    <section class="chat-shell">
+        @if (selectedRoom is null)
+        {
+            <div class="empty-state">@(rooms.Count == 0 ? "Диалогов пока нет" : "Выберите собеседника")</div>
+        }
+        else
+        {
+            <header class="chat-header">
+                <button class="back-btn" type="button" aria-label="Назад" @onclick="CloseRoom">←</button>
+                <div class="avatar">@selectedRoom.PeerName[0]</div>
+                <div class="peer-info">
+                    <div class="peer-name">@selectedRoom.PeerName</div>
+                    <div class="peer-status">@selectedRoom.Status</div>
+                </div>
+            </header>
+
+
+
+            <div class="chat-messages">
+                <div class="date-divider"><span>Сегодня</span></div>
+
+                @foreach (var msg in selectedRoom.Messages)
+                {
+                    
+                    var isMine = msg.SenderId == currentUserId;
+                    <div class="msg-row @(isMine ? "mine" : "other")">
+                        <div class="bubble">
+                            <div class="text">@msg.Content</div>
+                            <div class="meta">
+                                <span class="time">@msg.SentAt.ToString("HH:mm")</span>
+                                @if (isMine)
+                                {
+                                    <span class="ticks">✓</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            @if (sendError is not null)
+            {
+                <div class="send-error" role="alert">@sendError</div>
+            }
+
+            <form class="chat-composer" @onsubmit="SendMessage">
+                <input class="composer-input" @bind="draft" @bind:event="oninput" placeholder="Сообщение" autocomplete="off"
+                       disabled="@isSending" />
+                <button class="send-btn" type="submit" disabled="@(isSending || string.IsNullOrWhiteSpace(draft))">
+                    Отправить
+                </button>
+            </form>
+        }
+    </section>
+</div>
+
+@code {
+    [CascadingParameter] private Guid userToken { get; set; }
+    [Parameter] public Guid UserId { get; set; }
+    private SuccessAlert successAlert;
+    private HubConnection? hubConnection;
+    private string? connectionError;
+    private string currentUserId = string.Empty;
+    private string draft = string.Empty;
+    private string? sendError;
+    private bool isSending;
+    private ChatRoomItem? selectedRoom;
+    private List<ChatRoomItem>? rooms = [];
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        hubConnection = new HubConnectionBuilder()
+        .WithUrl(navigationManager.ToAbsoluteUri("/chatNotificationHub"), options =>
+        {
+#if DEBUG // отключаем защиту от (MITM) на время разработки
+        options.HttpMessageHandlerFactory = handler =>
+        {
+            if (handler is HttpClientHandler clientHandler)
+            {
+                clientHandler.ServerCertificateCustomValidationCallback =
+                    HttpClientHandler.DangerousAcceptAnyServerCertificateValidator;
+            }
+            return handler;
+        };
+        options.WebSocketConfiguration = sockets =>
+        {
+            sockets.RemoteCertificateValidationCallback = (sender, cert, chain, errors) => true;
+        };
+#endif
+
+        })
+        .Build();
+        hubConnection.On<MessageItem>("ReceiveMsg", (message) =>
+        {
+            @* Console.WriteLine("Сообщение:" + message.Content); *@
+            selectedRoom.Messages.Add(new MessageItem(message.SenderId, message.Content, DateTime.Now));
+            InvokeAsync(StateHasChanged); //для обновления снаружи
+        });
+        hubConnection.On<string>("UserJoinedRoom", userName =>
+            {
+                InvokeAsync(StateHasChanged);
+            });
+        hubConnection.On<string>("UserLeftRoom", userName =>
+
+             InvokeAsync(StateHasChanged));
+
+        try
+        {
+            await hubConnection.StartAsync();
+            connectionError = null;
+        }
+        catch (HttpRequestException ex)
+        {
+            ChatLogger.LogError(ex, "Ошибка при создании подключения SignalR");
+        }
+        catch (Exception ex)
+        {
+            ChatLogger.LogError(ex, "Ошибка подключения");
+            connectionError = "Ошибка подключения к чату, попробуйте еще раз";
+        }
+        await SelectFirstRoom();
+    }
+
+    private async Task SelectFirstRoom()
+    {
+        currentUserId = userToken.ToString();
+        var (chatRoomItems, error) = await chatService.GetRoomsAsync(userToken);
+        rooms = chatRoomItems;
+        ChatLogger.LogWarning(error);
+        ChatLogger.LogWarning(rooms.Count.ToString());
+        @* Console.WriteLine(error); *@
+        var firstRoom = rooms.FirstOrDefault();
+        if (firstRoom is not null)
+        {
+            await SelectRoom(firstRoom);
+        }
+
+        isLoading = false;
+    }
+    private async Task TriggerAlert(string message)
+    {
+        await successAlert.Show(message);
+    }
+    private async Task SelectRoom(ChatRoomItem room)
+    {
+        selectedRoom = room;
+        await GetMessagesAsync(room);
+        await JoinRoomAsync(room);
+    }
+
+    private void CloseRoom()
+    {
+        selectedRoom = null;
+    }
+    private async Task LeaveRoomAsync(ChatRoomItem room)
+    {
+        var connection = hubConnection;
+        if (connection?.State == HubConnectionState.Connected)
+        {
+            try
+            {
+                await connection.InvokeAsync("LeaveRoom", room.Id);
+            }
+            catch (Exception ex)
+            {
+                ChatLogger.LogWarning(ex, "Не удалось покинуть комнату {RoomId}", room.Id);
+            }
+        }
+
+        if (selectedRoom?.Id == room.Id)
+        {
+            selectedRoom = null;
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        @* if (selectedRoom is not null)
+        {
+            await LeaveRoomAsync(selectedRoom);
+        } *@
+
+        if (hubConnection is not null)
+        {
+            await hubConnection.DisposeAsync();
+            hubConnection = null;
+        }
+    }
+
+    private async Task SendMessage()
+    {
+        if (selectedRoom is null) return;
+
+        var text = draft.Trim();
+        if (string.IsNullOrEmpty(text)) return;
+
+        try
+        {
+            var message = await chatService.SendMessageAsync(selectedRoom.Id, userToken, text);
+            selectedRoom.Messages.Add(new MessageItem(message.SenderId.ToString(), message.Content, message.SentAt.LocalDateTime));
+            draft = string.Empty;
+        
+            await hubConnection.InvokeAsync("SendMessageToRoom", selectedRoom.Id, message);
+        }
+        catch (Exception ex)
+        {
+            ChatLogger.LogError(ex, "Ошибка отправки сообщения, попробуйте еще раз");
+        }
+    }
+
+    private async Task GetMessagesAsync(ChatRoomItem room)
+    {
+        var messages = await chatService.GetMessagesAsync(room.Id, userToken);
+        room.Messages.Clear();
+        room.Messages.AddRange(messages.Select(message => new MessageItem(
+            message.SenderId.ToString(),
+            message.Content,
+            message.SentAt.LocalDateTime)));
+    }
+    private async Task JoinRoomAsync(ChatRoomItem room)
+    {
+        var connection = hubConnection;
+
+        if (connection?.State != HubConnectionState.Connected)
+        {
+            connectionError = "Нет подключения к чату.";
+            return;
+        }
+        try
+        {
+            await connection.InvokeAsync("JoinRoom", room.Id);
+            connectionError = null;
+        }
+        catch (Exception ex)
+        {
+            ChatLogger.LogError(ex, "Не удалось подключиться к комнате {RoomId}", room.Id);
+            connectionError = "Не удалось подключиться к диалогу.";
+        }
+    }
+
+
+}
+<style>
+    .chat-layout {
+        display: -webkit-flex;
+        height: 700px;
+        width: 92%;
+        max-width: 2000px;
+        margin: 0 auto;
+        background: #f5f5f5;
+        color: #1a1d21;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        overflow: hidden;
+        margin-top: 100px;
+    }
+
+    .peer-sidebar {
+        width: 280px;
+        flex-shrink: 0;
+        background: #ffffff;
+        border-right: 1px solid #e5e7eb;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .sidebar-header {
+        padding: 14px 16px;
+        font-size: 16px;
+        font-weight: 600;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .peer-list {
+        flex: 1;
+        overflow-y: auto;
+    }
+
+    .peer-item {
+        width: 100%;
+        background: transparent;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        border-bottom: 1px solid #f3f4f6;
+    }
+
+    .peer-select-btn {
+        flex: 1;
+        min-width: 0;
+        border: none;
+        background: transparent;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .peer-leave-btn {
+        margin-right: 8px;
+        padding: 4px 9px;
+        border: none;
+        border-radius: 6px;
+        background: transparent;
+        color: #6b7280;
+        font-size: 20px;
+        cursor: pointer;
+    }
+
+    .peer-leave-btn:hover {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .peer-item.active {
+        background: #eef2ff;
+    }
+
+    .peer-item:hover,
+    .peer-item.active:hover {
+        background: #dbeafe;
+    }
+
+    .peer-meta {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .peer-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 6px;
+    }
+
+    .peer-name {
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .peer-time {
+        font-size: 11px;
+        color: #6b7280;
+        flex-shrink: 0;
+    }
+
+    .peer-preview {
+        font-size: 13px;
+        color: #6b7280;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-top: 2px;
+    }
+
+    .chat-shell {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        background: #f4f5f7;
+    }
+
+    .empty-state {
+        margin: auto;
+        color: #6b7280;
+        font-size: 14px;
+    }
+
+    .chat-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        background: #ffffff;
+        border-bottom: 1px solid #e5e7eb;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+
+    .back-btn {
+        display: none;
+        border: none;
+        background: transparent;
+        font-size: 20px;
+        color: #374151;
+        padding: 4px 6px;
+        cursor: pointer;
+    }
+
+    .avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #e5e7eb;
+        color: #1f2937;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .peer-info {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .peer-status {
+        font-size: 12px;
+        color: #16a34a;
+    }
+
+    .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 12px 12px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .chat-system-notice {
+        padding: 6px 12px;
+        color: #6b7280;
+        background: #ffffff;
+        font-size: 12px;
+        text-align: center;
+    }
+
+    .date-divider {
+        align-self: center;
+        margin: 6px 0 10px;
+    }
+
+    .date-divider span {
+        background: #e5e7eb;
+        color: #4b5563;
+        font-size: 12px;
+        padding: 3px 10px;
+        border-radius: 999px;
+    }
+
+    .msg-row {
+        display: flex;
+        width: 100%;
+    }
+
+    .msg-row.mine {
+        justify-content: flex-end;
+    }
+
+    .msg-row.other {
+        justify-content: flex-start;
+    }
+
+    .bubble {
+        max-width: 78%;
+        padding: 8px 11px 6px;
+        border-radius: 16px;
+        font-size: 15px;
+        line-height: 1.38;
+        word-wrap: break-word;
+        box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+    }
+
+    .msg-row.other .bubble {
+        background: #ffffff;
+        color: #1a1d21;
+        border-bottom-left-radius: 4px;
+    }
+
+    .msg-row.mine .bubble {
+        background: #dcfce7;
+        color: #14261c;
+        border-bottom-right-radius: 4px;
+    }
+
+    .meta {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 4px;
+        margin-top: 3px;
+        font-size: 11px;
+        color: #6b7280;
+    }
+
+    .ticks {
+        color: #16a34a;
+        letter-spacing: -2px;
+    }
+
+    .chat-composer {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 10px;
+        padding-bottom: calc(8px + env(safe-area-inset-bottom));
+        background: #ffffff;
+        border-top: 1px solid #e5e7eb;
+    }
+
+    .composer-input {
+        flex: 1;
+        border: 1px solid #d1d5db;
+        background: #f9fafb;
+        color: #111827;
+        border-radius: 20px;
+        padding: 9px 14px;
+        font-size: 15px;
+        outline: none;
+    }
+
+    .composer-input:focus {
+        border-color: #9ca3af;
+        background: #ffffff;
+    }
+
+    .send-btn {
+        width: 38px;
+        height: 38px;
+        border: none;
+        border-radius: 50%;
+        background: #16a34a;
+        color: #ffffff;
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .send-btn:disabled {
+        background: #d1d5db;
+        cursor: default;
+    }
+
+    @@media (max-width: 700px) {
+        .peer-sidebar {
+            width: 100%;
+            border-right: none;
+        }
+
+        .back-btn {
+            display: inline-flex;
+        }
+
+        .chat-layout.view-list .chat-shell {
+            display: none;
+        }
+
+        .chat-layout.view-thread .peer-sidebar {
+            display: none;
+        }
+    }
+</style>

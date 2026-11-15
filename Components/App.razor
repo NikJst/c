@@ -6,8 +6,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <base href="/" />
+    <RadzenTheme Theme="material" />
     <link rel="stylesheet" href="CardForm.css" />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="Styles.css" />
     <link rel="stylesheet" href="Login.css" />
     @* <link rel="stylesheet" href="Register.css" /> *@
     <link rel="stylesheet" href="SuccessAlert.css" />
@@ -30,6 +31,9 @@
     <script src="js/highlight.js"></script>
     <script src="_framework/blazor.web.js"></script>
     <script src="js/authHelpers.js"></script>
+    <script
+    src="_content/Radzen.Blazor/Radzen.Blazor.js?v=@(typeof(Radzen.Colors).Assembly.GetName().Version)"></script>
+
 </body>
 
 </html>

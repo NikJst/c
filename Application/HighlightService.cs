@@ -155,6 +155,8 @@ public class HighlightService : IHighlightService
     }
     public async Task<List<ViewPostDto>> Get(ILookup<Guid, Highlight> highlights, List<ViewPostDto> posts, Guid userid)
     {
+
+        // обернуть наверное все это поскольку ошибка может быть только в крайних случаях
         foreach (var post in posts)
         {
             if (string.IsNullOrEmpty(post.Text))

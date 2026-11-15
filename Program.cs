@@ -1,16 +1,21 @@
-using MyBlazorServerApp;
-using System.ComponentModel.DataAnnotations;
+
 using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using MyApp.Core.Security;
-using Microsoft.AspNetCore.Authentication;
-using System.Security.Claims;
 using Microsoft.AspNetCore.Components.Server.Circuits;
+using Radzen;
 
 
 var builder = WebApplication.CreateBuilder(args);
-
+#if DEBUG
+builder.Services.AddHttpClient("UnsafeClient")
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+    {
+        ServerCertificateCustomValidationCallback =
+            HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+    });
+#endif
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
@@ -37,7 +42,7 @@ builder.Services.AddSingleton<Func<string, string, bool>>((password, hash) =>
 );
 builder.Services.AddSignalR();
 builder.Services.AddAuthorization();
-
+builder.Services.AddRadzenComponents();
 // builder.Services.AddScoped<IUserService, UserService>();
 
 builder.Services.AddScoped<IHasher, Hasher>();
@@ -61,6 +66,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ProtectedSessionStorage>();
 builder.Services.AddScoped<IPostState, PostState>();
 builder.Services.AddScoped<CircuitHandler, OnlineCircuitHandler>();
+builder.Services.AddScoped<IChatService, ChatService>();
 builder.Services.AddSingleton<OnlineUsers, OnlineUsers>();
 builder.Services.AddSingleton<INotificationsService, NotificationsService>();
 
@@ -84,6 +90,7 @@ app.UseHttpsRedirection();
 
 app.UseHttpLogging();
 app.MapHub<NotificationHub>("/notificationHub");
+app.MapHub<ChatHub>("/chatNotificationHub");
 app.UseAntiforgery();
 
 app.MapStaticAssets();

@@ -73,7 +73,8 @@ else
         _posts = null;
         _posts = await postService.GetAllPosts(PageNumber, 5, userToken);
         var ids = _posts.Select(p => p.PostId).ToList();
-        try
+        // здесь ловить только общие исключеняи
+        try // убрать
         {
             actionsDto = await actionService.GetMyAction(ids, userToken);
 

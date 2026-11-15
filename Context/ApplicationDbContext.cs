@@ -9,19 +9,50 @@ public class ApplicationDbContext : DbContext
     public DbSet<User> Users { get; set; }
     public DbSet<Notification> Notifications { get; set; }
     public DbSet<Highlight> Highlights { get; set; }
+    public DbSet<ChatRoom> ChatRooms { get; set; }
+    public DbSet<ChatMessage> ChatMessages { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) //цепочка
     {
         base.OnModelCreating(modelBuilder);
 
-        // Конфигурация для DateTime - используем UTC
+        modelBuilder.Entity<ChatRoom>()
+            .HasOne(room => room.User1)
+            .WithMany()
+            .HasForeignKey(room => room.OneUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<ChatRoom>()
+            .HasOne(room => room.User2)
+            .WithMany()
+            .HasForeignKey(room => room.TwoUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // modelBuilder.Entity<ChatRoom>()
+        //     .ToTable(table => table.HasCheckConstraint(
+        //         "CK_ChatRooms_DifferentUsers",
+        //         "\"OneUserId\" <> \"TwoUserId\""));
+
+        modelBuilder.Entity<ChatMessage>()
+            .HasOne<ChatRoom>()
+            .WithMany(room => room.Messages)
+            .HasForeignKey(message => message.RoomId)
+            .OnDelete(DeleteBehavior.Cascade);// предотвращаем удаление если существуют зависимые сущности
+
+        modelBuilder.Entity<ChatMessage>()
+            .HasOne(message => message.Sender)
+            .WithMany(user => user.SentChatMessages)
+            .HasForeignKey(message => message.SenderId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+
         modelBuilder.Entity<User>()
             .Property(u => u.CreatedAt)
             .HasConversion(
                 v => v.ToUniversalTime(),
                 v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
 
-        modelBuilder.Entity<Like>() // все ниже описанное действительно к одной (1) сущности LIKE
+        modelBuilder.Entity<Like>()
                     .HasOne(l => l.User)             // У одной LIKE есть один автор (User) LIKE не могут делить оба автора. 
                     .WithMany(u => u.Likes)         // субьективная точка зрения POST на сущность LIKE - один POST может иметь много сущностей LIKE
                     .HasForeignKey(l => l.UserId) // В таблице Like поле UserId является ключом
@@ -55,11 +86,10 @@ public class ApplicationDbContext : DbContext
 
         modelBuilder.Entity<User>()
         .HasMany(u => u.Posts)
-        .WithOne(p => p.User)               //==> пост принадлежит одному пользователю
+        .WithOne(p => p.User)
         .OnDelete(DeleteBehavior.Cascade);
 
-        // 3. Композитный ключ (ВАЖНО!)
-        // Чтобы один пользователь не мог лайкнуть один и тот же пост дважды
+        //  Композитный ключ
         modelBuilder.Entity<Like>()
             .HasKey(l => new { l.UserId, l.PostId });
 
@@ -89,8 +119,6 @@ public class ApplicationDbContext : DbContext
 
         // modelBuilder.Entity<Highlight>()
         //     .HasKey(h => new { h.UserId, h.PostId });
-
-
 
     }
 }
