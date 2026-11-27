@@ -213,6 +213,7 @@
             try
             {
                 await connection.InvokeAsync("LeaveRoom", room.Id);
+                // пока что не работает. сделать правки в бд чтобы не заходить в комнату повторно.
             }
             catch (Exception ex)
             {

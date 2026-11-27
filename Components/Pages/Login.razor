@@ -12,20 +12,12 @@
 <div class="meta-login-container">
     <div class="meta-login-card" tabindex="0">
         <div class="meta-logo-area" style="text-align: center;">
-            <h1 class="meta-brand-text">Cloud of Ideas</h1>
+            <h1 class="meta-brand-text">Open Ideas</h1>
             <p class="meta-subtitle">Войдите, чтобы продолжить</p>
         </div>
 
         <EditForm Model="@loginModel" OnValidSubmit="HandleLogin" tabindex="0">
             <DataAnnotationsValidator />
-
-            @* <div class="meta-input-group">
-                <InputText id="email" 
-                           class="meta-input" 
-                           placeholder="Электронный адрес или номер телефона" 
-                           @bind-Value="loginModel.Email" />
-                <ValidationMessage For="@(() => loginModel.Email)" class="meta-error" />
-            </div> *@
             <div class="meta-input-group">
                 <InputText id="username" autofocus class="meta-input" placeholder="username"
                            @bind-Value="loginModel.Username" />
@@ -56,7 +48,6 @@
 @code {
     private LoginDto loginModel = new();
     private SuccessAlert successAlert;
-    private string errorMessage = "";
     private async Task TriggerAlert(string message)
     {
         await successAlert.Show(message);
@@ -71,8 +62,9 @@
         if (result.IsFailed)
         {
             // Берем текст первой ошибки из коллекции FluentResults
-            //Тот же самый что тект из сервиса
-            errorMessage = result.Errors.First().Message;
+            var errorMessage = result.Errors.First().Message;
+            await TriggerAlert(errorMessage);
+            return;
         }
     
         // УСПЕХ: Достаем объект пользователя из типизированного Result<User>
@@ -81,7 +73,7 @@
         await JS.InvokeVoidAsync("authHelpers.triggerLogin", user.Item2);
 
         await TriggerAlert("ВЫ ВОШЛИ В СИСТЕМУ");
-        Navigation.NavigateTo($"/profile/{user.Item2}", forceLoad: true);
+        Navigation.NavigateTo($"/pofile/{user.Item2}", forceLoad: true);
 
 
 

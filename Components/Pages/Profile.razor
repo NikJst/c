@@ -1,7 +1,8 @@
 @page "/profile/{UserId:guid}"
-@using Microsoft.AspNetCore.Components.Authorization;
 @using System.Security.Claims;
+@using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components;
+@using Microsoft.AspNetCore.Components.Authorization;
 @inject IPostService postService
 @inject IActionService actionService
 @inject ILogger<MainLayout> logger
@@ -9,6 +10,7 @@
 @inject IChatService chatService
 @rendermode InteractiveServer
 <SuccessAlert @ref="successAlert" Duration="4000" />
+
 
 @if (_username == null)
 {
