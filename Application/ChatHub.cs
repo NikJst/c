@@ -25,7 +25,7 @@ public class ChatHub : Hub
     public async Task SendMessageToRoom(string roomId, ChatMessage message)
     {
         System.Console.WriteLine("// Пользователь отправил сообщение ");
-        await Clients.Group(roomId).SendAsync("ReceiveMsg", message);
+        await Clients.OthersInGroup(roomId).SendAsync("ReceiveMsg", message);
     }
 
 }

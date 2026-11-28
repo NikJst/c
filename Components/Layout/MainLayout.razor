@@ -37,14 +37,12 @@
             </a>
             <AuthorizeView Roles="User">
                 <Authorized>
-                    <button @onclick="OpenForm" class="post-submit-btn" style="position: absolute; right: 0;">
+                    <button @onclick="OpenForm" class="post-submit-btn" style="right: 144px;">
                         +
                     </button>
-                    <button class="profile-btn" style="position: fixed;
-                        right: 80px;
-                        top: 30%;
-                        transform: translateY(-50%);" @onclick="GoToProfile">
-                        Profile
+                    <button class="profile-avatar-btn" title="@_username" aria-label="Перейти в профиль"
+                            @onclick="GoToProfile">
+                        @GetProfileInitial()
                     </button>
                 </Authorized>
             </AuthorizeView>
@@ -287,7 +285,15 @@
     }
 
 
+    private char GetProfileInitial()
+    {
+        _username = _username?.Trim();
+        return string.IsNullOrEmpty(_username)
+            ? '?'
+            : char.ToUpperInvariant(_username[0]);
+    }
     private void GoToProfile() => NavigationManager.NavigateTo($"profile/{userToken}");
+
     private void GoToLogin() => NavigationManager.NavigateTo("login");
 
     public void Dispose()
@@ -321,24 +327,35 @@
         box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
     }
 
-    .profile-btn {
-        position: absolute;
-        background-color: #5e5d5d;
-        color: #ffffff;
-        border: 1px solid #111111;
-        border-radius: 8px;
-        font-size: 15px;
-        font-weight: 500;
+    .profile-avatar-btn {
+        position: fixed;
+        right: 80px;
+        top: 24px;
+        width: 48px;
         height: 48px;
-        width: auto;
-        margin-left: 0;
-        margin-top: 20px;
+        padding: 0;
+        border: none;
+        border-radius: 50%;
+        background-color: #005eff;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        font-weight: bold;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
         cursor: pointer;
-        transition: all 0.2s ease-in-out;
+        z-index: 1001;
+        transition: background-color 0.2s ease-in-out;
+    }
+
+    .profile-avatar-btn:hover {
+        background-color: #004bd6;
     }
 
     .post-submit-btn {
         position: fixed;
+        top: 24px;
         background-color: #5e5d5d;
         color: #ffffff;
         border: 1px solid #111111;
@@ -346,9 +363,8 @@
         font-size: 15px;
         font-weight: 500;
         height: 48px;
-        width: 5%;
-        margin-right: 20%;
-        /* margin-top: 10px; */
+        width: 48px;
+        margin: 0;
         cursor: pointer;
         transition: all 0.2s ease-in-out;
     }
@@ -462,7 +478,7 @@
         right: 0;
         height: 96px;
         background-color: #c6c9cb;
-        box-shadow: inset 0 1px 17px 20px rgb(255 255 255 / 0%);
+        box-shadow: 0px 15px 20px 11px rgb(105 111 118 / 6%);
         z-index: 1000;
         display: flex;
         align-items: center;

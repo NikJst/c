@@ -25,7 +25,14 @@ else
         <header class="profile-header">
             <div class="profile-avatar">
                 <!-- Временная заглушка вместо фото профиля (первая буква имени) -->
-                <span>@_profileinfo?.Username?.FirstOrDefault()</span>
+                <span>
+                    @if (!string.IsNullOrEmpty(_profileinfo?.Username))
+                    {
+                        @char.ToUpperInvariant(_profileinfo.Username.FirstOrDefault())
+                    }
+
+
+                </span>
             </div>
             @if (_profileinfo?.UserId != null)
                         
