@@ -4,9 +4,9 @@ public class NotificationDto
     public bool IsRead { get; set; }
     public NotificationType Kind { get; set; }
     public bool? Accepted { get; set; }
-    public string SenderUsername { get; set; }
+    public string? SenderUsername { get; set; }
     public DateTime CreatedAt { get; set; }
-    public Guid PostId { get; set; } //уведомление связанное с постом
+    public Guid? PostId { get; set; } //уведомление связанное с постом
     public Guid UserId { get; set; } //получатель
     public Guid SenderId { get; set; } //отправитель
 

@@ -166,14 +166,13 @@ namespace MyBlazorServerApp.Migrations
                     b.Property<int>("Kind")
                         .HasColumnType("integer");
 
-                    b.Property<Guid>("PostId")
+                    b.Property<Guid?>("PostId")
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("SenderId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("SenderUsername")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<Guid>("UserId")
@@ -367,9 +366,7 @@ namespace MyBlazorServerApp.Migrations
                 {
                     b.HasOne("MyBlazorServerApp.Post", "Post")
                         .WithMany()
-                        .HasForeignKey("PostId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("PostId");
 
                     b.HasOne("MyBlazorServerApp.User", "Actor")
                         .WithMany("CreatedNotifications")

@@ -15,13 +15,13 @@ public class Notification
 
     public DateTime CreatedAt { get; set; }
 
-    public Guid PostId { get; set; } //уведомление связанное с постом
+    public Guid? PostId { get; set; } //уведомление связанное с постом
     public Post? Post { get; set; }//навигация к посту
 
     public Guid UserId { get; set; } //получатель
     public User? User { get; set; }//навигация к получателю
 
     public Guid SenderId { get; set; } //отправитель
-    public string SenderUsername { get; set; }
+    public string? SenderUsername { get; set; }//обновлять при смене имени !
     public User? Actor { get; set; }  // навигация к User у отправителя
 }

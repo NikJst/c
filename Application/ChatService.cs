@@ -76,10 +76,7 @@ public class ChatService : IChatService
         return messages;
     }
 
-    public async Task<(Guid? room, string? error)> CreateRoomAsync(
-        Guid oneUserId,
-        Guid twoUserId,
-        CancellationToken cancellationToken = default)
+    public async Task<(Guid? room, string? error)> CreateRoomAsync(Guid oneUserId, Guid twoUserId, CancellationToken cancellationToken = default)
     {
         await using var db = await _dbContextFactory.CreateDbContextAsync(cancellationToken);
 
@@ -93,7 +90,7 @@ public class ChatService : IChatService
 
         if (roomId is not null)
         {
-            return (roomId.Value, null); //возвращаем комнату
+            return (roomId.Value, "Комната уже существует!"); //возвращаем комнату
         }
 
 
@@ -106,7 +103,7 @@ public class ChatService : IChatService
         };
         db.ChatRooms.Add(room);
         await db.SaveChangesAsync(cancellationToken);
-        return (room.Id, null);
+        return (room.Id, "Создание чата успешно завершено");
         //         catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         // {
         //     return (null, "Комната уже существует!");

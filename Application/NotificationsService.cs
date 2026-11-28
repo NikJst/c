@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.SignalR;
 public interface INotificationsService
 {
-    Task CreateNotification(Guid actorId, Guid postId, Guid user, NotificationType type, bool? accepted);
+    Task CreateNotification(Guid actorId, Guid? postId, Guid user, NotificationType type, bool? accepted);
     Task DeleteNotification(int notificationId);
     Task<List<NotificationDto>> GetAllNotifications(Guid me);
     // Task<bool> RespondToNotification(int notificationId, Guid responderId, bool accepted);
@@ -45,7 +45,7 @@ public class NotificationsService : INotificationsService
 
     public async Task CreateNotification(
         Guid sender,
-        Guid postId,
+        Guid? postId,
         Guid receiver,
         NotificationType type,
         bool? accepted)
@@ -80,6 +80,8 @@ public class NotificationsService : INotificationsService
         };
 
         await hubContext.Clients.User(receiver.ToString()).SendAsync("ReceiveNotification", notificationDto);
+
+
     }
     public async Task DeleteNotification(int notificationId)
     {

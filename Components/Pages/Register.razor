@@ -105,8 +105,6 @@
         }
         @* await AuthStateProvider.GetAuthenticationStateAsync(); *@
         await JS.InvokeVoidAsync("authHelpers.triggerCookieRefresh", userId);
-
-        await TriggerAlert("Имя пользователся занято");
         Navigation.NavigateTo($"/profile/{userId}", forceLoad: true);
 
         

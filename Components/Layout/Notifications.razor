@@ -2,6 +2,8 @@
 @rendermode InteractiveServer
 @inject NavigationManager navigationManager
 @inject INotificationsService notificationsService
+@inject IChatService chatService
+@inject ILogger<Notifications> logger
 
 <div class="notification-container">
 
@@ -54,7 +56,23 @@
 
     private async Task Respond(NotificationDto notification)
     {
-        
+        //доролнительная опция возможно декоратор
+        if (notification.Kind == NotificationType.Invitation)
+        {
+
+            try
+            {
+                var (room, error) = await chatService.CreateRoomAsync(notification.SenderId, notification.UserId);
+
+                if (room is not null) { }
+                logger.LogInformation("Чат успешно создан");
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Ошибка при создании чата");
+            }
+        }
+
         //navigationManager.NavigateTo($"/posts/{notification.PostId}");
 
         await notificationsService.CreateNotification(

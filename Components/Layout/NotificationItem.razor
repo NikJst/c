@@ -22,12 +22,11 @@
         else
         {
             <div class="notification-actions">
-                <button @onclick="() => OnButtonClick(Dto, true)" class="notification-accept-btn">Обсудить</button>
+                <button @onclick="() => OnButtonClick(Dto, true)" class="notification-accept-btn">Принять</button>
                 <button @onclick="() => OnButtonClick(Dto, false)" class="notification-reject-btn">Отклонить</button>
             </div>
         }
     }
-    
     else if (Dto.Kind == NotificationType.Response)
     {
         <span>
@@ -42,6 +41,24 @@
 
         </span>
     }
+    else if (Dto.Kind == NotificationType.Invitation)
+    {
+        <span>@Dto.SenderUsername.ToString() хочет обсудить с вами что то в личном чате</span>
+        <span>Примите или отклоните приглашение</span>
+        @if (Dto.Accepted.HasValue)
+        {
+            <span>@(Dto.Accepted.Value ? "Вы приняли ответ" : "Вы отклонили ответ")</span>
+            //после того как принял ответ, нужно удалить уведомление с запросом
+        }
+        else
+        {
+            <div class="notification-actions">
+                <button @onclick="() => OnButtonClick(Dto, true)" class="notification-accept-btn">Принять</button>
+                <button @onclick="() => OnButtonClick(Dto, false)" class="notification-reject-btn">Отклонить</button>
+            </div>
+        }
+    }
+
     @* < span class="author-name"> @Dto.SenderId.ToString() </ span>
     < span class="DateTime"> @Dto.CreatedAt.ToString() </ span> *@
 
