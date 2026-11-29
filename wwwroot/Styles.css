@@ -131,6 +131,8 @@ margin: 0 auto;
     width: 390px;
     max-width: 90%;
     margin-top: 4rem;
+        padding-left: 50px;
+
     position: relative;
     /* box-shadow: 0 0 84px rgb(176 177 177); */
     /* transition: transform 0.3s ease; */
@@ -143,14 +145,14 @@ margin: 0 auto;
 
 button img {
   /* ИКОНКИ КАРТОЧЕК  */
-  width: 25px;
-  height: 25px;
+  width: 20px;
+  height: 20px;
   display: block;
 }
 
 .text-block {
   margin-top: 0.2rem;
-  font-size: 28px;
+  font-size: 22px;
   font-family: monospace;
   font-weight: 500;
   word-wrap: break-word;
@@ -171,21 +173,24 @@ button img {
 }
 
 .buttons-bottom {
-  
   display: flex;
-  justify-content: space-between; /* равномерно распределяем кнопки */
+  justify-content: flex-start;
+  gap: 4px;
   margin-top: 1rem; /* отступ сверху от текста */
 }
 
-.buttons-bottom button {
-  flex: 1;
-  margin: 0 0.1rem;
-  /* padding: 0.8rem; */
+.buttons-bottom > button {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  margin: 15px;
+  padding: 0;
   border: none;
   border-radius: 8px;
   background-color: #b0a5a500;
-  /* color: rgb(136, 136, 136); */
-  font-size: 0.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
   cursor: pointer;
 }
 
@@ -387,7 +392,7 @@ footer {
 /* Дата создания */
 .post-date {
   color: #999;
-  font-size: 11px;
+  font-size: 16px;
   margin-left: 5px;
 }
 

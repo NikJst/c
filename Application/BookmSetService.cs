@@ -28,9 +28,9 @@ public class BookmarkService : IBookmarkService
         {
             try
             {
-                _logger.LogWarning($"Закладка уже существует");
+                _logger.LogInformation($"Закладка уже существует");
                 _context.Bookmarks.Remove(bookmark);
-                _logger.LogWarning("Удаляем");
+                _logger.LogInformation("Удаляем");
                 await _context.SaveChangesAsync();// сохраняем изменения в базе данных
                 return true;
 
@@ -39,6 +39,7 @@ public class BookmarkService : IBookmarkService
                     (Exception ex)
             {
                 _logger.LogError(ex, "ПРОИЗОШЛ СБОЙ ПРИ УАЛЕНИИ ЗАКЛАДКИ");
+                return false;
             }
         }
         else
@@ -61,7 +62,7 @@ public class BookmarkService : IBookmarkService
                     NotificationType.Bookmark,
                     null);
 
-                _logger.LogWarning($"Пользователь {userId} создал new Like и добавил его к посту {postId}");
+                _logger.LogInformation($"Пользователь {userId} создал new Bookmark и добавил его к посту {postId}");
             }
             catch
                    (Exception ex)

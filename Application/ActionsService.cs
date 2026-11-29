@@ -37,8 +37,8 @@ public class ActionService : IActionService
 
         ActionsDto actionsDto = new()
         {
-            MyLikes = await likes.Select(l => l.PostId).ToHashSetAsync(),
-            MyBookmarks = await bookmarks.Select(l => l.PostId).ToHashSetAsync(),
+            MyLikes = likes.Select(l => l.PostId).ToHashSet(),
+            MyBookmarks = bookmarks.Select(l => l.PostId).ToHashSet(),
         };
         return actionsDto;
     }

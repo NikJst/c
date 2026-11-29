@@ -69,7 +69,18 @@
 
 
             <div class="chat-messages">
-                <div class="date-divider"><span>Сегодня</span></div>
+                @if (showWelcomeCard)
+                {
+                    <div class="welcome-card">
+                        <div class="welcome-avatar">@selectedRoom.PeerName[0]</div>
+                        <div class="welcome-name">@selectedRoom.PeerName</div>
+                        <div class="welcome-text">Начните новый диалог. Отправьте первое сообщение.</div>
+                    </div>
+                }
+                else
+                {
+                    <div class="date-divider"><span>Сегодня</span></div>
+                }
 
                 @foreach (var msg in selectedRoom.Messages)
                 {
@@ -116,6 +127,7 @@
     private string draft = string.Empty;
     private string? sendError;
     private bool isSending;
+    private bool showWelcomeCard;
     private ChatRoomItem? selectedRoom;
     private List<ChatRoomItem>? rooms = [];
     private bool isLoading = true;
@@ -152,6 +164,7 @@
                 message.SenderId,
                 message.Content,
                 message.SentAt));
+            showWelcomeCard = false;
 
             InvokeAsync(StateHasChanged);
         });
@@ -185,8 +198,8 @@
         currentUserId = userToken.ToString();
         var (chatRoomItems, error) = await chatService.GetRoomsAsync(userToken);
         rooms = chatRoomItems;
-        ChatLogger.LogWarning(error);
-        ChatLogger.LogWarning(rooms.Count.ToString());
+        @* ChatLogger.LogWarning(error); *@
+        @* ChatLogger.LogWarning(rooms.Count.ToString()); *@
         @* Console.WriteLine(error); *@
         var firstRoom = rooms.FirstOrDefault();
         if (firstRoom is not null)
@@ -203,7 +216,16 @@
     private async Task SelectRoom(ChatRoomItem room)
     {
         selectedRoom = room;
-        await GetMessagesAsync(room);
+
+
+        if (await GetMessagesAsync(room)) //если это первое сообщение то показать уведомлеине
+        {
+            showWelcomeCard = false;
+        }
+        else
+        {
+            showWelcomeCard = true;
+        }
         await JoinRoomAsync(room);
     }
 
@@ -258,6 +280,7 @@
         {
             var message = await chatService.SendMessageAsync(selectedRoom.Id, userToken, text);
             selectedRoom.Messages.Add(new MessageItem(message.SenderId.ToString(), message.Content, message.SentAt.LocalDateTime));
+            showWelcomeCard = false;
             draft = string.Empty;
         
             await hubConnection.InvokeAsync("SendMessageToRoom", selectedRoom.Id, message);
@@ -268,14 +291,17 @@
         }
     }
 
-    private async Task GetMessagesAsync(ChatRoomItem room)
+    private async Task<bool> GetMessagesAsync(ChatRoomItem room)
     {
         var messages = await chatService.GetMessagesAsync(room.Id, userToken);
+        if (!messages.Any())
+            return false;
         room.Messages.Clear();
         room.Messages.AddRange(messages.Select(message => new MessageItem(
             message.SenderId.ToString(),
             message.Content,
             message.SentAt.LocalDateTime)));
+        return true;
     }
     private async Task JoinRoomAsync(ChatRoomItem room)
     {
@@ -502,6 +528,44 @@
         background: #ffffff;
         font-size: 12px;
         text-align: center;
+    }
+
+    .welcome-card {
+        width: min(360px, calc(100% - 32px));
+        margin: auto;
+        padding: 24px;
+        border: 1px solid #e4e6eb;
+        border-radius: 18px;
+        background: #ffffff;
+        box-shadow: 0 2px 10px rgba(28, 30, 33, 0.08);
+        text-align: center;
+    }
+
+    .welcome-avatar {
+        width: 72px;
+        height: 72px;
+        margin: 0 auto 12px;
+        border-radius: 50%;
+        background: #0866ff;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        font-weight: 700;
+    }
+
+    .welcome-name {
+        color: #050505;
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+
+    .welcome-text {
+        color: #65676b;
+        font-size: 14px;
+        line-height: 1.45;
     }
 
     .date-divider {

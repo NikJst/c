@@ -56,12 +56,13 @@
 
     private async Task Respond(NotificationDto notification)
     {
-        //доролнительная опция возможно декоратор
+        //отдельная обработка для диалога чтобы вызывать логику создания комнаты
         if (notification.Kind == NotificationType.Invitation)
         {
 
             try
             {
+                //нужно также добавить оповещение и вариант отклонения реализовать
                 var (room, error) = await chatService.CreateRoomAsync(notification.SenderId, notification.UserId);
 
                 if (room is not null) { }
