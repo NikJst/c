@@ -1,11 +1,6 @@
 @page "/"
 @rendermode InteractiveServer
-@using System.ComponentModel.DataAnnotations;
-@using System.Reflection.Metadata
-@using System.Security.Claims
-@using System.Xml.Serialization
-@using Microsoft.AspNetCore.Components.Authorization
-@using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage
+@implements IDisposable
 @inject OnlineUsers onlineUsers
 @inject IPostState postState
 @inject IActionService actionService
@@ -62,12 +57,6 @@ else
         _modalRef?.ShowForm();
         InvokeAsync(StateHasChanged);
     }
-
-
-    public void Dispose()
-    {
-        postState.PostCreated -= AddPost;
-    }
     private async Task FetchDataAsync()
     {
         _posts = null;
@@ -86,7 +75,7 @@ else
         }
         StateHasChanged();
     }
-    
+
     public async Task GoToNextPage()
     {
         Logger.LogInformation("обращение к бд за next страницей");
@@ -100,6 +89,11 @@ else
         PageNumber -= 1;
         _currentPage -= 1;
         await FetchDataAsync();
+    }
+
+    public void Dispose()
+    {
+        postState.PostCreated -= AddPost;
     }
 
 }

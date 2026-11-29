@@ -135,10 +135,11 @@
     protected override async Task OnInitializedAsync()
     {
         hubConnection = new HubConnectionBuilder()
+        //настраиваем обьект соединенеия
         .WithUrl(navigationManager.ToAbsoluteUri("/chatNotificationHub"), options =>
         {
 #if DEBUG // отключаем защиту от (MITM) на время разработки
-        options.HttpMessageHandlerFactory = handler =>
+            options.HttpMessageHandlerFactory = handler =>
         {
             if (handler is HttpClientHandler clientHandler)
             {
@@ -147,50 +148,78 @@
             }
             return handler;
         };
-        options.WebSocketConfiguration = sockets =>
+            options.WebSocketConfiguration = sockets =>
         {
             sockets.RemoteCertificateValidationCallback = (sender, cert, chain, errors) => true;
         };
 #endif
 
-        })
-        .Build();
-        hubConnection.On<MessageItem>("ReceiveMsg", (message) =>
+        }).Build();
+
+        if (hubConnection is not null)
         {
-            if (selectedRoom is null || message.SenderId == currentUserId)
-                return;
+            // Если странице нужно знать о переподключении — подписываем именованный метод
+            // методы жизненного цикла работают в строгой связке с методом .WithAutomaticReconnect()
+            hubConnection.Reconnecting += OnPageReconnecting;
+            hubConnection.Reconnected += OnPageReconnected;
 
-            selectedRoom.Messages.Add(new MessageItem(
-                message.SenderId,
-                message.Content,
-                message.SentAt));
-            showWelcomeCard = false;
-
-            InvokeAsync(StateHasChanged);
-        });
-        hubConnection.On<string>("UserJoinedRoom", userName =>
+            hubConnection.On<MessageItem>("ReceiveMsg", (message) =>
             {
+                if (selectedRoom is null || message.SenderId == currentUserId)
+                    return;
+
+                selectedRoom.Messages.Add(new MessageItem(
+                    message.SenderId,
+                    message.Content,
+                    message.SentAt));
+                showWelcomeCard = false;
+
                 InvokeAsync(StateHasChanged);
             });
-        hubConnection.On<string>("UserLeftRoom", userName =>
+            hubConnection.On<string>("UserJoinedRoom", userName =>
+                {
+                    InvokeAsync(StateHasChanged);
+                });
+            hubConnection.On<string>("UserLeftRoom", userName =>
 
-             InvokeAsync(StateHasChanged));
+                 InvokeAsync(StateHasChanged));
 
+            try
+            {
+                await hubConnection.StartAsync();
+            }
+            catch (HttpRequestException ex)
+            {
+                ChatLogger.LogError(ex, "Ошибка при создании подключения SignalR");
+            }
+            catch (Exception ex)
+            {
+                ChatLogger.LogError(ex, "Ошибка подключения");
+            }
+            await SelectFirstRoom();
+        }
+    }
+    private async Task OnPageReconnected(string? connectionId)
+    {
+        // метод жизненного цикла срабатывает при переподключении
+        // Обязательно заново подписываемся на группы, так как ConnectionId изменился
+        ChatLogger.LogWarning("Переподключение к SignalR");
         try
         {
-            await hubConnection.StartAsync();
-            connectionError = null;
-        }
-        catch (HttpRequestException ex)
-        {
-            ChatLogger.LogError(ex, "Ошибка при создании подключения SignalR");
+            await JoinRoomAsync(selectedRoom);
+            await InvokeAsync(StateHasChanged);
         }
         catch (Exception ex)
         {
-            ChatLogger.LogError(ex, "Ошибка подключения");
-            connectionError = "Ошибка подключения к чату, попробуйте еще раз";
+            ChatLogger.LogError(ex, "Ошибка при переподключении к SignalR");
         }
-        await SelectFirstRoom();
+        
+    }
+
+    private Task OnPageReconnecting(Exception? exception)
+    {
+        ChatLogger.LogWarning("соединение с SignalR потеряно");
+        return Task.CompletedTask;
     }
 
     private async Task SelectFirstRoom()
@@ -254,21 +283,6 @@
             selectedRoom = null;
         }
     }
-
-    public async ValueTask DisposeAsync()
-    {
-        @* if (selectedRoom is not null)
-        {
-            await LeaveRoomAsync(selectedRoom);
-        } *@
-
-        if (hubConnection is not null)
-        {
-            await hubConnection.DisposeAsync();
-            hubConnection = null;
-        }
-    }
-
     private async Task SendMessage()
     {
         if (selectedRoom is null) return;
@@ -282,8 +296,8 @@
             selectedRoom.Messages.Add(new MessageItem(message.SenderId.ToString(), message.Content, message.SentAt.LocalDateTime));
             showWelcomeCard = false;
             draft = string.Empty;
-        
-            await hubConnection.InvokeAsync("SendMessageToRoom", selectedRoom.Id, message);
+            if (hubConnection != null)
+                await hubConnection.InvokeAsync("SendMessageToRoom", selectedRoom.Id, message);
         }
         catch (Exception ex)
         {
@@ -305,26 +319,35 @@
     }
     private async Task JoinRoomAsync(ChatRoomItem room)
     {
-        var connection = hubConnection;
-
-        if (connection?.State != HubConnectionState.Connected)
-        {
-            connectionError = "Нет подключения к чату.";
+        if (hubConnection is null)
             return;
-        }
-        try
+        else
         {
-            await connection.InvokeAsync("JoinRoom", room.Id);
-            connectionError = null;
-        }
-        catch (Exception ex)
-        {
-            ChatLogger.LogError(ex, "Не удалось подключиться к комнате {RoomId}", room.Id);
-            connectionError = "Не удалось подключиться к диалогу.";
+            try
+            {
+                await hubConnection.InvokeAsync("JoinRoom", room.Id);
+                connectionError = null;
+            }
+            catch (Exception ex)
+            {
+                ChatLogger.LogError(ex, "Не удалось подключиться к комнате {RoomId}", room.Id);
+            }
         }
     }
 
+    public async ValueTask DisposeAsync()
+    {
+        if (hubConnection is not null)
+        {
+            //отисываем обработчики перед уничтожением компонента!
+            hubConnection.Reconnecting -= OnPageReconnecting;
+            hubConnection.Reconnected -= OnPageReconnected;
+            hubConnection.Remove("ReceiveMsg");
+            hubConnection.Remove("UserJoinedRoom");
+            hubConnection.Remove("UserLeftRoom");
 
+        }
+    }
 }
 <style>
     .chat-layout {

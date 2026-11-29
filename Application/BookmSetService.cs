@@ -26,55 +26,33 @@ public class BookmarkService : IBookmarkService
 
         if (bookmark != null)
         {
-            try
-            {
-                _logger.LogInformation($"Закладка уже существует");
-                _context.Bookmarks.Remove(bookmark);
-                _logger.LogInformation("Удаляем");
-                await _context.SaveChangesAsync();// сохраняем изменения в базе данных
-                return true;
 
-            }
-            catch
-                    (Exception ex)
-            {
-                _logger.LogError(ex, "ПРОИЗОШЛ СБОЙ ПРИ УАЛЕНИИ ЗАКЛАДКИ");
-                return false;
-            }
+            _logger.LogInformation($"Закладка уже существует");
+            _context.Bookmarks.Remove(bookmark);
+            _logger.LogInformation("Удаляем");
+            await _context.SaveChangesAsync();// сохраняем изменения в базе данных
+            return true;
         }
         else
         {
+            var setbook = new Bookmark(userId, postId);
+            await _context.Bookmarks.AddAsync(setbook);
+            await _context.SaveChangesAsync();// сохраняем изменения в базе данных
+        }
+        _ = Task.Run(async () =>
+        {
+            var receiverId = await _context.Posts.Where(post => post.Id == postId).Select(post => post.UserId).FirstAsync();
             try
             {
-                var receiverId = await _context.Posts
-                    .Where(post => post.Id == postId)
-                    .Select(post => post.UserId)
-                    .FirstAsync();
-
-                var setbook = new Bookmark(userId, postId);
-                await _context.Bookmarks.AddAsync(setbook);
-                await _context.SaveChangesAsync();// сохраняем изменения в базе данных
-
-                await _notificationsService.CreateNotification(
-                    userId,
-                    postId,
-                    receiverId,
-                    NotificationType.Bookmark,
-                    null);
-
-                _logger.LogInformation($"Пользователь {userId} создал new Bookmark и добавил его к посту {postId}");
+                await _notificationsService.CreateNotification(userId, postId, receiverId, NotificationType.Bookmark, null);
             }
-            catch
-                   (Exception ex)
+            catch (Exception ex)
             {
-                //войдие в аккаунт
-                _logger.LogError(ex, "ПРОИЗОШЛ СБОЙ ПРИ ПОСТАНВКЕ ЗАКЛАДКИ");
+                _logger.LogError(ex, "Произошел сбой при отправлке уведомления в сервис уведомлений");
             }
-        }
+        });
         return false;
     }
-
-    //последний метод возможно стоит отделить 
     public async Task<bool> IsBookmarkedByUser(Guid userId, Guid postId)
     {
         var _context = _dbContextFactory.CreateDbContext();

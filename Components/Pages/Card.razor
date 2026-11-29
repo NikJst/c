@@ -4,6 +4,7 @@
 @using System.Security.Claims;
 @using Microsoft.AspNetCore.Components;
 @rendermode InteractiveServer
+@implements IDisposable
 @inject ILikeService likeService
 @inject IBookmarkService bookmarkService
 @inject IReplyService replyService
@@ -25,6 +26,8 @@
       else
 
 @postDto.Text
+        
+        
         
         
         
@@ -113,10 +116,16 @@
   [JSInvokable("TextHighlighted")]
   public async Task TextHighlighted(Guid postId, int startIndex, int length, Guid guid)
   {
-    await highlightService.Add(postId, startIndex, length, User, guid);
+    try
+    {
+      await highlightService.Add(postId, startIndex, length, User, guid);
+    }
+    catch (Exception ex)
+    {
+      await TriggerAlert("Произошла ошибка при попытке выделить текст");
+      throw;
+    }
   }
-
-
   public void Dispose()
   {
     dotNetRef?.Dispose();
@@ -176,19 +185,33 @@
   }
   private async Task DeleteHighlights()
   {
-    await highlightService.DeleteHighlights(postDto.UserId, User, postDto.PostId);
+    try
+    {
+      await highlightService.DeleteHighlights(postDto.UserId, User, postDto.PostId);
+    }
+    catch (Exception ex)
+    {
+      await TriggerAlert("Произошла ошибка при попытке удалить выделения");
+    }
   }
   private async Task ToggleLike()
   {
     if (User == Guid.Empty)
     {
-      await TriggerAlert();
+      await TriggerAlert("Войдите в аккаунт");
     }
     else
     {
       Console.WriteLine($"Id  карточки: {postDto.PostId}");
-      like = !like;
-      await likeService.TogglyLike(User, postDto.PostId, postDto.UserId);
+      try
+      {
+        like = !like;
+        await likeService.TogglyLike(User, postDto.PostId, postDto.UserId);
+      }
+      catch (Exception ex)
+      {
+        await TriggerAlert("Произошла ошибка при попытке поставить лайк");
+      }
       StateHasChanged();
     }
   }
@@ -196,7 +219,7 @@
   {
     if (User == Guid.Empty)
     {
-      await TriggerAlert();
+      await TriggerAlert("Войдите в аккаунт");
     }
     else
     {
@@ -209,16 +232,16 @@
   {
     if (User == Guid.Empty)
     {
-      await TriggerAlert();
+      await TriggerAlert("Войдите в аккаунт");
       return;
     }
 
     await replyService.TogglyReply(User, postDto.PostId);
   }
   private SuccessAlert successAlert;
-  private async Task TriggerAlert()
+  private async Task TriggerAlert(string message)
   {
-    await successAlert.Show($"Войдите в аккаунт");
+    await successAlert.Show(message);
   }
 }
 <style>

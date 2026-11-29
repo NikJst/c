@@ -34,6 +34,7 @@ public class HighlightService : IHighlightService
         await dbContext.Highlights
            .Where(h => h.PostId == postid && h.UserId == user)
            .ExecuteDeleteAsync();
+
     }
     public async Task Add(Guid postId, int startIndex, int length, Guid userId, Guid authorOfPost)
     {
@@ -150,8 +151,6 @@ public class HighlightService : IHighlightService
 
         await dbContext.Highlights.AddRangeAsync(highlightsToInsert);
         await dbContext.SaveChangesAsync();// сохраняем обновленный список
-
-        throw new NotImplementedException();
     }
     public async Task<List<ViewPostDto>> Get(ILookup<Guid, Highlight> highlights, List<ViewPostDto> posts, Guid userid)
     {

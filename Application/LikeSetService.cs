@@ -1,5 +1,3 @@
-using Microsoft.AspNetCore.SignalR;
-
 public interface ILikeService
 {
     Task<bool> TogglyLike(Guid me, Guid postId, Guid user);
@@ -11,14 +9,12 @@ public interface ILikeService
 public class LikeService : ILikeService
 {
     private readonly ILogger<LikeService> _logger;
-    private readonly IHubContext<NotificationHub> _hubContext;
     private readonly IDbContextFactory<ApplicationDbContext> dbContextFactory;
     private readonly INotificationsService _notificationsService;
-    public LikeService(ILogger<LikeService> logger, INotificationsService notificationsService, IDbContextFactory<ApplicationDbContext> dbContextFactory, IHubContext<NotificationHub> hubContext)
+    public LikeService(ILogger<LikeService> logger, INotificationsService notificationsService, IDbContextFactory<ApplicationDbContext> dbContextFactory)
     {
         _logger = logger;
         this.dbContextFactory = dbContextFactory;
-        _hubContext = hubContext;
         _notificationsService = notificationsService;
     }
 
@@ -30,35 +26,28 @@ public class LikeService : ILikeService
         var like = await _context.Likes.FirstOrDefaultAsync(l => l.UserId == userId && l.PostId == postId);
         if (like is not null)
         {
-            try
-            {
-                _context.Likes.Remove(like);
-                await _context.SaveChangesAsync();// сохраняем изменения в базе данных
-                return true;
-            }
-            catch
-                    (Exception ex)
-            {
-                _logger.LogError(ex, "ПРОИЗОШЛ СБОЙ ПРИ ДЕМОТИРОВАНИИ Лайка");
-                return false;
-            }
+            _context.Likes.Remove(like);
+            await _context.SaveChangesAsync();// сохраняем изменения в базе данных
+            return true;
         }
         else
         {
+            var setlike = new Like(userId, postId);
+            await _context.Likes.AddAsync(setlike);
+            await _context.SaveChangesAsync();// сохраняем изменения в базе данных
+            // запускаем поток в фоне и не ждем его
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    await _notificationsService.CreateNotification(userId, postId, user, NotificationType.Like, null);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Произошел сбой при отправлке уведомления в сервис");
+                }
+            });
 
-            try
-            {
-                var setlike = new Like(userId, postId);
-                await _context.Likes.AddAsync(setlike);
-                await _context.SaveChangesAsync();// сохраняем изменения в базе данных
-                _logger.LogInformation($"Пользователь {userId} создал new Like и добавил его к посту {postId}");
-            }
-            catch
-                    (Exception ex)
-            {
-                _logger.LogError(ex, "ПРОИЗОШЛ СБОЙ ПРИ ПОСТАНВКЕ Лайка");
-            }
-            await _notificationsService.CreateNotification(userId, postId, user, NotificationType.Like, null);
             return true;
         }
     }

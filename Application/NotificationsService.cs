@@ -43,12 +43,7 @@ public class NotificationsService : INotificationsService
     }
 
 
-    public async Task CreateNotification(
-        Guid sender,
-        Guid? postId,
-        Guid receiver,
-        NotificationType type,
-        bool? accepted)
+    public async Task CreateNotification(Guid sender, Guid? postId, Guid receiver, NotificationType type, bool? accepted)
     {
         var createdAt = DateTime.UtcNow;
         var notification = new Notification
@@ -78,9 +73,14 @@ public class NotificationsService : INotificationsService
             CreatedAt = createdAt,
             Kind = type
         };
-
-        await hubContext.Clients.User(receiver.ToString()).SendAsync("ReceiveNotification", notificationDto);
-
+        try
+        {
+            await hubContext.Clients.User(receiver.ToString()).SendAsync("ReceiveNotification", notificationDto);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Произошел сбой при отправлке уведомления в SignalR");
+        }
 
     }
     public async Task DeleteNotification(int notificationId)
