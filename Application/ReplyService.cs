@@ -11,62 +11,20 @@ public class ReplyService : IReplyService
     private readonly IDbContextFactory<ApplicationDbContext> _dbContextFactory;
     private readonly INotificationsService _notificationsService;
 
-    public ReplyService(
-        ILogger<ReplyService> logger,
-        IDbContextFactory<ApplicationDbContext> dbContextFactory,
-        INotificationsService notificationsService)
-    {
-        _logger = logger;
-        _dbContextFactory = dbContextFactory;
-        _notificationsService = notificationsService;
-    }
-
+    public ReplyService(ILogger<ReplyService> logger, IDbContextFactory<ApplicationDbContext> dbContextFactory, INotificationsService notificationsService) { _logger = logger; _dbContextFactory = dbContextFactory; _notificationsService = notificationsService; }
     public async Task<bool> TogglyReply(Guid userId, Guid postId)
     {
-        _logger.LogInformation(
-            "Creating reply notification from user {UserId} for post {PostId}",
-            userId,
-            postId);
-
         await using var context = await _dbContextFactory.CreateDbContextAsync();
         var receiverId = await context.Posts
-            .Where(post => post.Id == postId)
-            .Select(post => (Guid?)post.UserId)
-            .FirstOrDefaultAsync();
-
-        if (receiverId is null)
-        {
-            _logger.LogWarning(
-                "Cannot create reply notification: post {PostId} was not found",
-                postId);
-            return false;
-        }
-
+        .Where(post => post.Id == postId).Select(post => post.UserId).FirstOrDefaultAsync();
         try
         {
-            await _notificationsService.CreateNotification(
-                userId,
-                postId,
-                receiverId.Value,
-                NotificationType.Reply,
-                null);
-
-            _logger.LogInformation(
-                "Created reply notification from user {UserId} for post {PostId} to user {ReceiverId}",
-                userId,
-                postId,
-                receiverId.Value);
+            await _notificationsService.CreateNotification(userId, postId, receiverId, NotificationType.Reply, null);
         }
         catch (Exception ex)
         {
-            _logger.LogError(
-                ex,
-                "Failed to create reply notification from user {UserId} for post {PostId}",
-                userId,
-                postId);
-            throw;
+            _logger.LogError(ex, "Не удалось создать уведомление об ответе от пользователя {UserId} для поста {PostId}", userId, postId);
         }
-
         return true;
     }
 }

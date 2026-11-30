@@ -27,22 +27,18 @@ public class Registration : IRegistration
         if (user is null)
             return null;
 
-        System.Console.WriteLine("получен пароль:" + registerInputModel.Password);
         var hash = await hasher.HashPassword(registerInputModel.Password); //вызали вспомогательный сервис
-        logger.LogInformation("пароль захэширован");
 
-
-        var newUserId = Guid.NewGuid();
         var newUser = new User(string.Empty)
         {
             Role = "User",
-            Id = newUserId,
+            Id = Guid.NewGuid(),
             Username = registerInputModel.Username,
             PasswordHash = hash,
         };
         await dbcontext.Users.AddAsync(newUser);
         await dbcontext.SaveChangesAsync();
-        logger.LogInformation($"User создан в базе {newUser.Username}");
+        logger.LogInformation($"Новый User создан в базе, вышли из метод регистрации {newUser.Username}");
         return newUser.Id.ToString();
 
     }

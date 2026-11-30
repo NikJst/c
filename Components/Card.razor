@@ -10,6 +10,7 @@
 @inject IReplyService replyService
 @inject IHighlightService highlightService
 @inject IJSRuntime JS
+@inject ILogger<Card> logger
 @inject IPostService postService
 <SuccessAlert @ref="successAlert" Duration="4000" />
 
@@ -24,20 +25,10 @@
         @postDto.MarkupText
       }
       else
-
 @postDto.Text
-        
-        
-        
-        
-        
-        
-        
         
 </p>
   </div>
-
-
   <a href="/profile/@postDto.UserId" class="author-link @(online ? "online" : "")">
     <div class="author-info">
       <span class="author-name">@postDto.Username</span>
@@ -122,6 +113,7 @@
     }
     catch (Exception ex)
     {
+      logger.LogError(ex, "Произошла ошибка при попытке выделить текст");
       await TriggerAlert("Произошла ошибка при попытке выделить текст");
       throw;
     }
@@ -191,6 +183,7 @@
     }
     catch (Exception ex)
     {
+      logger.LogError(ex, "Произошла ошибка при попытке удалить выделения");
       await TriggerAlert("Произошла ошибка при попытке удалить выделения");
     }
   }
@@ -210,6 +203,7 @@
       }
       catch (Exception ex)
       {
+        logger.LogError(ex, "Произошла ошибка при попытке поставить лайк");
         await TriggerAlert("Произошла ошибка при попытке поставить лайк");
       }
       StateHasChanged();
@@ -220,12 +214,19 @@
     if (User == Guid.Empty)
     {
       await TriggerAlert("Войдите в аккаунт");
+      return;
     }
-    else
+  
+    try
     {
       bookmark = !bookmark;
       await bookmarkService.TogglyBookmark(User, postDto.PostId);
       StateHasChanged();
+    }
+    catch (Exception ex)
+    {
+      logger.LogError(ex, "Произошла ошибка при попытке добавить в закладки");
+      await TriggerAlert("Произошла ошибка при попытке добавить в закладки");
     }
   }
   private async Task SendReplyNotification()
@@ -235,8 +236,15 @@
       await TriggerAlert("Войдите в аккаунт");
       return;
     }
-
-    await replyService.TogglyReply(User, postDto.PostId);
+    try
+    {
+      await replyService.TogglyReply(User, postDto.PostId);
+    }
+    catch (Exception ex)
+    {
+      logger.LogError(ex, "Произошла ошибка при попытке отправить приглашение");
+      await TriggerAlert("Произошла ошибка при попытке отправить приглашение");
+    }
   }
   private SuccessAlert successAlert;
   private async Task TriggerAlert(string message)

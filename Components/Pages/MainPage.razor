@@ -39,7 +39,6 @@ else
     private HashSet<Guid>? Online { get; set; }
     private void HandleCardDelete(Guid postId)
     {
-        Console.WriteLine("Update" + postId.ToString());
         var delete = _posts.FirstOrDefault(x => x.PostId == postId);
         _posts.Remove(delete);
         StateHasChanged();

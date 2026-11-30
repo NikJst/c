@@ -8,7 +8,7 @@
 @inject IHasher hasher
 @inject ILogger<MainPage> logger
 
-@* <SuccessAlert @ref="successAlert" Duration="4000" /> *@
+<SuccessAlert @ref="successAlert" Duration="2000" />
 
 <div class="auth-wrapper">
     <div class="auth-card">
@@ -44,12 +44,6 @@
                            @bind-Value="registerModel.ConfirmPassword" placeholder="••••••••" />
                 <ValidationMessage For="@(() => registerModel.ConfirmPassword)" class="validation-error" />
             </div>
-
-            @if (!string.IsNullOrEmpty(errorMessage))
-            {
-                <div class="error-summary">@errorMessage</div>
-            }
-
             <button type="submit" class="btn-submit" disabled="@isSubmitting">
                 @if (isSubmitting)
                 {
@@ -71,19 +65,14 @@
 @code {
     [CascadingParameter]
     private Task<AuthenticationState> AuthStateTask { get; set; } = null!;
-
     private string userId = null!;
     [CascadingParameter] private string _username { get; set; }
-
-
     private SuccessAlert successAlert;
     private async Task TriggerAlert(string text)
     {
-        await successAlert.Show();
+        await successAlert.Show(text);
     }
-
     private RegisterInputModel registerModel = new();
-    private string? errorMessage;
     private bool isSubmitting;
     private void OnUsernameChanged()
     {
@@ -97,12 +86,22 @@
         isSubmitting = true;//блок конпки отправки
 
         @* Logger.LogInformation($"старый username из Claims:{_username}"); *@
-        string? userId = await iregis.RegistrateUser(registerModel, _username);
-        if (userId == null)
+        try
         {
-            await TriggerAlert("Имя пользоватлея занято");
+            string? userId = await iregis.RegistrateUser(registerModel, _username);
+            if (userId == null)
+            {
+                await TriggerAlert("Имя пользоватлея занято");
+                return;
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Ошибка при регистрации пользователя");
+            await TriggerAlert("Произошла ошибка при регистрации");
             return;
         }
+       
         @* await AuthStateProvider.GetAuthenticationStateAsync(); *@
         await JS.InvokeVoidAsync("authHelpers.triggerCookieRefresh", userId);
         Navigation.NavigateTo($"/profile/{userId}", forceLoad: true);
