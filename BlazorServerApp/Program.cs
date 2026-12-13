@@ -16,8 +16,7 @@ builder.Services.AddHttpClient("UnsafeClient")
             HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
     });
 #endif
-builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents();
+builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 
 builder.Services.AddHttpLogging(logging =>
 {
@@ -44,6 +43,7 @@ builder.Services.AddSignalR();
 builder.Services.AddAuthorization();
 builder.Services.AddRadzenComponents();
 // builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddScoped<IHasher, Hasher>();
 builder.Services.AddScoped<ILogin, Verify>();
@@ -62,7 +62,6 @@ builder.Services.AddTransient<IActionService, ActionService>();
 builder.Services.AddTransient<IHighlightService, HighlightService>();
 builder.Services.AddScoped<IRegistration, Registration>();
 builder.Services.AddScoped<CookieSignInService, CookieSignInService>();
-builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ProtectedSessionStorage>();
 builder.Services.AddScoped<IPostState, PostState>();
 builder.Services.AddScoped<CircuitHandler, OnlineCircuitHandler>();
@@ -98,3 +97,4 @@ app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
 app.Run();
+public partial class Program { }

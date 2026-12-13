@@ -199,7 +199,7 @@
       try
       {
         like = !like;
-        await likeService.TogglyLike(User, postDto.PostId, postDto.UserId);
+        await likeService.ToggleLike(User, postDto.PostId, postDto.UserId);
       }
       catch (Exception ex)
       {

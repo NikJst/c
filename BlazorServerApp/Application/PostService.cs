@@ -22,8 +22,8 @@ public class PostService : IPostService
     }
     public async Task CreatePostAsync(string text, Guid userId)
     {
-        _logger.LogWarning("Зашли в метод создания поста");
-        System.Console.WriteLine($"UserID: {userId}");
+        if (string.IsNullOrWhiteSpace(text) || userId == Guid.Empty)
+            return;
         var post = new Post(text, userId, true)
         {
             CreatedAt = DateTime.UtcNow

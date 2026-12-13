@@ -65,8 +65,8 @@
                 //нужно также добавить оповещение и вариант отклонения реализовать
                 var (room, error) = await chatService.CreateRoomAsync(notification.SenderId, notification.UserId);
 
-                if (room is not null) { }
-                logger.LogInformation("Чат успешно создан");
+                if (room != Guid.Empty)
+                    logger.LogInformation("Чат успешно создан");
             }
             catch (Exception ex)
             {

@@ -88,10 +88,10 @@
         @* Logger.LogInformation($"старый username из Claims:{_username}"); *@
         try
         {
-            string? userId = await iregis.RegistrateUser(registerModel, _username);
-            if (userId == null)
+            var (IsSuccess, Error) = await iregis.RegistrateUser(registerModel);
+            if (!IsSuccess)
             {
-                await TriggerAlert("Имя пользоватлея занято");
+                await TriggerAlert(Error);
                 return;
             }
         }

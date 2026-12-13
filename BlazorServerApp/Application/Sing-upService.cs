@@ -1,10 +1,11 @@
 
+using System.ComponentModel.DataAnnotations;
 using MyApp.Core.Security;
 using static MyBlazorServerApp.Components.Pages.Register;
 
-interface IRegistration
+public interface IRegistration
 {
-    public Task<string?> RegistrateUser(RegisterInputModel registerInputMode, string oldusername);
+    public Task<(bool IsSuccess, string? Error)> RegistrateUser(RegisterInputModel registerInputMode);
 }
 public class Registration : IRegistration
 {
@@ -20,12 +21,27 @@ public class Registration : IRegistration
         this.hasher = hasher;
     }
 
-    public async Task<string?> RegistrateUser(RegisterInputModel registerInputModel, string username)
+    public async Task<(bool IsSuccess, string? Error)> RegistrateUser(RegisterInputModel registerInputModel)
     {
         using var dbcontext = await dbContextFactory.CreateDbContextAsync();
-        User? user = await dbcontext.Users.FirstOrDefaultAsync(u => u.Username == username);
-        if (user is null)
-            return null;
+
+
+        // Запускаем все атрибуты валидации (включая NotEqualTo и Compare)
+        var validationResults = new List<ValidationResult>();
+        // Чтобы привязать поле к контексту в дто
+        var context = new ValidationContext(registerInputModel);
+
+        if (!Validator.TryValidateObject(registerInputModel, context, validationResults, validateAllProperties: true))
+        {
+            // Возвращаем текст первой найденной ошибки
+            return (false, validationResults[0].ErrorMessage);
+        }
+
+
+
+        User? user = await dbcontext.Users.FirstOrDefaultAsync(u => u.Username == registerInputModel.Username);
+        if (user is not null)
+            return (false, "Пользователь с таким именем уже существует");
 
         var hash = await hasher.HashPassword(registerInputModel.Password); //вызали вспомогательный сервис
 
@@ -39,7 +55,7 @@ public class Registration : IRegistration
         await dbcontext.Users.AddAsync(newUser);
         await dbcontext.SaveChangesAsync();
         logger.LogInformation($"Новый User создан в базе, вышли из метод регистрации {newUser.Username}");
-        return newUser.Id.ToString();
+        return (IsSuccess: true, Error: null);
 
     }
 }

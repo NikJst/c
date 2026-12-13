@@ -5,7 +5,7 @@ public interface IChatService
 {
     Task<(List<ChatRoomItem>? chatRoomItems, string? error)> GetRoomsAsync(Guid userId, CancellationToken cancellationToken = default);
     Task<List<ChatMessage>> GetMessagesAsync(Guid roomId, Guid userId, int limit = 50, CancellationToken cancellationToken = default);
-    Task<(Guid? room, string? error)> CreateRoomAsync(Guid oneUserId, Guid twoUserId, CancellationToken cancellationToken = default);
+    Task<(Guid room, string? error)> CreateRoomAsync(Guid oneUserId, Guid twoUserId, CancellationToken cancellationToken = default);
     Task<ChatMessage> SendMessageAsync(Guid roomId, Guid senderId, string content, long? replyToMessageId = null, CancellationToken cancellationToken = default);
 }
 
@@ -76,21 +76,21 @@ public class ChatService : IChatService
         return messages;
     }
 
-    public async Task<(Guid? room, string? error)> CreateRoomAsync(Guid oneUserId, Guid twoUserId, CancellationToken cancellationToken = default)
+    public async Task<(Guid room, string? error)> CreateRoomAsync(Guid oneUserId, Guid twoUserId, CancellationToken cancellationToken = default)
     {
         await using var db = await _dbContextFactory.CreateDbContextAsync(cancellationToken);
 
 
-        Guid? roomId = await db.ChatRooms
+        Guid roomId = await db.ChatRooms
             .Where(room =>
                 (room.OneUserId == oneUserId && room.TwoUserId == twoUserId) ||
                 (room.OneUserId == twoUserId && room.TwoUserId == oneUserId))
-            .Select(room => (Guid?)room.Id)
+            .Select(room => room.Id)
             .FirstOrDefaultAsync(cancellationToken);
 
-        if (roomId is not null)
+        if (roomId != Guid.Empty)
         {
-            return (roomId.Value, "Комната уже существует!"); //возвращаем комнату
+            return (roomId, "Комната уже существует!"); //возвращаем комнату
         }
 
 
