@@ -68,12 +68,12 @@
         }
     
         // УСПЕХ: Достаем объект пользователя из типизированного Result<User>
-        var user = result.Value;
+        var (res, userId) = result.Value;
     
-        await JS.InvokeVoidAsync("authHelpers.triggerLogin", user.Item2);
+        await JS.InvokeVoidAsync("authHelpers.triggerLogin", userId);
 
-        await TriggerAlert("ВЫ ВОШЛИ В СИСТЕМУ");
-        Navigation.NavigateTo($"/pofile/{user.Item2}", forceLoad: true);
+        await TriggerAlert("ВЫ ВОШЛИ В АККАУНТ");
+        Navigation.NavigateTo($"/pofile/{userId}", forceLoad: true);
 
 
 

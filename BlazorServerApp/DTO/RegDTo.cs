@@ -27,7 +27,7 @@ public sealed class MinUniqueCharsAttribute(int minUniqueChars) : ValidationAttr
     {
         //за пустоту отвечает только [Required], чтобы при пустом поле пользователь не видел сразу две ошибки
         var str = value as string;
-        if (string.IsNullOrEmpty(str))
+        if (!string.IsNullOrEmpty(str))
         {
             var uniqueCount = str.Distinct().Count();
             if (uniqueCount < minUniqueChars)
@@ -57,9 +57,11 @@ public record RegisterInputModel
     public string Username { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Поле обязательно для заполнения")]
-    [StringLength(100, MinimumLength = 6, ErrorMessage = "Пароль должен быть не менее 6 символов")]
+    [StringLength(50, MinimumLength = 6, ErrorMessage = "Пароль должен быть не менее 6 символов")]
     [NotEqualTo(nameof(Username), ErrorMessage = "Имя пользователя и пароль не должны совпадать")]
+
     [MinUniqueChars(3, ErrorMessage = "Пароль должен содержать минимум 3 разных символа")]
+
     public string Password { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Поле обязательно для заполнения")]

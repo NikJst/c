@@ -1,13 +1,17 @@
 @page "/chat/{UserId:guid}"
+@using System.Data.Common
 @using System.Net
+@using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.SignalR.Client
 @using Microsoft.EntityFrameworkCore.Metadata.Internal
+@using Microsoft.EntityFrameworkCore.Storage
 @implements IAsyncDisposable
 @inject IChatService chatService
 @inject ILogger<Chat> ChatLogger
 @inject IHttpContextAccessor HttpContextAccessor
 @inject NavigationManager navigationManager
 @rendermode InteractiveServer
+@attribute [Authorize]
 
 <SuccessAlert @ref="successAlert" Duration="6000" />
 <div class="chat-layout @(selectedRoom is null ? "view-list" : "view-thread")">
@@ -85,10 +89,10 @@
                 @foreach (var msg in selectedRoom.Messages)
                 {
                     
-                    var isMine = msg.SenderId == currentUserId;
+                    var isMine = msg.UserId == currentUserId;
                     <div class="msg-row @(isMine ? "mine" : "other")">
                         <div class="bubble">
-                            <div class="text">@msg.Content</div>
+                            <div class="text">@msg.Message</div>
                             <div class="meta">
                                 <span class="time">@msg.SentAt.ToString("HH:mm")</span>
                                 @if (isMine)
@@ -123,7 +127,7 @@
     private SuccessAlert successAlert;
     private HubConnection? hubConnection;
     private string? connectionError;
-    private string currentUserId = string.Empty;
+    private Guid currentUserId = Guid.Empty;
     private string draft = string.Empty;
     private string? sendError;
     private bool isSending;
@@ -165,13 +169,10 @@
 
             hubConnection.On<MessageItem>("ReceiveMsg", (message) =>
             {
-                if (selectedRoom is null || message.SenderId == currentUserId)
+                if (selectedRoom is null)
                     return;
 
-                selectedRoom.Messages.Add(new MessageItem(
-                    message.SenderId,
-                    message.Content,
-                    message.SentAt));
+                selectedRoom.Messages.Add(message);
                 showWelcomeCard = false;
 
                 InvokeAsync(StateHasChanged);
@@ -224,7 +225,7 @@
 
     private async Task SelectFirstRoom()
     {
-        currentUserId = userToken.ToString();
+        currentUserId = userToken;
         var (chatRoomItems, error) = await chatService.GetRoomsAsync(userToken);
         rooms = chatRoomItems;
         @* ChatLogger.LogWarning(error); *@
@@ -292,17 +293,26 @@
 
         try
         {
-            var message = await chatService.SendMessageAsync(selectedRoom.Id, userToken, text);
-            selectedRoom.Messages.Add(new MessageItem(message.SenderId.ToString(), message.Content, message.SentAt.LocalDateTime));
+            var (message, error) = await chatService.SendMessageAsync(new MessageItem(selectedRoom.Id, text, userToken));
+            if (error is not null)
+                return;
+                    
+            selectedRoom.Messages.Add(message);
             showWelcomeCard = false;
             draft = string.Empty;
+
             if (hubConnection != null)
-                await hubConnection.InvokeAsync("SendMessageToRoom", selectedRoom.Id, message);
+                await hubConnection.InvokeAsync("SendMessageToRoom", message);
         }
-        catch (Exception ex)
+        catch (DbException ex) //это для ошибки с бд
         {
-            ChatLogger.LogError(ex, "Ошибка отправки сообщения, попробуйте еще раз");
+            ChatLogger.LogError(ex, "Ошибка в бд");
         }
+        catch (Exception ex) //это для ошибки signalr
+        {
+            ChatLogger.LogError(ex, "Ошибка отправки сообщения в signalr");
+        }
+      
     }
 
     private async Task<bool> GetMessagesAsync(ChatRoomItem room)
@@ -310,11 +320,10 @@
         var messages = await chatService.GetMessagesAsync(room.Id, userToken);
         if (!messages.Any())
             return false;
+
         room.Messages.Clear();
-        room.Messages.AddRange(messages.Select(message => new MessageItem(
-            message.SenderId.ToString(),
-            message.Content,
-            message.SentAt.LocalDateTime)));
+        //перенес валидацию в сервис
+        room.Messages.AddRange(messages);
         return true;
     }
     private async Task JoinRoomAsync(ChatRoomItem room)

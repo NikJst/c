@@ -22,10 +22,10 @@ public class ChatHub : Hub
     }
 
     // Отправка сообщения только участникам конкретной комнаты
-    public async Task SendMessageToRoom(string roomId, ChatMessage message)
+    public async Task SendMessageToRoom(ChatMessage message)
     {
         System.Console.WriteLine("// Пользователь отправил сообщение ");
-        await Clients.OthersInGroup(roomId).SendAsync("ReceiveMsg", message);
+        await Clients.OthersInGroup(message.RoomId.ToString()).SendAsync("ReceiveMsg", message);
     }
 
 }

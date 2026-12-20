@@ -30,7 +30,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     .AddCookie(options =>
     {
         options.LoginPath = "/login"; // Куда редиректить, если нет доступа
-        options.ExpireTimeSpan = TimeSpan.FromDays(7); // Сколько помнить пользователя
+        options.ExpireTimeSpan = TimeSpan.FromDays(14); // Сколько помнить пользователя
     });
 
 builder.Services.AddSingleton<Func<string, string>>(
@@ -85,7 +85,7 @@ if (!app.Environment.IsDevelopment())
 }
 app.MapControllers();
 
-app.UseHttpsRedirection();
+// app.UseHttpsRedirection();
 
 app.UseHttpLogging();
 app.MapHub<NotificationHub>("/notificationHub");

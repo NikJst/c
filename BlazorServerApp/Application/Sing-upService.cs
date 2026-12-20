@@ -5,7 +5,7 @@ using static MyBlazorServerApp.Components.Pages.Register;
 
 public interface IRegistration
 {
-    public Task<(bool IsSuccess, string? Error)> RegistrateUser(RegisterInputModel registerInputMode);
+    public Task<(bool IsSuccess, string? Error, Guid? UserId)> RegistrateUser(RegisterInputModel registerInputMode);
 }
 public class Registration : IRegistration
 {
@@ -21,7 +21,7 @@ public class Registration : IRegistration
         this.hasher = hasher;
     }
 
-    public async Task<(bool IsSuccess, string? Error)> RegistrateUser(RegisterInputModel registerInputModel)
+    public async Task<(bool IsSuccess, string? Error, Guid? UserId)> RegistrateUser(RegisterInputModel registerInputModel)
     {
         using var dbcontext = await dbContextFactory.CreateDbContextAsync();
 
@@ -34,14 +34,14 @@ public class Registration : IRegistration
         if (!Validator.TryValidateObject(registerInputModel, context, validationResults, validateAllProperties: true))
         {
             // Возвращаем текст первой найденной ошибки
-            return (false, validationResults[0].ErrorMessage);
+            return (false, validationResults[0].ErrorMessage, null);
         }
 
 
 
         User? user = await dbcontext.Users.FirstOrDefaultAsync(u => u.Username == registerInputModel.Username);
         if (user is not null)
-            return (false, "Пользователь с таким именем уже существует");
+            return (false, "Пользователь с таким именем уже существует", null);
 
         var hash = await hasher.HashPassword(registerInputModel.Password); //вызали вспомогательный сервис
 
@@ -54,8 +54,8 @@ public class Registration : IRegistration
         };
         await dbcontext.Users.AddAsync(newUser);
         await dbcontext.SaveChangesAsync();
-        logger.LogInformation($"Новый User создан в базе, вышли из метод регистрации {newUser.Username}");
-        return (IsSuccess: true, Error: null);
+        logger.LogInformation($"Новый User создан в базе, вышли из метод регистрации {newUser.Id}");
+        return (IsSuccess: true, Error: null, UserId: newUser.Id);
 
     }
 }

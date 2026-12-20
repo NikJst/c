@@ -1,12 +1,16 @@
+using System.ComponentModel.DataAnnotations;
+using System.Linq.Dynamic.Core;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 public interface IChatService
 {
     Task<(List<ChatRoomItem>? chatRoomItems, string? error)> GetRoomsAsync(Guid userId, CancellationToken cancellationToken = default);
-    Task<List<ChatMessage>> GetMessagesAsync(Guid roomId, Guid userId, int limit = 50, CancellationToken cancellationToken = default);
+    Task<List<MessageItem>> GetMessagesAsync(Guid roomId, Guid userId, int limit = 50, CancellationToken cancellationToken = default);
     Task<(Guid room, string? error)> CreateRoomAsync(Guid oneUserId, Guid twoUserId, CancellationToken cancellationToken = default);
-    Task<ChatMessage> SendMessageAsync(Guid roomId, Guid senderId, string content, long? replyToMessageId = null, CancellationToken cancellationToken = default);
+    Task<(MessageItem?, string? error)> SendMessageAsync(MessageItem messageItem);
 }
 
 public class ChatService : IChatService
@@ -14,11 +18,13 @@ public class ChatService : IChatService
     private readonly IDbContextFactory<ApplicationDbContext> _dbContextFactory;
     private readonly ILogger<ChatService> _logger;
     private readonly IHubContext<ChatHub> hubContext;
+    private readonly AuthenticationStateProvider authenticationStateProvider;
 
-    public ChatService(IDbContextFactory<ApplicationDbContext> dbContextFactory, ILogger<ChatService> logger, IHubContext<ChatHub> hubContext)
+    public ChatService(IDbContextFactory<ApplicationDbContext> dbContextFactory, ILogger<ChatService> logger, IHubContext<ChatHub> hubContext, AuthenticationStateProvider authenticationStateProvider)
     {
         _dbContextFactory = dbContextFactory;
         _logger = logger;
+        this.authenticationStateProvider = authenticationStateProvider;
         this.hubContext = hubContext;
     }
     public async Task<(List<ChatRoomItem>? chatRoomItems, string? error)> GetRoomsAsync(Guid userId, CancellationToken cancellationToken = default)
@@ -57,7 +63,7 @@ public class ChatService : IChatService
         return (chatRoomItems, null);
     }
 
-    public async Task<List<ChatMessage>> GetMessagesAsync(Guid roomId, Guid userId, int limit = 50, CancellationToken cancellationToken = default)
+    public async Task<List<MessageItem>> GetMessagesAsync(Guid roomId, Guid userId, int limit = 50, CancellationToken cancellationToken = default)
     {
         await using var db = await _dbContextFactory.CreateDbContextAsync(cancellationToken);
 
@@ -70,9 +76,12 @@ public class ChatService : IChatService
             .OrderByDescending(message => message.SentAt)
             .ThenByDescending(message => message.Id)//дополнительная сортировка 
             .Take(limit)
+//теперь возвращаем дто а не модель!
+.Select(message => new MessageItem(roomId, message.Content, message.SenderId))
             .ToListAsync(cancellationToken);
 
         messages.Reverse();
+
         return messages;
     }
 
@@ -110,23 +119,40 @@ public class ChatService : IChatService
         // }
     }
 
-    public async Task<ChatMessage> SendMessageAsync(Guid roomId, Guid senderId, string content, long? replyToMessageId = null, CancellationToken cancellationToken = default)
+    //создать дто под это 
+    public async Task<(MessageItem?, string? error)> SendMessageAsync(MessageItem messageItem)
     {
+        var authenticationState = await authenticationStateProvider.GetAuthenticationStateAsync();
+        var userId = authenticationState.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (Guid.TryParse(userId, out var result) && result == Guid.Empty)
+        {
+            return (null, "не удалось получить userid");
+        }
 
-        await using var db = await _dbContextFactory.CreateDbContextAsync(cancellationToken);
+        // Запускаем все атрибуты валидации (включая NotEqualTo и Compare)
+        var validationResults = new List<ValidationResult>();
+        // Чтобы привязать поле к контексту в дто
+        var context = new ValidationContext(messageItem);
+
+        if (!Validator.TryValidateObject(messageItem, context, validationResults, validateAllProperties: true))
+        {
+            // Возвращаем текст первой найденной ошибки
+            return (null, validationResults[0].ErrorMessage);
+        }
+
+        await using var db = await _dbContextFactory.CreateDbContextAsync();
 
         var message = new ChatMessage
         {
-            RoomId = roomId,
-            SenderId = senderId,
-            Content = content.Trim(),
+            RoomId = messageItem.RoomId,
+            SenderId = result,
+            Content = messageItem.Message.Trim(),
             SentAt = DateTimeOffset.UtcNow,
-            ReplyToMessageId = replyToMessageId
         };
 
         db.ChatMessages.Add(message);
-        await db.SaveChangesAsync(cancellationToken);
-        return message; //возможно ничего не возвращать
+        await db.SaveChangesAsync();
+        return (messageItem, null); //возможно ничего не возвращать
     }
 
     private async Task EnsureDialogAccessAsync(

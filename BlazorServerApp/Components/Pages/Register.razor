@@ -88,12 +88,21 @@
         @* Logger.LogInformation($"старый username из Claims:{_username}"); *@
         try
         {
-            var (IsSuccess, Error) = await iregis.RegistrateUser(registerModel);
+            var (IsSuccess, Error, RegisteredUserId) = await iregis.RegistrateUser(registerModel);
             if (!IsSuccess)
             {
                 await TriggerAlert(Error);
                 return;
             }
+
+            if (RegisteredUserId is not Guid registeredUserId)
+            {
+                logger.LogError("Регистрация завершилась успешно без идентификатора пользователя");
+                await TriggerAlert("Произошла ошибка при регистрации");
+                return;
+            }
+
+            userId = registeredUserId.ToString();
         }
         catch (Exception ex)
         {
