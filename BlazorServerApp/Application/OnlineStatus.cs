@@ -26,16 +26,19 @@ public class OnlineCircuitHandler : CircuitHandler
         if (user.Identity is { IsAuthenticated: true })
         {
             var userIdString = user.FindFirst(c => c.Type == System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
-            if (!string.IsNullOrEmpty(userIdString))
+            if (!Guid.TryParse(userIdString, out var userId) || userId == Guid.Empty)
             {
-                try
-                {
-                    await onlineUsers.Add(circuit.Id, userIdString);
-                }
-                catch
-                {
-                    logger.LogError("Error occurred while parsing user ID.");
-                }
+                logger.LogWarning("Authenticated user has an invalid NameIdentifier claim.");
+                return;
+            }
+
+            try
+            {
+                await onlineUsers.Add(circuit.Id, userId.ToString());
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Failed to add authenticated user to online users.");
             }
             ///////
             foreach (var claim in user.Claims)

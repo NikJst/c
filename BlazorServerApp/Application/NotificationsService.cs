@@ -11,21 +11,27 @@ public class NotificationsService : INotificationsService
     private readonly IDbContextFactory<ApplicationDbContext> dbContextFactory;
     private readonly IHubContext<NotificationHub> hubContext;
     private readonly ILogger<NotificationsService> logger;
+    private readonly ICurrentUserService _currentUserService;
 
     public NotificationsService(IDbContextFactory<ApplicationDbContext> dbContextFactory,
-    IHubContext<NotificationHub> hubContext, ILogger<NotificationsService> logger)
+    IHubContext<NotificationHub> hubContext, ILogger<NotificationsService> logger, ICurrentUserService currentUserService)
     {
         this.dbContextFactory = dbContextFactory;
         this.hubContext = hubContext;
         this.logger = logger;
+        _currentUserService = currentUserService;
     }
     public async Task<List<NotificationDto>> GetAllNotifications(Guid me)
     {
+        var currentUserId = await _currentUserService.GetUserIdAsync();
+        if (currentUserId is null)
+            throw new UnauthorizedAccessException("An authenticated user is required.");
+
         await using var db = await dbContextFactory.CreateDbContextAsync();
 
         return await db.Notifications
             .AsNoTracking()
-            .Where(notification => notification.UserId == me)
+            .Where(notification => notification.UserId == currentUserId.Value)
             .OrderByDescending(notification => notification.CreatedAt)
             .Select(notification => new NotificationDto
             {
@@ -45,20 +51,24 @@ public class NotificationsService : INotificationsService
 
     public async Task CreateNotification(Guid sender, Guid? postId, Guid receiver, NotificationType type, bool? accepted)
     {
+        var currentUserId = await _currentUserService.GetUserIdAsync();
+        if (currentUserId is null)
+            throw new UnauthorizedAccessException("An authenticated user is required.");
+
         var createdAt = DateTime.UtcNow;
         var notification = new Notification
         {
             Kind = type,
             Accepted = accepted,
             UserId = receiver,
-            SenderId = sender,
+            SenderId = currentUserId.Value,
             PostId = postId,
             CreatedAt = createdAt
         };
 
         await using var db = await dbContextFactory.CreateDbContextAsync();
 
-        notification.SenderUsername = await db.Users.Where(u => u.Id == sender).Select(u => u.Username).FirstOrDefaultAsync();
+        notification.SenderUsername = await db.Users.Where(u => u.Id == currentUserId.Value).Select(u => u.Username).FirstOrDefaultAsync();
 
         await db.Notifications.AddAsync(notification);
         await db.SaveChangesAsync();
@@ -67,7 +77,7 @@ public class NotificationsService : INotificationsService
         {
             UserId = receiver,
             Accepted = notification.Accepted,
-            SenderId = sender,
+            SenderId = currentUserId.Value,
             SenderUsername = notification.SenderUsername,
             PostId = postId,
             CreatedAt = createdAt,
@@ -85,8 +95,13 @@ public class NotificationsService : INotificationsService
     }
     public async Task DeleteNotification(int notificationId)
     {
+        var currentUserId = await _currentUserService.GetUserIdAsync();
+        if (currentUserId is null)
+            throw new UnauthorizedAccessException("An authenticated user is required.");
+
         await using var db = await dbContextFactory.CreateDbContextAsync();
-        var notification = await db.Notifications.FirstOrDefaultAsync(n => n.Id == notificationId);
+        var notification = await db.Notifications
+            .FirstOrDefaultAsync(n => n.Id == notificationId && n.UserId == currentUserId.Value);
         if (notification is null) return;
         db.Notifications.Remove(notification);
         await db.SaveChangesAsync();

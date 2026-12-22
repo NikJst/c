@@ -8,49 +8,46 @@ using Radzen;
 
 
 var builder = WebApplication.CreateBuilder(args);
-#if DEBUG
-builder.Services.AddHttpClient("UnsafeClient")
-    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
-    {
-        ServerCertificateCustomValidationCallback =
-            HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
-    });
-#endif
+// #if DEBUG
+// builder.Services.AddHttpClient("UnsafeClient")
+//     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+//     {
+//         ServerCertificateCustomValidationCallback =
+//             HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+//     });
+// #endif
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 
 builder.Services.AddHttpLogging(logging =>
 {
-    // Здесь можно настроить, что именно логировать (опционально)
     logging.LoggingFields = Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.All;
 });
+
 builder.Services.AddDbContextFactory<ApplicationDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
-    .AddCookie(options =>
-    {
-        options.LoginPath = "/login"; // Куда редиректить, если нет доступа
-        options.ExpireTimeSpan = TimeSpan.FromDays(14); // Сколько помнить пользователя
-    });
-
-builder.Services.AddSingleton<Func<string, string>>(
-provider => plainPassword => BCrypt.Net.BCrypt.HashPassword(plainPassword, workFactor: 12));
-
-builder.Services.AddSingleton<Func<string, string, bool>>((password, hash) =>
-    BCrypt.Net.BCrypt.Verify(password, hash)
-);
-builder.Services.AddSignalR();
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>
+{
+    options.LoginPath = "/login"; // Куда редиректить, если нет доступа
+    options.ExpireTimeSpan = TimeSpan.FromDays(14);
+});
 builder.Services.AddAuthorization();
+
+builder.Services.AddSingleton<Func<string, string>>(provider => plainPassword => BCrypt.Net.BCrypt.HashPassword(plainPassword, workFactor: 12));
+builder.Services.AddSingleton<Func<string, string, bool>>((password, hash) => BCrypt.Net.BCrypt.Verify(password, hash));
+builder.Services.AddScoped<IHasher, Hasher>();
+
+builder.Services.AddSignalR();
 builder.Services.AddRadzenComponents();
 // builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddHttpContextAccessor();
 
-builder.Services.AddScoped<IHasher, Hasher>();
 builder.Services.AddScoped<ILogin, Verify>();
 // 1. Включаем встроенную каскадную раздачу состояния авторизации для всего приложения
 builder.Services.AddCascadingAuthenticationState();
 // 2. Регистрируем наш созданный класс как главный провайдер авторизации
 builder.Services.AddScoped<AuthenticationStateProvider, CustomAuthStateProvider>();
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<ILikeService, LikeService>();
 builder.Services.AddScoped<IBookmarkService, BookmarkService>();
 builder.Services.AddScoped<IReplyService, ReplyService>();
@@ -67,10 +64,10 @@ builder.Services.AddScoped<IPostState, PostState>();
 builder.Services.AddScoped<CircuitHandler, OnlineCircuitHandler>();
 builder.Services.AddScoped<IChatService, ChatService>();
 builder.Services.AddSingleton<OnlineUsers, OnlineUsers>();
-builder.Services.AddSingleton<INotificationsService, NotificationsService>();
+builder.Services.AddScoped<INotificationsService, NotificationsService>();
 
 
-builder.Services.AddScoped<CookieSignInService>();
+// builder.Services.AddScoped<CookieSignInService>();
 builder.Services.AddControllers();
 
 var app = builder.Build();

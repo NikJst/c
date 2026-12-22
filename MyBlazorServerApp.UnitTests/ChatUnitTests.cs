@@ -6,8 +6,6 @@ using MyApp.Core.Security;
 using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.SignalR;
-using Microsoft.AspNetCore.Components.Authorization;
-using System.Security.Claims;
 
 public class ChatTest
 {
@@ -15,18 +13,32 @@ public class ChatTest
 
     public ChatTest()
     {
+        chatService = CreateChatService(null);
+    }
+
+    private static ChatService CreateChatService(Guid? userId)
+    {
         var mockFactory = new Mock<IDbContextFactory<ApplicationDbContext>>();
         var mockLogger = new Mock<ILogger<ChatService>>();
         var mockChatHub = new Mock<IHubContext<ChatHub>>();
+        var currentUserService = new Mock<ICurrentUserService>();
+        currentUserService.Setup(x => x.GetUserIdAsync()).ReturnsAsync(userId);
+        return new ChatService(mockFactory.Object, mockLogger.Object, mockChatHub.Object, currentUserService.Object);
+    }
 
-        var userId = Guid.Empty;
-        var claims = new[] { new Claim(ClaimTypes.NameIdentifier, userId.ToString()) };
-        var user = new System.Security.Claims.ClaimsPrincipal(new ClaimsIdentity(claims, "Test"));
+    [Theory]
+    [InlineData(null)]
+    [InlineData("00000000-0000-0000-0000-000000000000")]
+    public async Task SendMessageAsync_InvalidUserId_ReturnsError(string? userId)
+    {
+        var parsedUserId = Guid.TryParse(userId, out var id) && id != Guid.Empty ? id : (Guid?)null;
+        var service = CreateChatService(parsedUserId);
+        var message = new MessageItem(Guid.NewGuid(), "valid message", Guid.NewGuid());
 
-        var authenticationStateProvider = new Mock<AuthenticationStateProvider>();
-        authenticationStateProvider.Setup(x => x.GetAuthenticationStateAsync()).ReturnsAsync(new AuthenticationState(user));
+        var (sentMessage, error) = await service.SendMessageAsync(message);
 
-        chatService = new ChatService(mockFactory.Object, mockLogger.Object, mockChatHub.Object, authenticationStateProvider.Object);
+        Assert.Null(sentMessage);
+        Assert.Equal("не удалось получить userid", error);
     }
 
     //GenerateMessageItem.GetTestGuid передаст только строку "GetTestGuid" а не тип класса. 

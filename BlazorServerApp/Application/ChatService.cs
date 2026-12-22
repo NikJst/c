@@ -1,7 +1,5 @@
 using System.ComponentModel.DataAnnotations;
 using System.Linq.Dynamic.Core;
-using System.Security.Claims;
-using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
@@ -18,13 +16,13 @@ public class ChatService : IChatService
     private readonly IDbContextFactory<ApplicationDbContext> _dbContextFactory;
     private readonly ILogger<ChatService> _logger;
     private readonly IHubContext<ChatHub> hubContext;
-    private readonly AuthenticationStateProvider authenticationStateProvider;
+    private readonly ICurrentUserService _currentUserService;
 
-    public ChatService(IDbContextFactory<ApplicationDbContext> dbContextFactory, ILogger<ChatService> logger, IHubContext<ChatHub> hubContext, AuthenticationStateProvider authenticationStateProvider)
+    public ChatService(IDbContextFactory<ApplicationDbContext> dbContextFactory, ILogger<ChatService> logger, IHubContext<ChatHub> hubContext, ICurrentUserService currentUserService)
     {
         _dbContextFactory = dbContextFactory;
         _logger = logger;
-        this.authenticationStateProvider = authenticationStateProvider;
+        _currentUserService = currentUserService;
         this.hubContext = hubContext;
     }
     public async Task<(List<ChatRoomItem>? chatRoomItems, string? error)> GetRoomsAsync(Guid userId, CancellationToken cancellationToken = default)
@@ -122,9 +120,8 @@ public class ChatService : IChatService
     //создать дто под это 
     public async Task<(MessageItem?, string? error)> SendMessageAsync(MessageItem messageItem)
     {
-        var authenticationState = await authenticationStateProvider.GetAuthenticationStateAsync();
-        var userId = authenticationState.User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (Guid.TryParse(userId, out var result) && result == Guid.Empty)
+        var senderId = await _currentUserService.GetUserIdAsync();
+        if (senderId is null)
         {
             return (null, "не удалось получить userid");
         }
@@ -145,7 +142,7 @@ public class ChatService : IChatService
         var message = new ChatMessage
         {
             RoomId = messageItem.RoomId,
-            SenderId = result,
+            SenderId = senderId.Value,
             Content = messageItem.Message.Trim(),
             SentAt = DateTimeOffset.UtcNow,
         };

@@ -1,0 +1,19 @@
+@page "/Error"
+@using System.Diagnostics
+@inject IHttpContextAccessor HttpContextAccessor
+
+<PageTitle>Ошибка</PageTitle>
+
+<main role="alert">
+    <h1>Произошла ошибка</h1>
+    <p>Не удалось обработать запрос. Попробуйте повторить попытку позже.</p>
+    @if (!string.IsNullOrWhiteSpace(RequestId))
+    {
+        <p>Идентификатор запроса: @RequestId</p>
+    }
+    <a href="/">Вернуться на главную</a>
+</main>
+
+@code {
+    private string? RequestId => Activity.Current?.Id ?? HttpContextAccessor.HttpContext?.TraceIdentifier;
+}

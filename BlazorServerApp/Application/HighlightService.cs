@@ -14,38 +14,52 @@ public class HighlightService : IHighlightService
 {
     private readonly ILogger<HighlightService> _logger;
     private readonly IDbContextFactory<ApplicationDbContext> dbContextFactory;
-    public HighlightService(ILogger<HighlightService> logger, IDbContextFactory<ApplicationDbContext> dbContextFactory)
+    private readonly ICurrentUserService _currentUserService;
+    public HighlightService(ILogger<HighlightService> logger, IDbContextFactory<ApplicationDbContext> dbContextFactory, ICurrentUserService currentUserService)
     {
         _logger = logger;
         this.dbContextFactory = dbContextFactory;
+        _currentUserService = currentUserService;
     }
     public async Task DeleteMyHighlights(Guid user, Guid postid)
     {
+        var currentUserId = await _currentUserService.GetUserIdAsync();
+        if (currentUserId is null)
+            throw new UnauthorizedAccessException("An authenticated user is required.");
+
         var dbContext = dbContextFactory.CreateDbContext();
         await dbContext.Highlights
-           .Where(h => h.PostId == postid && h.UserId == user)
+           .Where(h => h.PostId == postid && h.UserId == currentUserId.Value)
            .ExecuteDeleteAsync();
     }
     public async Task DeleteHighlights(Guid authorOfPost, Guid user, Guid postid)
     {
-        if (authorOfPost != user)
+        var currentUserId = await _currentUserService.GetUserIdAsync();
+        if (currentUserId is null)
+            throw new UnauthorizedAccessException("An authenticated user is required.");
+
+        if (authorOfPost != currentUserId.Value)
             return;
         var dbContext = dbContextFactory.CreateDbContext();
         await dbContext.Highlights
-           .Where(h => h.PostId == postid && h.UserId == user)
+           .Where(h => h.PostId == postid && h.UserId == currentUserId.Value)
            .ExecuteDeleteAsync();
 
     }
     public async Task Add(Guid postId, int startIndex, int length, Guid userId, Guid authorOfPost)
     {
+        var currentUserId = await _currentUserService.GetUserIdAsync();
+        if (currentUserId is null)
+            throw new UnauthorizedAccessException("An authenticated user is required.");
+
         //Добавить запрет на наложения автора и читателей
         //просто вырезать кусок и все
         System.Console.WriteLine("Сервис выделений отработал");
 
         System.Console.WriteLine(authorOfPost.ToString());
-        System.Console.WriteLine(userId.ToString());
+        System.Console.WriteLine(currentUserId.Value.ToString());
 
-        Highlight highlight = new(userId, postId)
+        Highlight highlight = new(currentUserId.Value, postId)
         {
             StartIndex = startIndex,
             Length = length
@@ -55,7 +69,7 @@ public class HighlightService : IHighlightService
         await dbContext.SaveChangesAsync();// сохраняем изменения в бд
 
         //сначала забираем все выделения данного пользователя в память
-        var highlights = await dbContext.Highlights.Where(h => h.PostId == postId && h.UserId == userId).ToListAsync();
+        var highlights = await dbContext.Highlights.Where(h => h.PostId == postId && h.UserId == currentUserId.Value).ToListAsync();
         //теперь достаем хайлайты автора чтобы вычесть их из читателских
         // var author = await dbContext.Highlights
         // .Where(a => a.PostId == postId && a.UserId == authorOfPost)
@@ -64,7 +78,7 @@ public class HighlightService : IHighlightService
 
         // затем Удаляем все выделения пользователя для этого поста из базыa
         await dbContext.Highlights
-            .Where(h => h.PostId == postId && h.UserId == userId)
+            .Where(h => h.PostId == postId && h.UserId == currentUserId.Value)
             .ExecuteDeleteAsync();
 
         //теперь работаем в памяти с тем что забрали с бд
@@ -142,7 +156,7 @@ public class HighlightService : IHighlightService
         // }else
         result = merged;
         // создание обновленного списка Highlight  
-        List<Highlight> highlightsToInsert = result.Select(m => new Highlight(userId, postId)
+        List<Highlight> highlightsToInsert = result.Select(m => new Highlight(currentUserId.Value, postId)
         {
             StartIndex = m[0],
             Length = m[1] - m[0]

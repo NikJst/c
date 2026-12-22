@@ -13,13 +13,16 @@ public class ProfileService : IProfileService
 
     private readonly ILogger<ProfileService> logger;
     private readonly IDbContextFactory<ApplicationDbContext> dbContextFactory;
+    private readonly ICurrentUserService _currentUserService;
 
 
     public ProfileService(ILogger<ProfileService> logger,
-    IDbContextFactory<ApplicationDbContext> dbContextFactory)
+    IDbContextFactory<ApplicationDbContext> dbContextFactory,
+    ICurrentUserService currentUserService)
     {
         this.logger = logger;
         this.dbContextFactory = dbContextFactory;
+        _currentUserService = currentUserService;
     }
     public async Task<User> GetTargetUser(Guid username)
     {
@@ -42,9 +45,13 @@ public class ProfileService : IProfileService
     {
         try
         {
+            var currentUserId = await _currentUserService.GetUserIdAsync();
+            if (currentUserId is null)
+                throw new UnauthorizedAccessException("An authenticated user is required.");
+
             var dbContext = dbContextFactory.CreateDbContext();
 
-            var me = await dbContext.Users.FirstAsync(u => u.Id == profileDto.UserId);
+            var me = await dbContext.Users.FirstAsync(u => u.Id == currentUserId.Value);
 
             var dto = new ProfileEditDto
             {

@@ -113,12 +113,10 @@
     private Dispatcher? dispatcher; // привязать выполнение к контексту пользователя, сохраняем сссылку
     private List<Guid>? Mylikes;
     private HubConnection? hubConnection;
-    [CascadingParameter] private Task<AuthenticationState> AuthStateTask { get; set; } = null!;
-
     protected override async Task OnInitializedAsync()
     {
         dispatcher = Dispatcher.CreateDefault();
-        var authState = await AuthStateTask;
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
         var user = authState.User;
 
         if (user.Identity is { IsAuthenticated: true })
@@ -127,35 +125,35 @@
             var userIdString = user.FindFirst(c => c.Type == System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
             var username = user.FindFirst(c => c.Type == System.Security.Claims.ClaimTypes.Name)?.Value;
 
-            if (!string.IsNullOrEmpty(userIdString))
+            if (!Guid.TryParse(userIdString, out var parsedUserId) || parsedUserId == Guid.Empty)
             {
-                userToken = Guid.Parse(userIdString);
+                logger.LogWarning("Authenticated user has an invalid NameIdentifier claim.");
+                return;
             }
+
+            userToken = parsedUserId;
 
             if (!string.IsNullOrEmpty(username))
             {
                 _username = username;
             }
 
-            if (user.Identity?.IsAuthenticated == true)
-            {
-                var httpContext = HttpContextAccessor.HttpContext;
+            var httpContext = HttpContextAccessor.HttpContext;
 
-                hubConnection = new HubConnectionBuilder()
-                    .WithUrl(NavigationManager.ToAbsoluteUri("/notificationHub"), options =>
+            hubConnection = new HubConnectionBuilder()
+                .WithUrl(NavigationManager.ToAbsoluteUri("/notificationHub"), options =>
+                {
+                    // Динамически копируем вообще все куки текущего сеанса в SignalR тк blazor сам их не нашел
+                    if (httpContext?.Request.Cookies != null)
                     {
-                        // Динамически копируем вообще все куки текущего сеанса в SignalR тк blazor сам их не нашел
-                        if (httpContext?.Request.Cookies != null)
+                        foreach (var cookie in httpContext.Request.Cookies)
                         {
-                            foreach (var cookie in httpContext.Request.Cookies)
-                            {
-                                options.Cookies.Add(new System.Net.Cookie(cookie.Key, cookie.Value, "/", httpContext.Request.Host.Host));
-                            }
+                            options.Cookies.Add(new System.Net.Cookie(cookie.Key, cookie.Value, "/", httpContext.Request.Host.Host));
                         }
-                    })
-                    .Build();
+                    }
+                })
+                .Build();
 
-            }
             // заранее регистрируем обработчик чтобы принять сообщение
             if (hubConnection != null)
             {
